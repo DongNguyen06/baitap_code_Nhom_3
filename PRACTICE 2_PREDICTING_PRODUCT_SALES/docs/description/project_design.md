@@ -54,11 +54,7 @@ PRACTICE 2_PREDICTING_PRODUCT_SALES/
 │   ├── raw/                      # Dữ liệu thương mại điện tử gốc
 │   │   ├── Amazon Sale Report.csv# Tập dữ liệu thô ban đầu (128.975 dòng)
 │   │   └── Amazon Sale Report.zip# Bản nén lưu trữ dữ liệu gốc
-│   ├── processed/                # Dữ liệu sạch đã tiền xử lý
-│   │   ├── clean_amazon_sales.csv# Dữ liệu sạch sau khử đơn hủy và trùng lặp (102.852 dòng)
-│   │   ├── train.csv             # Tập huấn luyện mở được bằng Excel (80% — 82.281 dòng)
-│   │   ├── test.csv              # Tập kiểm tra mở được bằng Excel (20% — 20.571 dòng)
-│   │   └── train_test_data.joblib# Tệp nhị phân lưu trữ toàn bộ dữ liệu phân tách
+│   ├── processed/                # Thư mục lưu dữ liệu sạch và các tập train/test sinh ra sau Chặng 2
 │   └── scripts/                  # Kịch bản tiền xử lý và EDA
 │       ├── data_preprocessing.py # Module làm sạch khuyết thiếu và khử trùng lặp
 │       └── eda.py                # Module phân tích đơn biến, đa biến và quét IQR
@@ -70,52 +66,21 @@ PRACTICE 2_PREDICTING_PRODUCT_SALES/
 │   │   │   └── random_forest_regressor.md
 │   │   ├── project_description.md# Mô tả tổng quan bài toán kinh doanh
 │   │   ├── project_design.md     # Bản thiết kế chi tiết 5W1H này
-│   ├── images/                   # Biểu đồ trực quan hóa EDA và kết quả mô hình
-│   │   ├── eda_01_amount_distribution.png
-│   │   ├── eda_02_bivariate_category_fulfilment.png
-│   │   ├── eda_03_outliers_boxplot.png
-│   │   ├── eda_04_temporal_sales_trend.png
-│   │   ├── eda_05_geographic_sales_distribution.png
-│   │   ├── eda_06_correlation_heatmap.png
-│   │   ├── model_01_actual_vs_predicted.png
-│   │   ├── model_02_residuals.png
-│   │   ├── model_03_performance_comparison.png
-│   │   └── model_04_feature_importances.png
-│   └── report/                   # Báo cáo kỹ thuật và bảng điều khiển nghiệm thu
-│       ├── index.html            # Bảng điều khiển trung tâm (Dashboard tổng hợp 4 chặng)
-│       ├── 01_data_report.html   # Báo cáo khám phá dữ liệu bán hàng TMĐT
-│       ├── 02_feature_pipeline_report.html # Báo cáo tiền xử lý & kỹ thuật đặc trưng
-│       ├── 03_model_training_report.html   # Báo cáo huấn luyện 3 mô hình Scratch & 5-Fold CV
-│       ├── 04_model_evaluation_report.html # Báo cáo đánh giá độc lập Test set & bóc tách đặc trưng
-│       └── run_log.html          # Báo cáo nhật ký thực thi Zero-drift của cả 4 chặng
-├── logs/                         # Nhật ký thực thi chi tiết (UTF-8 console + file log)
-│   ├── run_pipeline_*.log        # Nhật ký chạy toàn bộ pipeline
-│   ├── run_01_eda_*.log          # Nhật ký Chặng 1 (EDA)
-│   ├── run_02_fe_*.log           # Nhật ký Chặng 2 (Feature Engineering)
-│   ├── run_03_train_*.log        # Nhật ký Chặng 3 (Training & CV)
-│   └── run_04_eval_*.log         # Nhật ký Chặng 4 (Evaluation & Test)
+│   ├── images/                   # Thư mục lưu trữ biểu đồ trực quan hóa EDA và kết quả mô hình (.png)
+│   └── report/                   # Thư mục lưu trữ các báo cáo kỹ thuật và bảng điều khiển nghiệm thu HTML
+├── logs/                         # Thư mục lưu nhật ký thực thi chi tiết (console + file .log qua từng chặng)
 ├── models/
 │   ├── algorithms/               # Mã nguồn 3 thuật toán hồi quy From Scratch (NumPy thuần túy)
 │   │   ├── linear_regression.py  # Hồi quy tuyến tính OLS + L2 Ridge
 │   │   ├── decision_tree.py      # Cây quyết định hồi quy (Quantile Splits + Giảm phương sai)
 │   │   └── random_forest.py      # Rừng ngẫu nhiên hồi quy (Bootstrap Aggregating)
-│   └── saved_models/             # Mô hình tối ưu đã đóng gói và siêu dữ liệu
-│       ├── best_model.joblib     # Mô hình quán quân Random Forest Regressor
-│       ├── decision_tree.joblib  # Mô hình Cây quyết định hồi quy độc lập
-│       ├── linear_regression.joblib # Mô hình Hồi quy tuyến tính độc lập
-│       ├── random_forest.joblib  # Mô hình Rừng ngẫu nhiên hồi quy độc lập
-│       ├── preprocessor.joblib   # Pipeline biến đổi ColumnTransformer đã fit
-│       └── metadata.json         # Bảng thông số nghiệm thu và Top 15 đặc trưng chi phối
-├── notebooks/                    # 4 Notebooks Jupyter thực hành tuần tự và Demo (outputs: [])
+│   └── saved_models/             # Thư mục lưu trữ mô hình tối ưu đã đóng gói (.joblib) và metadata.json
+├── notebooks/                    # 4 Jupyter Notebooks thực hành tuần tự và Demo
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_data_preprocessing_and_feature_engineering.ipynb
 │   ├── 03_model_training_evaluation_and_explain.ipynb
 │   └── demo.ipynb                # Demo suy luận doanh số thời gian thực đa mô hình có Guardrail
-├── outputs/                      # Dữ liệu phong bì JSON giao tiếp giữa các chặng
-│   ├── stage_01.json             # Kết quả Chặng 1 (EDA thuần túy)
-│   ├── stage_02.json             # Kết quả Chặng 2 (Tiền xử lý & Kỹ thuật đặc trưng)
-│   ├── stage_03.json             # Kết quả Chặng 3 (Huấn luyện Scratch & 5-Fold CV)
-│   └── stage_04.json             # Kết quả Chặng 4 (Đánh giá Hold-out Test & Bóc tách đặc trưng)
+├── outputs/                      # Thư mục lưu trữ phong bì kết quả trung gian dạng JSON (stage_01 -> stage_04)
 ├── scripts/                      # Các module tái sử dụng và kịch bản thực thi độc lập
 │   ├── common.py                 # Hằng số đường dẫn, quản lý phong bì JSON & lưu ảnh
 │   ├── logger_utils.py           # Hệ thống logging UTF-8 console + file log, timed block

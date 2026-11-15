@@ -60,8 +60,7 @@ PRACTICE 3_CLUSTERING_RETAIL_CUSTOMERS/
 ├── data/
 │   ├── raw/
 │   │   └── Mall_Customers.csv             # Dữ liệu gốc 200 khách hàng từ Kaggle
-│   ├── processed/
-│   │   └── clean_customers.csv            # Dữ liệu sạch sau tiền xử lý và mã hóa
+│   ├── processed/                         # Thư mục lưu dữ liệu sạch sinh ra sau Chặng 2 (clean_customers.csv)
 │   └── scripts/
 │       ├── data_preprocessing.py          # Module chuẩn hóa cột và mã hóa Gender
 │       └── eda.py                         # Module phân tích thống kê mô tả và xuất 5 biểu đồ EDA
@@ -71,51 +70,21 @@ PRACTICE 3_CLUSTERING_RETAIL_CUSTOMERS/
 │   │   │   └── thuat_toan.md              # Lý thuyết K-Means, DBSCAN, Hierarchical
 │   │   ├── project_description.md         # Đặc tả tổng quan bài lab
 │   │   └── project_design.md              # Bản thiết kế chi tiết 5W1H này
-│   ├── images/                            # 9 Biểu đồ trực quan hóa EDA và Đánh giá phân cụm
-│   │   ├── eda_01_distributions.png
-│   │   ├── eda_02_gender_comparison.png
-│   │   ├── eda_03_spending_vs_income.png
-│   │   ├── eda_04_age_vs_spending.png
-│   │   ├── eda_05_correlation_heatmap.png
-│   │   ├── eval_01_dendrogram.png
-│   │   ├── eval_02_clusters_2d.png
-│   │   ├── eval_03_radar_profiles.png
-│   │   └── eval_04_dbscan_clusters.png
-│   └── report/                            # 6 Báo cáo HTML Base64 standalone nộp giảng viên
-│       ├── index.html                     # Bảng điều khiển trung tâm (Dashboard tổng hợp)
-│       ├── 01_data_report.html            # Báo cáo khám phá dữ liệu EDA
-│       ├── 02_feature_pipeline_report.html# Báo cáo tiền xử lý & kỹ thuật đặc trưng
-│       ├── 03_model_training_report.html  # Báo cáo huấn luyện 3 thuật toán Scratch
-│       ├── 04_model_evaluation_report.html# Báo cáo đánh giá phân cụm & hồ sơ 5 Personas
-│       └── run_log.html                   # Nhật ký thực thi toàn trình Zero-drift
-├── logs/                                  # Nhật ký thực thi chi tiết (UTF-8 console + file log)
-│   ├── run_pipeline_*.log                 # Nhật ký chạy toàn bộ pipeline
-│   ├── run_01_eda_*.log                   # Nhật ký Chặng 1 (EDA)
-│   ├── run_02_fe_*.log                    # Nhật ký Chặng 2 (Feature Engineering)
-│   ├── run_03_train_*.log                 # Nhật ký Chặng 3 (Training & Tuning)
-│   └── run_04_eval_*.log                  # Nhật ký Chặng 4 (Evaluation & Profiling)
+│   ├── images/                            # Thư mục lưu trữ biểu đồ trực quan hóa EDA và đánh giá phân cụm (.png)
+│   └── report/                            # Thư mục lưu trữ các báo cáo HTML Base64 standalone nộp giảng viên
+├── logs/                                  # Thư mục lưu nhật ký thực thi chi tiết (console + file .log qua từng chặng)
 ├── models/
 │   ├── algorithms/                        # Mã nguồn 3 thuật toán Scratch thuần NumPy
 │   │   ├── kmeans.py                      # K-Means Scratch (K-Means++, WCSS Inertia)
 │   │   ├── dbscan.py                      # DBSCAN Scratch (BFS queue, Density-based)
 │   │   └── hierarchical.py                # Hierarchical Agglomerative Scratch (Ward Linkage)
-│   └── saved_models/                      # Lưu trữ mô hình tối ưu và siêu dữ liệu
-│       ├── best_model.joblib              # Mô hình Quán quân K-Means Scratch (K=5)
-│       ├── kmeans_model.joblib
-│       ├── hierarchical_model.joblib
-│       ├── dbscan_model.joblib
-│       ├── preprocessor.joblib            # Bộ chuẩn hóa StandardScaler đã khớp
-│       └── metadata.json                  # Siêu dữ liệu chỉ số nghiệm thu
-├── notebooks/                             # 4 Jupyter Notebooks trình diễn phẳng
+│   └── saved_models/                      # Thư mục lưu trữ mô hình tối ưu đã đóng gói (.joblib) và metadata.json
+├── notebooks/                             # 4 Jupyter Notebooks thực hành trực quan và tương tác Demo
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_data_preprocessing_and_feature_engineering.ipynb
 │   ├── 03_model_training_evaluation_and_explain.ipynb
 │   └── demo.ipynb                         # Notebook demo tương tác phân cụm khách hàng mới
-├── outputs/                               # Phong bì kết quả trung gian dạng JSON
-│   ├── stage_01.json
-│   ├── stage_02.json
-│   ├── stage_03.json
-│   └── stage_04.json
+├── outputs/                               # Thư mục lưu trữ phong bì kết quả trung gian dạng JSON (stage_01 -> stage_04)
 ├── scripts/                               # Bộ kịch bản điều phối và tiện ích hệ thống
 │   ├── common.py                          # Tiện ích đường dẫn tương đối và hàm dùng chung
 │   ├── feature_engineering.py             # Module không gian đặc trưng và StandardScaler

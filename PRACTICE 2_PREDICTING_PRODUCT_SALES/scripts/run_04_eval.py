@@ -214,11 +214,11 @@ def run_stage_04(quick_mode: bool = False, extra_handler=None):
         "metrics": {
             "test_samples": len(X_test),
             "best_model_name": best_model_name,
-            "best_r2_log": float(best_row["R2 (Log)"]),
-            "best_r2_real": float(best_row["R2 (Thực tế)"]),
+            "best_r2": float(best_row["R2"]),
             "best_rmse_inr": float(best_row["RMSE (INR)"]),
             "best_mae_inr": float(best_row["MAE (INR)"]),
             "best_mse": float(best_row["MSE"]),
+            "best_mape_pct": float(best_row["MAPE (%)"]),
             "inference_speed_ms": latency_per_sample_ms
         },
         "tables": {

@@ -532,7 +532,7 @@ def test_06_model_evaluation():
     # 1. evaluate_holdout_test
     try:
         eval_df = evaluate_holdout_test({"Test Model": pipe}, df_test, y_log, y_raw)
-        assert "RMSE (INR)" in eval_df.columns and "R2 (Thực tế)" in eval_df.columns, "Lỗi metrics kiểm thử"
+        assert "RMSE (INR)" in eval_df.columns and "R2" in eval_df.columns and "MAPE (%)" in eval_df.columns, "Lỗi metrics kiểm thử"
         print("  ✓ evaluate_holdout_test: Đánh giá holdout test với nghịch đảo expm1 ĐẠT 100%.")
         danh_status["evaluate"] = "PASSED"
     except NotImplementedError as e:

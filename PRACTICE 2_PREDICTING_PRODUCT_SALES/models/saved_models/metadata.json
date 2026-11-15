@@ -1,41 +1,41 @@
 {
   "project_name": "Practice 2: Predicting Product Sales — Group 3",
   "team": "Nhóm 3",
-  "created_at": "2026-11-14T09:56:49.271238",
+  "created_at": "2026-11-15T09:31:53.740303",
   "model_name": "Random Forest Regressor (Ensemble Bagging Scratch)",
   "best_model": "Random Forest Regressor (Ensemble Bagging Scratch)",
   "test_metrics": {
     "Mô hình": "Random Forest Regressor",
-    "R2 (Log)": 0.5642,
-    "R2 (Thực tế)": 0.4927,
+    "R2": 0.4927,
     "RMSE (INR)": 195.27,
     "MAE (INR)": 139.15,
-    "MSE": 38129.01
+    "MSE": 38129.01,
+    "MAPE (%)": 20.65
   },
   "models_comparison": [
     {
       "Mô hình": "Linear Regression",
-      "R2 (Log)": 0.5566,
-      "R2 (Thực tế)": -0.7196,
+      "R2": -0.7196,
       "RMSE (INR)": 359.51,
       "MAE (INR)": 142.01,
-      "MSE": 129247.15
+      "MSE": 129247.15,
+      "MAPE (%)": 20.84
     },
     {
       "Mô hình": "Decision Tree Regressor",
-      "R2 (Log)": 0.5614,
-      "R2 (Thực tế)": 0.489,
+      "R2": 0.489,
       "RMSE (INR)": 195.99,
       "MAE (INR)": 139.63,
-      "MSE": 38411.21
+      "MSE": 38411.21,
+      "MAPE (%)": 20.75
     },
     {
       "Mô hình": "Random Forest Regressor",
-      "R2 (Log)": 0.5642,
-      "R2 (Thực tế)": 0.4927,
+      "R2": 0.4927,
       "RMSE (INR)": 195.27,
       "MAE (INR)": 139.15,
-      "MSE": 38129.01
+      "MSE": 38129.01,
+      "MAPE (%)": 20.65
     }
   ],
   "top_features": [

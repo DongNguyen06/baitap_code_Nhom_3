@@ -54,11 +54,7 @@ PRACTICE 1_CLASSIFYING_SPAM_EMAILS/
 ├── data/
 │   ├── raw/                      # Dữ liệu gốc
 │   │   └── CEAS_08.csv           # Tập dữ liệu email thô ban đầu (39.154 email)
-│   ├── processed/                # Dữ liệu đã xử lý
-│   │   ├── clean_emails.csv      # Dữ liệu sạch sau khử trùng lặp NLP (32.660 email)
-│   │   ├── train.csv             # Tập huấn luyện trực quan mở được Excel (80% — 26.128 email) 
-│   │   ├── test.csv              # Tập kiểm tra trực quan mở được Excel (20% — 6.532 email) 
-│   │   └── train_test_data.joblib# Tệp nhị phân nạp nhanh cho code Python
+│   ├── processed/                # Thư mục lưu dữ liệu sạch và các tập train/test sinh ra sau Chặng 2
 │   └── scripts/                  # Kịch bản tiền xử lý dữ liệu
 │       ├── data_preprocessing.py # Module xử lý khuyết thiếu, clean_text và khử trùng lặp
 │       └── eda.py                # Module khảo sát cấu trúc, phân tích đơn biến, đa biến và IQR
@@ -70,47 +66,21 @@ PRACTICE 1_CLASSIFYING_SPAM_EMAILS/
 │   │   │   └── support_vector_machine_classifier.md
 │   │   ├── project_description.md# Mô tả tổng quan bài lab
 │   │   ├── project_design.md     # Bản thiết kế chi tiết 5W1H này
-│   ├── images/                   # Biểu đồ trực quan hóa EDA và kết quả mô hình
-│   │   ├── eda_01_univariate_analysis.png
-│   │   ├── eda_02_length_distribution_boxplot.png
-│   │   ├── model_01_confusion_matrices.png
-│   │   ├── model_02_top_15_spam_keywords.png
-│   │   └── model_03_performance_comparison.png
-│   └── report/                   # Các trang báo cáo HTML độc lập nộp giảng viên
-│       ├── index.html            # Bảng điều khiển trung tâm (Dashboard tổng hợp 4 chặng)
-│       ├── 01_data_report.html   # Báo cáo khám phá & làm sạch dữ liệu
-│       ├── 02_feature_pipeline_report.html # Báo cáo kỹ thuật đặc trưng & Pipeline
-│       ├── 03_model_training_report.html   # Báo cáo huấn luyện 3 mô hình & 5-Fold CV
-│       ├── 04_model_evaluation_report.html # Báo cáo đánh giá độc lập Hold-out Test
-│       └── run_log.html          # Báo cáo nhật ký thực thi Zero-drift của cả 4 chặng
-├── logs/                         # Nhật ký thực thi chi tiết (UTF-8 console + file log)
-│   ├── run_pipeline_*.log        # Nhật ký chạy toàn bộ pipeline
-│   ├── run_01_eda_*.log          # Nhật ký Chặng 1 (EDA)
-│   ├── run_02_fe_*.log           # Nhật ký Chặng 2 (Feature Engineering)
-│   ├── run_03_train_*.log        # Nhật ký Chặng 3 (Training & CV)
-│   └── run_04_eval_*.log         # Nhật ký Chặng 4 (Evaluation & Test)
+│   ├── images/                   # Thư mục lưu trữ biểu đồ trực quan hóa EDA và kết quả mô hình (.png)
+│   └── report/                   # Thư mục lưu trữ các trang báo cáo nghiệm thu HTML Base64 standalone
+├── logs/                         # Thư mục lưu nhật ký thực thi chi tiết (console + file .log qua từng chặng)
 ├── models/
 │   ├── algorithms/               # Mã nguồn 3 thuật toán tự cài đặt From Scratch (NumPy)
 │   │   ├── logistic_regression.py
 │   │   ├── naive_bayes.py
 │   │   └── support_vector_machine.py
-│   └── saved_models/             # Lưu trữ mô hình tối ưu và siêu dữ liệu
-│       ├── best_model.joblib     # Mô hình quán quân Linear SVM
-│       ├── linear_svm.joblib
-│       ├── logistic_regression.joblib
-│       ├── naive_bayes.joblib
-│       ├── preprocessor.joblib   # Pipeline biến đổi ColumnTransformer đã fit
-│       └── metadata.json         # Bảng chỉ số nghiệm thu và Top từ khóa spam
-├── notebooks/                    # 4 Notebooks thực hành trực quan demo (outputs: [])
+│   └── saved_models/             # Thư mục lưu trữ mô hình tối ưu đã đóng gói (.joblib) và metadata.json
+├── notebooks/                    # 4 Jupyter Notebooks thực hành trực quan và tương tác Demo
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_data_preprocessing_and_feature_engineering.ipynb
 │   ├── 03_model_training_evaluation_and_explain.ipynb
 │   └── demo.ipynb                # Notebook thử nghiệm dự đoán email tương tác đa mô hình
-├── outputs/                      # Dữ liệu phong bì JSON giao tiếp giữa các chặng
-│   ├── stage_01.json             # Kết quả Chặng 1 (EDA thuần túy)
-│   ├── stage_02.json             # Kết quả Chặng 2 (Tiền xử lý NLP & Đặc trưng)
-│   ├── stage_03.json             # Kết quả Chặng 3 (Huấn luyện & CV)
-│   └── stage_04.json             # Kết quả Chặng 4 (Đánh giá Hold-out Test)
+├── outputs/                      # Thư mục lưu trữ phong bì kết quả trung gian dạng JSON (stage_01 -> stage_04)
 ├── scripts/                      # Các module tái sử dụng và kịch bản thực thi độc lập
 │   ├── common.py                 # Hằng số đường dẫn, quản lý phong bì JSON & lưu ảnh
 │   ├── logger_utils.py           # Hệ thống logging UTF-8 console + file log, timed block

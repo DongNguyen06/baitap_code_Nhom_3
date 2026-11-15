@@ -214,29 +214,21 @@
 
         
         <div class="card" style="background:#f8fafc;">
-            <h2 style="font-size:15px; border-left:none; padding-left:0;">Danh Sách Tệp Log Có Trong Thư Mục logs/ (5 tệp)</h2>
+            <h2 style="font-size:15px; border-left:none; padding-left:0;">Danh Sách Tệp Log Có Trong Thư Mục logs/ (6 tệp)</h2>
             <ul style="font-size:13px; color:var(--text-muted); padding-left:20px; line-height:1.7;">
-                <li><code>run_pipeline_20261114_092852.log</code> (20.7 KB, sửa đổi lúc 09:49:05 14/11/2026)</li><li><code>run_04_eval_20261114_094859.log</code> (4.1 KB, sửa đổi lúc 09:49:05 14/11/2026)</li><li><code>run_03_train_20261114_092901.log</code> (4.0 KB, sửa đổi lúc 09:48:59 14/11/2026)</li><li><code>run_02_fe_20261114_092857.log</code> (5.0 KB, sửa đổi lúc 09:29:01 14/11/2026)</li><li><code>run_01_eda_20261114_092852.log</code> (3.1 KB, sửa đổi lúc 09:28:57 14/11/2026)</li>
+                <li><code>run_04_eval_20261115_093151.log</code> (3.5 KB, sửa đổi lúc 09:31:58 15/11/2026)</li><li><code>run_pipeline_20261114_092852.log</code> (20.8 KB, sửa đổi lúc 09:49:05 14/11/2026)</li><li><code>run_04_eval_20261114_094859.log</code> (4.1 KB, sửa đổi lúc 09:49:05 14/11/2026)</li><li><code>run_03_train_20261114_092901.log</code> (4.0 KB, sửa đổi lúc 09:48:59 14/11/2026)</li><li><code>run_02_fe_20261114_092857.log</code> (5.0 KB, sửa đổi lúc 09:29:01 14/11/2026)</li><li><code>run_01_eda_20261114_092852.log</code> (3.1 KB, sửa đổi lúc 09:28:57 14/11/2026)</li>
             </ul>
         </div>
         
         
                 <div class="card">
-                    <h2>Nhật Ký Quy Trình Toàn Trình (End-to-End Pipeline Log)</h2>
-                    <p style="color:var(--text-muted); font-size:13px;">Tệp nguồn: <code>run_pipeline_20261114_092852.log</code></p>
-                    <pre>09:28:52 | INFO  | =====================================================================================
-09:28:52 | INFO  |    🚀 KHỞI ĐỘNG QUY TRÌNH HỌC MÁY TOÀN DIỆN (END-TO-END PIPELINE) — NHÓM 3 (UTH)
-09:28:52 | INFO  |       ĐỀ TÀI: DỰ ĐOÁN DOANH SỐ BÁN HÀNG THƯƠNG MẠI ĐIỆN TỬ (PRACTICE 2)
-09:28:52 | INFO  |    Thời điểm bắt đầu: 2026-11-14 09:28:52
-09:28:52 | INFO  |    Chế độ chạy: 🏆 Huấn luyện toàn diện (Full Benchmark 100% dữ liệu: 82k mẫu)
-09:28:52 | INFO  | =====================================================================================
-09:28:52 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
-09:28:52 | INFO  | 
-=====================================================================================
-09:28:52 | INFO  | &gt;&gt;&gt; [CHẶNG 1/4] KHÁM PHÁ DỮ LIỆU BÁN HÀNG TMĐT (EXPLORATORY DATA ANALYSIS - EDA)...
-09:28:52 | INFO  | =====================================================================================
-09:28:52 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 01 (EDA Read-Only)
-09:28:52 | INFO  | ================================================================================
+                    <h2>Chặng 01: Khám Phá Dữ Liệu Bán Hàng TMĐT (EDA)</h2>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">
+                        Tệp log bảo chứng: <code>run_01_eda_20261114_092852.log</code> | 
+                        Thời điểm: 2026-11-14T09:28:57.741627 | 
+                        Thời lượng: 5.22s
+                    </p>
+                    <pre>09:28:52 | INFO  | ================================================================================
 09:28:52 | INFO  | 🚀 BẮT ĐẦU CHẶNG 01: KHÁM PHÁ DỮ LIỆU BÁN HÀNG TMĐT (EXPLORATORY DATA ANALYSIS - EDA)
 09:28:52 | INFO  | ================================================================================
 09:28:52 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
@@ -267,13 +259,17 @@
 09:28:57 | INFO  | 🎉 HOÀN THÀNH CHẶNG 01 THÀNH CÔNG TRONG 5.22 GIÂY!
 09:28:57 | INFO  | 👉 Mở xem báo cáo trực quan tại: docs/report/01_data_report.html
 09:28:57 | INFO  | ================================================================================
-09:28:57 | INFO  | ✔ XONG: Thực thi Chặng 01 (EDA Read-Only) (5.24s)
-09:28:57 | INFO  | 
-=====================================================================================
-09:28:57 | INFO  | &gt;&gt;&gt; [CHẶNG 2/4] LÀM SẠCH, KỸ THUẬT ĐẶC TRƯNG &amp; THIẾT LẬP PIPELINE TIỀN XỬ LÝ...
-09:28:57 | INFO  | =====================================================================================
-09:28:57 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 02 (Data Preprocessing, Feature Engineering &amp; Train/Test Split)
-09:28:57 | INFO  | ================================================================================
+</pre>
+                </div>
+                
+                <div class="card">
+                    <h2>Chặng 02: Tiền Xử Lý Dữ Liệu &amp; Kỹ Thuật Đặc Trưng (FE)</h2>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">
+                        Tệp log bảo chứng: <code>run_02_fe_20261114_092857.log</code> | 
+                        Thời điểm: 2026-11-14T09:29:01.606277 | 
+                        Thời lượng: 3.84s
+                    </p>
+                    <pre>09:28:57 | INFO  | ================================================================================
 09:28:57 | INFO  | 🚀 BẮT ĐẦU CHẶNG 02: KỸ THUẬT ĐẶC TRƯNG &amp; DÂY CHUYỀN PIPELINE KHÉP KÍN 6 BƯỚC
 09:28:57 | INFO  | ================================================================================
 09:28:57 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
@@ -322,13 +318,17 @@
 09:29:01 | INFO  | 🎉 HOÀN THÀNH CHẶNG 02 THÀNH CÔNG TRONG 3.84 GIÂY!
 09:29:01 | INFO  | 👉 Mở xem báo cáo trực quan tại: docs/report/02_feature_pipeline_report.html
 09:29:01 | INFO  | ================================================================================
-09:29:01 | INFO  | ✔ XONG: Thực thi Chặng 02 (Data Preprocessing, Feature Engineering &amp; Train/Test Split) (3.88s)
-09:29:01 | INFO  | 
-=====================================================================================
-09:29:01 | INFO  | &gt;&gt;&gt; [CHẶNG 3/4] HUẤN LUYỆN 3 MÔ HÌNH HỒI QUY SCRATCH &amp; 5-FOLD CROSS VALIDATION...
-09:29:01 | INFO  | =====================================================================================
-09:29:01 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 03 (Scratch Models Training &amp; GridSearchCV)
-09:29:01 | INFO  | ================================================================================
+</pre>
+                </div>
+                
+                <div class="card">
+                    <h2>Chặng 03: Huấn Luyện 3 Mô Hình Scratch &amp; 5-Fold CV (Training)</h2>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">
+                        Tệp log bảo chứng: <code>run_03_train_20261114_092901.log</code> | 
+                        Thời điểm: 2026-11-14T09:48:59.497352 | 
+                        Thời lượng: 1197.85s
+                    </p>
+                    <pre>09:29:01 | INFO  | ================================================================================
 09:29:01 | INFO  |    🚀 BẮT ĐẦU CHẶNG 03: HUẤN LUYỆN 3 MÔ HÌNH HỒI QUY SCRATCH &amp; 5-FOLD CV
 09:29:01 | INFO  |    Thời điểm bắt đầu: 2026-11-14 09:29:01
 09:29:01 | INFO  |    Chế độ chạy: 🏆 Đầy đủ 100% dữ liệu (Full Benchmark: 82k mẫu)
@@ -369,75 +369,54 @@
 09:48:59 | INFO  | 🎉 HOÀN THÀNH CHẶNG 03 THÀNH CÔNG TRONG 1197.85 GIÂY!
 09:48:59 | INFO  | 👉 Tiếp theo, hãy chạy &#x27;python scripts/run_04_eval.py&#x27; để đánh giá Test set và xuất best_model.
 09:48:59 | INFO  | ================================================================================
-09:48:59 | INFO  | ✔ XONG: Thực thi Chặng 03 (Scratch Models Training &amp; GridSearchCV) (1197.89s)
-09:48:59 | INFO  | 
-=====================================================================================
-09:48:59 | INFO  | &gt;&gt;&gt; [CHẶNG 4/4] ĐÁNH GIÁ ĐỘC LẬP TRÊN TEST SET &amp; XUẤT BÁO CÁO NGHIỆM THU...
-09:48:59 | INFO  | =====================================================================================
-09:48:59 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 04 (Hold-out Test Evaluation &amp; Artifacts Export)
-09:48:59 | INFO  | ================================================================================
-09:48:59 | INFO  |    🚀 BẮT ĐẦU CHẶNG 04: ĐÁNH GIÁ ĐỘC LẬP TẬP KIỂM THỬ (HOLD-OUT TEST SET)
-09:48:59 | INFO  |    Thời điểm bắt đầu: 2026-11-14 09:48:59
-09:48:59 | INFO  |    Chế độ chạy: 🏆 Đầy đủ 100% Test Set (20.571 mẫu)
-09:48:59 | INFO  | ================================================================================
-09:48:59 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
-09:48:59 | INFO  | ▶ BẮT ĐẦU: Nạp &#x27;train_test_data.joblib&#x27;
-09:48:59 | INFO  | ✔ XONG: Nạp &#x27;train_test_data.joblib&#x27; (0.09s)
-09:48:59 | INFO  |   ✓ Đã nạp thành công tập Test: 20,571 mẫu (15 đặc trưng gốc).
-09:48:59 | INFO  | ▶ BẮT ĐẦU: Nạp 3 mô hình hồi quy Scratch từ models/saved_models/
-09:48:59 | INFO  | ✔ XONG: Nạp 3 mô hình hồi quy Scratch từ models/saved_models/ (0.28s)
-09:48:59 | INFO  |   ✓ Đã nạp đủ 3 mô hình Pipeline: [&#x27;Linear Regression&#x27;, &#x27;Decision Tree Regressor&#x27;, &#x27;Random Forest Regressor&#x27;].
-09:48:59 | INFO  | ▶ BẮT ĐẦU: Đánh giá kiểm thử độc lập trên 20,571 mẫu Test set
-09:49:01 | INFO  | ✔ XONG: Đánh giá kiểm thử độc lập trên 20,571 mẫu Test set (1.44s)
-09:49:01 | INFO  | 
+</pre>
+                </div>
+                
+                <div class="card">
+                    <h2>Chặng 04: Đánh Giá Độc Lập Test Set &amp; Xuất Artifacts (Evaluation)</h2>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">
+                        Tệp log bảo chứng: <code>run_04_eval_20261115_093151.log</code> | 
+                        Thời điểm: 2026-11-15T09:31:58.301758 | 
+                        Thời lượng: 6.71s
+                    </p>
+                    <pre>09:31:51 | INFO  | ================================================================================
+09:31:51 | INFO  |    🚀 BẮT ĐẦU CHẶNG 04: ĐÁNH GIÁ ĐỘC LẬP TẬP KIỂM THỬ (HOLD-OUT TEST SET)
+09:31:51 | INFO  |    Thời điểm bắt đầu: 2026-11-15 09:31:51
+09:31:51 | INFO  |    Chế độ chạy: 🏆 Đầy đủ 100% Test Set (20.571 mẫu)
+09:31:51 | INFO  | ================================================================================
+09:31:51 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+09:31:51 | INFO  | ▶ BẮT ĐẦU: Nạp &#x27;train_test_data.joblib&#x27;
+09:31:51 | INFO  | ✔ XONG: Nạp &#x27;train_test_data.joblib&#x27; (0.06s)
+09:31:51 | INFO  |   ✓ Đã nạp thành công tập Test: 20,571 mẫu (16 đặc trưng gốc).
+09:31:51 | INFO  | ▶ BẮT ĐẦU: Nạp 3 mô hình hồi quy Scratch từ models/saved_models/
+09:31:51 | INFO  | ✔ XONG: Nạp 3 mô hình hồi quy Scratch từ models/saved_models/ (0.29s)
+09:31:51 | INFO  |   ✓ Đã nạp đủ 3 mô hình Pipeline: [&#x27;Linear Regression&#x27;, &#x27;Decision Tree Regressor&#x27;, &#x27;Random Forest Regressor&#x27;].
+09:31:51 | INFO  | ▶ BẮT ĐẦU: Đánh giá kiểm thử độc lập trên 20,571 mẫu Test set
+09:31:53 | INFO  | ✔ XONG: Đánh giá kiểm thử độc lập trên 20,571 mẫu Test set (1.35s)
+09:31:53 | INFO  | 
 ================================================================================
-09:49:01 | INFO  |    📊 BẢNG ĐỐI ĐẦU HIỆU NĂNG 3 MÔ HÌNH TRÊN HOLD-OUT TEST SET
-09:49:01 | INFO  | ================================================================================
-09:49:01 | INFO  |                 Mô hình  R2 (Log)  R2 (Thực tế)  RMSE (INR)  MAE (INR)       MSE
-09:49:01 | INFO  |       Linear Regression    0.5566       -0.7196      359.51     142.01 129245.42
-09:49:01 | INFO  | Decision Tree Regressor    0.5614        0.4890      195.99     139.63  38411.21
-09:49:01 | INFO  | Random Forest Regressor    0.5643        0.4928      195.25     139.14  38122.54
-09:49:01 | INFO  | ================================================================================
-09:49:01 | INFO  | ▶ BẮT ĐẦU: Đo độ trễ suy luận thời gian thực (Inference Latency)
-09:49:01 | INFO  | ✔ XONG: Đo độ trễ suy luận thời gian thực (Inference Latency) (0.09s)
-09:49:01 | INFO  |   ✓ Tốc độ suy luận Random Forest: 0.092 ms / đơn hàng (10,869 đơn/giây).
-09:49:01 | INFO  | ▶ BẮT ĐẦU: Trích xuất Top 15 đặc trưng chi phối doanh số từ Random Forest Regressor
-09:49:01 | INFO  | ✔ XONG: Trích xuất Top 15 đặc trưng chi phối doanh số từ Random Forest Regressor (0.00s)
-09:49:01 | INFO  |   ✓ Đã trích xuất thành công Top 15 đặc trưng chi phối doanh số.
-09:49:01 | INFO  | ▶ BẮT ĐẦU: Đóng gói &#x27;best_model.joblib&#x27; và xuất &#x27;metadata.json&#x27;
-09:49:01 | INFO  | ✔ XONG: Đóng gói &#x27;best_model.joblib&#x27; và xuất &#x27;metadata.json&#x27; (0.41s)
-09:49:01 | INFO  |   ✔ Đã đóng gói mô hình quán quân: models/saved_models/best_model.joblib
-09:49:01 | INFO  |   ✔ Đã xuất siêu dữ liệu nghiệm thu: metadata.json
-09:49:01 | INFO  | ▶ BẮT ĐẦU: Vẽ và xuất 4 biểu đồ trực quan hóa vào docs/images/
-09:49:04 | INFO  | ✔ XONG: Vẽ và xuất 4 biểu đồ trực quan hóa vào docs/images/ (3.12s)
-09:49:04 | INFO  |   ✔ Đã xuất đủ 4 biểu đồ: model_01 đến model_04.
-09:49:04 | INFO  | 
+09:31:53 | INFO  |    📊 BẢNG ĐỐI ĐẦU HIỆU NĂNG 3 MÔ HÌNH TRÊN HOLD-OUT TEST SET
+09:31:53 | INFO  | ================================================================================
+09:31:53 | INFO  |                 Mô hình      R2  RMSE (INR)  MAE (INR)       MSE  MAPE (%)
+09:31:53 | INFO  |       Linear Regression -0.7196      359.51     142.01 129247.15     20.84
+09:31:53 | INFO  | Decision Tree Regressor  0.4890      195.99     139.63  38411.21     20.75
+09:31:53 | INFO  | Random Forest Regressor  0.4927      195.27     139.15  38129.01     20.65
+09:31:53 | INFO  | ================================================================================
+09:31:53 | INFO  | ▶ BẮT ĐẦU: Đo độ trễ suy luận thời gian thực (Inference Latency)
+09:31:53 | INFO  | ✔ XONG: Đo độ trễ suy luận thời gian thực (Inference Latency) (0.06s)
+09:31:53 | INFO  |   ✓ Tốc độ suy luận Random Forest: 0.059 ms / đơn hàng (16,949 đơn/giây).
+09:31:53 | INFO  | ▶ BẮT ĐẦU: Trích xuất Top 15 đặc trưng chi phối doanh số từ Random Forest Regressor
+09:31:53 | INFO  | ✔ XONG: Trích xuất Top 15 đặc trưng chi phối doanh số từ Random Forest Regressor (0.00s)
+09:31:53 | INFO  |   ✓ Đã trích xuất thành công Top 15 đặc trưng chi phối doanh số.
+09:31:53 | INFO  | ▶ BẮT ĐẦU: Đóng gói &#x27;best_model.joblib&#x27; và xuất &#x27;metadata.json&#x27;
+09:31:53 | INFO  | ✔ XONG: Đóng gói &#x27;best_model.joblib&#x27; và xuất &#x27;metadata.json&#x27; (0.36s)
+09:31:53 | INFO  |   ✔ Đã đóng gói mô hình quán quân: models/saved_models/best_model.joblib
+09:31:53 | INFO  |   ✔ Đã xuất siêu dữ liệu nghiệm thu: metadata.json
+09:31:53 | INFO  | ▶ BẮT ĐẦU: Vẽ và xuất 4 biểu đồ trực quan hóa vào docs/images/
+09:31:58 | INFO  | ✔ XONG: Vẽ và xuất 4 biểu đồ trực quan hóa vào docs/images/ (4.56s)
+09:31:58 | INFO  |   ✔ Đã xuất đủ 4 biểu đồ: model_01 đến model_04.
+09:31:58 | INFO  | 
 ✔ Đã lưu phong bì kết quả Chặng 4: stage_04.json
-09:49:05 | INFO  | ✔ Đã cập nhật giao diện báo cáo HTML: docs/report/04_model_evaluation_report.html, run_log.html &amp; index.html
-09:49:05 | INFO  | ================================================================================
-09:49:05 | INFO  | 🎉 HOÀN THÀNH CHẶNG 04 THÀNH CÔNG TRONG 5.44 GIÂY!
-09:49:05 | INFO  | 👉 Mở xem toàn bộ báo cáo tổng hợp tại: docs/report/index.html
-09:49:05 | INFO  | ================================================================================
-09:49:05 | INFO  | ✔ XONG: Thực thi Chặng 04 (Hold-out Test Evaluation &amp; Artifacts Export) (5.48s)
-09:49:05 | INFO  | 
-=====================================================================================
-09:49:05 | INFO  | 🎉 TOÀN BỘ QUY TRÌNH HỌC MÁY ĐÃ HOÀN TẤT THÀNH CÔNG TRONG 1212.50 GIÂY (20.21 PHÚT)!
-09:49:05 | INFO  | =====================================================================================
-09:49:05 | INFO  |   • Thời lượng Chặng 01 (Khám phá dữ liệu EDA)    : 5.24s
-09:49:05 | INFO  |   • Thời lượng Chặng 02 (Tiền xử lý &amp; Đặc trưng)  : 3.88s
-09:49:05 | INFO  |   • Thời lượng Chặng 03 (Huấn luyện 3 mô hình &amp; CV): 1197.89s
-09:49:05 | INFO  |   • Thời lượng Chặng 04 (Đánh giá Test &amp; Nghiệm thu): 5.48s
-09:49:05 | INFO  | -------------------------------------------------------------------------------------
-09:49:05 | INFO  | 👉 MỜI XEM BÁO CÁO NGHIỆM THU TỔNG HỢP TRỰC QUAN TẠI:
-09:49:05 | INFO  |    file:///D:\DH_GTVT\NĂM 3\ML\baitap_code_Nhom_3\PRACTICE 2_PREDICTING_PRODUCT_SALES\docs\report\index.html
-09:49:05 | INFO  | 👉 MỜI XEM NHẬT KÝ THỰC THI TOÀN TRÌNH ZERO-DRIFT TẠI:
-09:49:05 | INFO  |    file:///D:\DH_GTVT\NĂM 3\ML\baitap_code_Nhom_3\PRACTICE 2_PREDICTING_PRODUCT_SALES\docs\report\run_log.html
-09:49:05 | INFO  | 👉 TRẢI NGHIỆM SUY LUẬN TƯƠNG TÁC THỜI GIAN THỰC TẠI:
-09:49:05 | INFO  |    notebooks/demo.ipynb
-09:49:05 | INFO  | =====================================================================================
-09:49:05 | INFO  | 
-&gt;&gt;&gt; ĐỒNG BỘ TOÀN BỘ BÁO CÁO HTML VÀ BẢNG ĐIỀU KHIỂN TỔNG HỢP...
-09:49:05 | INFO  | ▶ BẮT ĐẦU: Tái tạo đồng bộ toàn bộ báo cáo HTML
 </pre>
                 </div>
                 

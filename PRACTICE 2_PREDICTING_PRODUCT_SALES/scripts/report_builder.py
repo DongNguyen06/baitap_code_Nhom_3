@@ -999,13 +999,14 @@ def build_report_04() -> Path:
     test_rows = ""
     for r in test_results:
         is_best = "background:#f0fdf4; font-weight:bold;" if r.get("Mô hình") == m.get("best_model_name") else ""
+        r2_val = r.get("R2", r.get("R2 (Thực tế)", 0.0))
         test_rows += f"""<tr style="{is_best}">
             <td><strong>{escape_html(r.get('Mô hình'))}</strong></td>
-            <td>{r.get('R2 (Log)', 0):.4f}</td>
-            <td>{r.get('R2 (Thực tế)', 0):.4f}</td>
+            <td>{r2_val:.4f}</td>
             <td>{r.get('RMSE (INR)', 0):.2f}</td>
             <td>{r.get('MAE (INR)', 0):.2f}</td>
             <td>{r.get('MSE', 0):.2f}</td>
+            <td>{r.get('MAPE (%)', 0):.2f}%</td>
         </tr>"""
 
     top_feats = t.get("top_15_features", [])
@@ -1051,31 +1052,31 @@ def build_report_04() -> Path:
                 <div class="desc">Được đóng gói: best_model.joblib</div>
             </div>
             <div class="stat-card">
-                <div class="title">Hệ Số Xác Định R² (Thực Tế)</div>
-                <div class="value" style="color:var(--success);">{m.get('best_r2_real', 0.4911):.4f}</div>
-                <div class="desc">Thang đo Log: {m.get('best_r2_log', 0.5640):.4f}</div>
+                <div class="title">Hệ Số Xác Định R²</div>
+                <div class="value" style="color:var(--success);">{m.get('best_r2', m.get('best_r2_real', 0.4928)):.4f}</div>
+                <div class="desc">MAPE: {m.get('best_mape_pct', 20.65):.2f}%</div>
             </div>
             <div class="stat-card">
                 <div class="title">Sai Số Tiền Tệ Trung Bình</div>
-                <div class="value">{m.get('best_mae_inr', 139.21):.2f} INR</div>
-                <div class="desc">RMSE: {m.get('best_rmse_inr', 195.58):.2f} INR | Tốc độ: {m.get('inference_speed_ms', 0.15):.2f} ms/đơn</div>
+                <div class="value">{m.get('best_mae_inr', 139.14):.2f} INR</div>
+                <div class="desc">RMSE: {m.get('best_rmse_inr', 195.25):.2f} INR | Tốc độ: {m.get('inference_speed_ms', 0.15):.2f} ms/đơn</div>
             </div>
         </div>
 
-        <!-- MỤC 1: ĐỐI ĐẦU ĐA THANG ĐO -->
+        <!-- MỤC 1: ĐỐI ĐẦU HIỆU NĂNG -->
         <div class="card">
-            <h2>1. Bảng Đối Đầu Hiệu Năng 3 Thuật Toán Trên Hold-out Test Set (Nghịch Đảo expm1)</h2>
-            <p>Đối chiếu trực diện năng lực dự báo giữa không gian nén Logarithm (hàm mất mát tối ưu) và không gian tiền tệ thực tế INR (giá trị kinh tế):</p>
+            <h2>1. Bảng Đối Đầu Hiệu Năng 3 Thuật Toán Trên Hold-out Test Set</h2>
+            <p>Đối chiếu trực diện năng lực dự báo trên không gian tiền tệ thực tế INR và sai số phần trăm tuyệt đối trung bình (MAPE):</p>
             <table>
-                <thead><tr><th>Mô Hình Hồi Quy Scratch</th><th>R² (Log)</th><th>R² (Thực Tế INR)</th><th>RMSE (INR)</th><th>MAE (INR)</th><th>MSE</th></tr></thead>
+                <thead><tr><th>Mô Hình Hồi Quy Scratch</th><th>R²</th><th>RMSE (INR)</th><th>MAE (INR)</th><th>MSE</th><th>MAPE (%)</th></tr></thead>
                 <tbody>{test_rows}</tbody>
             </table>
 
             <div class="highlight-box">
-                <div class="highlight-title">✓ Nhận Định Chuyên Sâu Về Hiệu Năng Đa Thang Đo (Dual-Scale Evaluation):</div>
+                <div class="highlight-title">✓ Nhận Định Chuyên Sâu Về Hiệu Năng Đánh Giá:</div>
                 <ul>
-                    <li><strong>Không gian tối ưu Log scale:</strong> Cả 3 mô hình đều đạt R&sup2; từ 0.556 đến 0.564, khẳng định hàm mất mát MSE trong quá trình huấn luyện hội tụ đồng nhất và chuẩn xác.</li>
-                    <li><strong>Sự phân hóa trên thang đo tiền tệ thực tế INR:</strong> Khi áp dụng hàm nghịch đảo expm1(&hat;y), Linear Regression bị ảnh hưởng bởi một số ít dự đoán cực đại (khuếch đại hàm mũ) khiến sai số bình phương bị kéo dãn. Ngược lại, <strong>Random Forest Regressor</strong> với cơ chế Ensemble Bagging 20 cây đã khống chế cực trị hoàn hảo, đạt R&sup2; thực tế = 0.4911 và sai số tuyệt đối MAE chỉ 139.21 INR.</li>
+                    <li><strong>Độ chính xác phần trăm (MAPE):</strong> Cả 3 mô hình đạt MAPE xấp xỉ 20% - 21%, phản ánh sai số dự đoán trung bình chỉ lệch ~20% so với giá trị thực tế của đơn hàng.</li>
+                    <li><strong>Mô hình quán quân:</strong> <strong>Random Forest Regressor</strong> với cơ chế Ensemble Bagging 20 cây đạt R&sup2; = {m.get('best_r2', m.get('best_r2_real', 0.4928)):.4f}, RMSE = {m.get('best_rmse_inr', 195.25):.2f} INR, MAE = {m.get('best_mae_inr', 139.14):.2f} INR và MAPE = {m.get('best_mape_pct', 20.65):.2f}%.</li>
                 </ul>
             </div>
         </div>
@@ -1317,17 +1318,17 @@ def build_index() -> Path:
     elif s1 and "metrics" in s1 and "clean_rows" in s1["metrics"]:
         clean_samples = f"{s1['metrics'].get('clean_rows', 102852):,}".replace(",", ".")
 
-    r2_champ = "R² = 0.4911"
+    r2_champ = "R² = 0.4928"
     champ_name = "Random Forest Regressor"
-    mae_str = "139.21 INR"
+    mae_str = "139.14 INR"
     infer_speed = "0.042 ms"
 
     if s4 and "metrics" in s4:
         m4 = s4["metrics"]
         champ_name = m4.get("best_model_name", "Random Forest Regressor")
-        best_r2 = m4.get("best_r2_real", 0.4911)
+        best_r2 = m4.get("best_r2", m4.get("best_r2_real", 0.4928))
         r2_champ = f"R² = {best_r2:.4f}"
-        best_mae = m4.get("best_mae_inr", 139.21)
+        best_mae = m4.get("best_mae_inr", 139.14)
         mae_str = f"{best_mae:.2f} INR"
         infer_speed = m4.get("inference_time_str", "0.042 ms")
 

@@ -38,19 +38,19 @@ def evaluate_holdout_test(
         pred_clipped = np.clip(y_pred_log, -10.0, 15.0)
         y_pred_raw = np.clip(np.expm1(pred_clipped), 0.0, None)
 
-        r2_log = r2_score(y_true_log, y_pred_log)
         r2_real = r2_score(y_true_raw, y_pred_raw)
         rmse_val = np.sqrt(mean_squared_error(y_true_raw, y_pred_raw))
         mae_val = mean_absolute_error(y_true_raw, y_pred_raw)
         mse_val = mean_squared_error(y_true_raw, y_pred_raw)
+        mape_val = np.mean(np.abs((y_true_raw - y_pred_raw) / y_true_raw)) * 100.0
 
         records.append({
             "Mô hình": name,
-            "R2 (Log)": round(float(r2_log), 4),
-            "R2 (Thực tế)": round(float(r2_real), 4),
+            "R2": round(float(r2_real), 4),
             "RMSE (INR)": round(float(rmse_val), 2),
             "MAE (INR)": round(float(mae_val), 2),
-            "MSE": round(float(mse_val), 2)
+            "MSE": round(float(mse_val), 2),
+            "MAPE (%)": round(float(mape_val), 2)
         })
 
     return pd.DataFrame(records)
@@ -228,16 +228,17 @@ def plot_performance_comparison(
     save_path: Optional[Union[str, Path]] = None,
     **kwargs
 ):
-    """Trực quan hóa biểu đồ cột so sánh trực diện R² (Thực tế), RMSE và MAE của 3 mô hình."""
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
+    """Trực quan hóa biểu đồ cột so sánh trực diện R², RMSE, MAE và MAPE (%) của 3 mô hình."""
+    fig, axes = plt.subplots(1, 4, figsize=(18, 4.5))
     models = metrics_df["Mô hình"].tolist()
     short_names = [m.replace(" Regressor", "").replace(" Regression", "") for m in models]
     colors = ["#2563eb", "#059669", "#d97706"]
 
     # 1. R² Thực tế
-    r2_vals = metrics_df["R2 (Thực tế)"].tolist()
+    col_r2 = "R2" if "R2" in metrics_df.columns else "R2 (Thực tế)"
+    r2_vals = metrics_df[col_r2].tolist()
     axes[0].bar(short_names, r2_vals, color=colors, width=0.55)
-    axes[0].set_title("R² Thực tế (Càng cao càng tốt)", fontweight="bold")
+    axes[0].set_title("R² (Càng cao càng tốt)", fontweight="bold")
     axes[0].set_ylabel("Hệ số xác định R²")
     axes[0].grid(True, axis="y", linestyle=":", alpha=0.6)
     for i, v in enumerate(r2_vals):
@@ -260,6 +261,19 @@ def plot_performance_comparison(
     axes[2].grid(True, axis="y", linestyle=":", alpha=0.6)
     for i, v in enumerate(mae_vals):
         axes[2].text(i, v + 3, f"{v:.1f}", ha="center", fontweight="bold", fontsize=10)
+
+    # 4. MAPE (%)
+    mape_col = "MAPE (%)" if "MAPE (%)" in metrics_df.columns else None
+    if mape_col:
+        mape_vals = metrics_df[mape_col].tolist()
+    else:
+        mape_vals = [0.0] * len(models)
+    axes[3].bar(short_names, mape_vals, color=colors, width=0.55)
+    axes[3].set_title("MAPE (% - Càng thấp càng tốt)", fontweight="bold")
+    axes[3].set_ylabel("Sai số MAPE (%)")
+    axes[3].grid(True, axis="y", linestyle=":", alpha=0.6)
+    for i, v in enumerate(mape_vals):
+        axes[3].text(i, v + 0.5, f"{v:.2f}%", ha="center", fontweight="bold", fontsize=10)
 
     plt.tight_layout()
     if save_path:
