@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><title>Chặng 2: Báo cáo Tiền xử lý & Chuẩn hóa Đặc trưng — Practice 4</title><style>
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --warning: #d97706;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 25px 18px; }
+.container { max-width: 1220px; margin: 0 auto; background: var(--card); padding: 32px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+.nav-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 2px solid var(--border); }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav-link { text-decoration: none; padding: 7px 14px; border-radius: 6px; font-size: 13.5px; font-weight: 600; color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe; }
+.nav-link.active, .nav-link:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+.header { border-bottom: 3px solid var(--primary); padding-bottom: 18px; margin-bottom: 24px; }
+.header h1 { color: #1e3a8a; font-size: 24px; margin-bottom: 6px; }
+.header p { color: var(--muted); font-size: 14px; margin: 3px 0; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 28px; }
+.kpi-card { background: #f1f5f9; padding: 18px; border-radius: 8px; border-left: 5px solid var(--primary); }
+.kpi-card.success { border-left-color: var(--success); }
+.kpi-card.warning { border-left-color: var(--warning); }
+.kpi-title { font-size: 12.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+.kpi-value { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 5px; }
+.kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.section-title { font-size: 18px; color: #1e293b; border-left: 4px solid var(--primary); padding-left: 10px; margin: 28px 0 14px 0; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.8px; }
+th { background: #0f172a; color: white; padding: 11px; border: 1px solid #cbd5e1; text-align: center; }
+td { padding: 10px; border: 1px solid #cbd5e1; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px; margin-top: 18px; }
+.chart-box { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+.chart-box h4 { margin-bottom: 10px; color: #1e293b; font-size: 15px; }
+.chart-box img { max-width: 100%; height: auto; border-radius: 6px; }
+.note-box { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px 18px; border-radius: 6px; margin: 18px 0; font-size: 14px; }
+.note-box ul { margin-left: 20px; margin-top: 8px; }
+.footer { margin-top: 36px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid var(--border); padding-top: 18px; }
+</style></head>
+<body><div class="container">
+    
+    <div class="nav-bar">
+        <div style="font-weight:700; color:#1e3a8a;">PRACTICE 4 — NHÓM 3 (UTH)</div>
+        <div class="nav-links"><a class="nav-link" href="index.html">🏠 Trang chủ Dashboard</a><a class="nav-link" href="01_data_report.html">📊 Chặng 1: EDA</a><a class="nav-link active" href="02_feature_pipeline_report.html">⚙️ Chặng 2: Tiền xử lý</a><a class="nav-link" href="03_model_training_report.html">🧠 Chặng 3: Huấn luyện MLP & Scratch</a><a class="nav-link" href="04_model_evaluation_report.html">🏆 Chặng 4: Đánh giá 5 Độ đo</a><a class="nav-link" href="run_log.html">📜 Nhật ký Hệ thống (5 Logs)</a></div>
+    </div>
+    
+    <div class="header">
+        <h1>⚙️ CHẶNG 2: TIỀN XỬ LÝ, PHÂN TÁCH TRAIN/TEST & CHUẨN HÓA ĐẶC TRƯNG</h1>
+        <p><strong>Dự án:</strong> Practice 4 — Predicting House Prices | <strong>Nhóm 3 — UTH</strong></p>
+    </div>
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-title">Tập Huấn luyện (80%)</div><div class="kpi-value">404 mẫu x 13 cột</div><div class="kpi-sub">Dùng để fit StandardScaler & Models</div></div>
+        <div class="kpi-card"><div class="kpi-title">Tập Kiểm thử (20%)</div><div class="kpi-value">102 mẫu x 13 cột</div><div class="kpi-sub">Hold-out Test độc lập (random_state=42)</div></div>
+        <div class="kpi-card success"><div class="kpi-title">Chuẩn hóa StandardScaler</div><div class="kpi-value">Mean = 0 | Std = 1</div><div class="kpi-sub">Chỉ fit trên Train (Zero Data Leakage)</div></div>
+        <div class="kpi-card warning"><div class="kpi-title">Hiện vật đã đóng gói</div><div class="kpi-value">preprocessor.joblib</div><div class="kpi-sub">Kèm train.csv, test.csv, train_test_data.joblib</div></div>
+    </div>
+
+    <div class="note-box">
+        <strong>🛡️ Hàng rào Chống Rò rỉ Dữ liệu (Anti-Data Leakage Barrier):</strong>
+        <ul>
+            <li>Tập dữ liệu 506 mẫu được chia tách thành <strong>Train (404 mẫu)</strong> và <strong>Test (102 mẫu)</strong> trước khi thực hiện bất kỳ phép biến đổi thống kê nào.</li>
+            <li>Bộ chuẩn hóa <code>StandardScaler</code> chỉ học kỳ vọng <code>μ_train</code> và độ lệch chuẩn <code>σ_train</code> trên tập Train, sau đó áp dụng công thức <code>z = (x - μ_train) / σ_train</code> lên tập Test.</li>
+        </ul>
+    </div>
+
+    <div class="section-title">Bảng Tham Số Chuẩn Hóa StandardScaler Trên 13 Đặc Trưng (Học Từ Tập Train)</div>
+    <table>
+        <thead><tr><th>Đặc trưng</th><th>Mean Gốc (μ_train)</th><th>Std Gốc (σ_train)</th><th>Mean Sau Chuẩn Hóa (Train)</th><th>Std Sau Chuẩn Hóa (Train)</th></tr></thead>
+        <tbody>
+        <tr>
+            <td style="text-align:center; font-weight:bold;">CRIM</td>
+            <td style="text-align:right;">3.6091</td>
+            <td style="text-align:right;">8.8641</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">ZN</td>
+            <td style="text-align:right;">11.5693</td>
+            <td style="text-align:right;">23.1238</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">INDUS</td>
+            <td style="text-align:right;">10.9850</td>
+            <td style="text-align:right;">6.8861</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">CHAS</td>
+            <td style="text-align:right;">0.0718</td>
+            <td style="text-align:right;">0.2581</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">NOX</td>
+            <td style="text-align:right;">0.5565</td>
+            <td style="text-align:right;">0.1176</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">RM</td>
+            <td style="text-align:right;">6.3159</td>
+            <td style="text-align:right;">0.7086</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">AGE</td>
+            <td style="text-align:right;">68.5564</td>
+            <td style="text-align:right;">27.9603</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">DIS</td>
+            <td style="text-align:right;">3.8082</td>
+            <td style="text-align:right;">2.1286</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">RAD</td>
+            <td style="text-align:right;">9.3564</td>
+            <td style="text-align:right;">8.5791</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">TAX</td>
+            <td style="text-align:right;">404.0322</td>
+            <td style="text-align:right;">165.9669</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">PTRATIO</td>
+            <td style="text-align:right;">18.3183</td>
+            <td style="text-align:right;">2.2259</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">B</td>
+            <td style="text-align:right;">356.2783</td>
+            <td style="text-align:right;">91.4531</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align:center; font-weight:bold;">LSTAT</td>
+            <td style="text-align:right;">12.4574</td>
+            <td style="text-align:right;">7.1016</td>
+            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
+            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="footer">© 2026 Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
+</div></body></html>

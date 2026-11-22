@@ -1,7 +1,7 @@
 {
   "stage_name": "Stage 04: Model Evaluation & Customer Segmentation Profiling",
   "status": "SUCCESS",
-  "elapsed_seconds": 1.66,
+  "elapsed_seconds": 1.46,
   "metrics_kmeans": {
     "model_name": "K-Means (Scratch)",
     "n_clusters": 5,
@@ -62,14 +62,14 @@
     },
     {
       "Cluster": 1,
-      "Tên phân khúc (Persona)": "Nhóm Khách hàng VIP (Target Customers)",
+      "Tên phân khúc (Persona)": "Nhóm Cẩn trọng / Giữ tiền (Careful / Savers)",
       "Số lượng": 35,
       "Tỷ lệ (%)": "17.5%",
       "Thu nhập TB (k$)": 88.2,
       "Chi tiêu TB": 17.1,
       "Tuổi TB": 41.1,
       "Tỷ lệ Nữ": "45.7%",
-      "Chiến lược Bán lẻ": "Thu nhập cao và chi tiêu cực mạnh. Chăm sóc đặc quyền (VIP loyalty), giới thiệu sản phẩm cao cấp, cá nhân hóa trải nghiệm mua sắm."
+      "Chiến lược Bán lẻ": "Thu nhập cao nhưng chi tiêu rất thấp. Cần tiếp thị dựa trên chất lượng, độ bền, uy tín thương hiệu và các chương trình hoàn tiền giá trị cao."
     },
     {
       "Cluster": 2,
@@ -84,14 +84,14 @@
     },
     {
       "Cluster": 3,
-      "Tên phân khúc (Persona)": "Nhóm Cẩn trọng / Giữ tiền (Careful / Savers)",
+      "Tên phân khúc (Persona)": "Nhóm Khách hàng VIP (Target Customers)",
       "Số lượng": 39,
       "Tỷ lệ (%)": "19.5%",
       "Thu nhập TB (k$)": 86.5,
       "Chi tiêu TB": 82.1,
       "Tuổi TB": 32.7,
       "Tỷ lệ Nữ": "53.8%",
-      "Chiến lược Bán lẻ": "Thu nhập cao nhưng chi tiêu rất thấp. Cần tiếp thị dựa trên chất lượng, độ bền, uy tín thương hiệu và các chương trình hoàn tiền giá trị cao."
+      "Chiến lược Bán lẻ": "Thu nhập cao và chi tiêu cực mạnh. Chăm sóc đặc quyền (VIP loyalty), giới thiệu sản phẩm cao cấp, cá nhân hóa trải nghiệm mua sắm."
     },
     {
       "Cluster": 4,
@@ -107,5 +107,5 @@
   ],
   "saved_figures": ["docs/images/model_01_optimal_k_selection.png", "docs/images/model_02_kmeans_clusters_2d.png", "docs/images/model_03_hierarchical_dendrogram.png", "docs/images/model_04_dbscan_density_clusters.png"],
   "stage_id": 4,
-  "timestamp": "2026-11-14T10:06:01.398991"
+  "timestamp": "2026-11-22T09:17:11.700479"
 }

@@ -102,16 +102,16 @@ def profile_customer_segments(
             "strategy": "Thu nhập thấp nhưng chi tiêu mạnh. Đẩy mạnh các sản phẩm theo trend, khuyến mãi giảm giá chớp nhoáng (flash sales) và hỗ trợ trả góp."
         },
         1: {
-            "name": "Nhóm Khách hàng VIP (Target Customers)",
-            "strategy": "Thu nhập cao và chi tiêu cực mạnh. Chăm sóc đặc quyền (VIP loyalty), giới thiệu sản phẩm cao cấp, cá nhân hóa trải nghiệm mua sắm."
+            "name": "Nhóm Cẩn trọng / Giữ tiền (Careful / Savers)",
+            "strategy": "Thu nhập cao nhưng chi tiêu rất thấp. Cần tiếp thị dựa trên chất lượng, độ bền, uy tín thương hiệu và các chương trình hoàn tiền giá trị cao."
         },
         2: {
             "name": "Nhóm Khách hàng Tiết kiệm (Sensible)",
             "strategy": "Thu nhập thấp và chi tiêu dè dặt. Cung cấp các sản phẩm thiết yếu giá rẻ, combo tiết kiệm, tích điểm đổi quà dài hạn."
         },
         3: {
-            "name": "Nhóm Cẩn trọng / Giữ tiền (Careful / Savers)",
-            "strategy": "Thu nhập cao nhưng chi tiêu rất thấp. Cần tiếp thị dựa trên chất lượng, độ bền, uy tín thương hiệu và các chương trình hoàn tiền giá trị cao."
+            "name": "Nhóm Khách hàng VIP (Target Customers)",
+            "strategy": "Thu nhập cao và chi tiêu cực mạnh. Chăm sóc đặc quyền (VIP loyalty), giới thiệu sản phẩm cao cấp, cá nhân hóa trải nghiệm mua sắm."
         },
         4: {
             "name": "Nhóm Khách hàng Tiêu chuẩn (Standard / Average)",
@@ -216,9 +216,9 @@ def generate_evaluation_figures(
     palette_km = ["#805ad5", "#319795", "#dd6b20", "#3182ce", "#718096"]
     cluster_names = [
         "Cụm 0: Tiêu xài Tự do (Spenders)",
-        "Cụm 1: Khách hàng VIP (Target)",
+        "Cụm 1: Cẩn trọng / Giữ tiền (Careful)",
         "Cụm 2: Khách hàng Tiết kiệm (Sensible)",
-        "Cụm 3: Cẩn trọng / Giữ tiền (Careful)",
+        "Cụm 3: Khách hàng VIP (Target)",
         "Cụm 4: Khách hàng Tiêu chuẩn (Standard)"
     ]
 

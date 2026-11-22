@@ -1,0 +1,28 @@
+# Python cache & checkpoints
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+scratch_*.ipynb
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Data cache
+data/raw/*.zip
+data/processed/*.npy
+
+# Models (.joblib & .h5 lớn)
+models/*.joblib
+*.joblib
+*.h5
+
+# Logs & OS temp
+*.log
+!logs/
+!logs/*.log
+!outputs/
+!outputs/*.json
+.DS_Store
+Thumbs.db

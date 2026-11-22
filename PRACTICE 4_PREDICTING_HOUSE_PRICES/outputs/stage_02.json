@@ -1,0 +1,83 @@
+{
+  "stage": "02",
+  "status": "success",
+  "started_at": "2026-11-22T09:21:01.558965",
+  "finished_at": "2026-11-22T09:21:01.598514",
+  "duration_sec": 0.04,
+  "quick_mode": false,
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_02_fe_20261122_092101.log",
+  "config": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "scaler": "StandardScaler",
+    "features": [
+      "CRIM",
+      "ZN",
+      "INDUS",
+      "CHAS",
+      "NOX",
+      "RM",
+      "AGE",
+      "DIS",
+      "RAD",
+      "TAX",
+      "PTRATIO",
+      "B",
+      "LSTAT"
+    ],
+    "target": "MEDV"
+  },
+  "metrics": {
+    "initial_rows": 506,
+    "cleaned_rows": 506,
+    "duplicates_removed": 0,
+    "train_samples": 404,
+    "test_samples": 102,
+    "feature_dim": 13,
+    "train_scaled_mean": 0.0,
+    "train_scaled_std": 1.0,
+    "test_scaled_mean": 0.030538,
+    "test_scaled_std": 0.973385,
+    "leakage_protection": true
+  },
+  "tables": {
+    "feature_means_raw": {
+      "CRIM": 3.6091,
+      "ZN": 11.5693,
+      "INDUS": 10.985,
+      "CHAS": 0.0718,
+      "NOX": 0.5565,
+      "RM": 6.3159,
+      "AGE": 68.5564,
+      "DIS": 3.8082,
+      "RAD": 9.3564,
+      "TAX": 404.0322,
+      "PTRATIO": 18.3183,
+      "B": 356.2783,
+      "LSTAT": 12.4574
+    },
+    "feature_stds_raw": {
+      "CRIM": 8.8641,
+      "ZN": 23.1238,
+      "INDUS": 6.8861,
+      "CHAS": 0.2581,
+      "NOX": 0.1176,
+      "RM": 0.7086,
+      "AGE": 27.9603,
+      "DIS": 2.1286,
+      "RAD": 8.5791,
+      "TAX": 165.9669,
+      "PTRATIO": 2.2259,
+      "B": 91.4531,
+      "LSTAT": 7.1016
+    }
+  },
+  "figures": [],
+  "timings": {
+    "preprocess_and_save_sec": 0.04,
+    "verification_sec": 0.0
+  },
+  "train_samples": 404,
+  "test_samples": 102,
+  "feature_dim": 13
+}

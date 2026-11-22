@@ -1,0 +1,183 @@
+{
+  "stage": "04",
+  "status": "success",
+  "started_at": "2026-11-22T09:21:09.511593",
+  "finished_at": "2026-11-22T09:21:12.035296",
+  "duration_sec": 2.52,
+  "quick_mode": false,
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_04_eval_20261122_092109.log",
+  "config": {
+    "test_samples": 102,
+    "models_evaluated": 4,
+    "metrics_list": [
+      "R2",
+      "RMSE ($1000s)",
+      "MAE ($1000s)",
+      "MSE",
+      "MAPE (%)"
+    ]
+  },
+  "metrics": {
+    "best_model": "Multilayer Perceptron (Keras)",
+    "best_r2": 0.8333,
+    "best_rmse": 3.4967,
+    "best_mae": 2.4192,
+    "best_mse": 12.2266,
+    "best_mape": "12.78%"
+  },
+  "tables": {
+    "benchmark_summary": [
+      {
+        "Mô hình": "Multilayer Perceptron (Keras)",
+        "Phân loại": "Deep Learning",
+        "R2": 0.8333,
+        "RMSE ($1000s)": 3.4967,
+        "MAE ($1000s)": 2.4192,
+        "MSE": 12.2266,
+        "MAPE (%)": "12.78%",
+        "Latency (ms/mẫu)": 0.7464
+      },
+      {
+        "Mô hình": "Random Forest (Scratch Nhóm 3)",
+        "Phân loại": "Scratch Algorithm",
+        "R2": 0.8149,
+        "RMSE ($1000s)": 3.6848,
+        "MAE ($1000s)": 2.1987,
+        "MSE": 13.5777,
+        "MAPE (%)": "11.78%",
+        "Latency (ms/mẫu)": 0.0747
+      },
+      {
+        "Mô hình": "Decision Tree (Scratch Nhóm 3)",
+        "Phân loại": "Scratch Algorithm",
+        "R2": 0.7766,
+        "RMSE ($1000s)": 4.0479,
+        "MAE ($1000s)": 2.7066,
+        "MSE": 16.3855,
+        "MAPE (%)": "13.99%",
+        "Latency (ms/mẫu)": 0.0
+      },
+      {
+        "Mô hình": "Linear Regression (Scratch Nhóm 3)",
+        "Phân loại": "Scratch Algorithm",
+        "R2": 0.6688,
+        "RMSE ($1000s)": 4.9286,
+        "MAE ($1000s)": 3.1891,
+        "MSE": 24.2911,
+        "MAPE (%)": "16.87%",
+        "Latency (ms/mẫu)": 0.0
+      }
+    ],
+    "top_features": [
+      {
+        "feature": "RM",
+        "importance": 0.3132
+      },
+      {
+        "feature": "LSTAT",
+        "importance": 0.2883
+      },
+      {
+        "feature": "CRIM",
+        "importance": 0.0687
+      },
+      {
+        "feature": "PTRATIO",
+        "importance": 0.0651
+      },
+      {
+        "feature": "NOX",
+        "importance": 0.0633
+      },
+      {
+        "feature": "TAX",
+        "importance": 0.0458
+      },
+      {
+        "feature": "DIS",
+        "importance": 0.042
+      },
+      {
+        "feature": "INDUS",
+        "importance": 0.0406
+      },
+      {
+        "feature": "RAD",
+        "importance": 0.0217
+      },
+      {
+        "feature": "AGE",
+        "importance": 0.0177
+      },
+      {
+        "feature": "B",
+        "importance": 0.0147
+      },
+      {
+        "feature": "CHAS",
+        "importance": 0.0096
+      },
+      {
+        "feature": "ZN",
+        "importance": 0.0092
+      }
+    ]
+  },
+  "figures": [
+    "model_02_actual_vs_predicted.png",
+    "model_03_residuals.png",
+    "model_04_performance_comparison.png"
+  ],
+  "timings": {
+    "load_data_sec": 0.0,
+    "eval_mlp_sec": 0.15,
+    "eval_scratch_sec": 0.09,
+    "export_metadata_sec": 0.0,
+    "plotting_sec": 2.26
+  },
+  "benchmark_summary": [
+    {
+      "Mô hình": "Multilayer Perceptron (Keras)",
+      "Phân loại": "Deep Learning",
+      "R2": 0.8333,
+      "RMSE ($1000s)": 3.4967,
+      "MAE ($1000s)": 2.4192,
+      "MSE": 12.2266,
+      "MAPE (%)": "12.78%",
+      "Latency (ms/mẫu)": 0.7464
+    },
+    {
+      "Mô hình": "Random Forest (Scratch Nhóm 3)",
+      "Phân loại": "Scratch Algorithm",
+      "R2": 0.8149,
+      "RMSE ($1000s)": 3.6848,
+      "MAE ($1000s)": 2.1987,
+      "MSE": 13.5777,
+      "MAPE (%)": "11.78%",
+      "Latency (ms/mẫu)": 0.0747
+    },
+    {
+      "Mô hình": "Decision Tree (Scratch Nhóm 3)",
+      "Phân loại": "Scratch Algorithm",
+      "R2": 0.7766,
+      "RMSE ($1000s)": 4.0479,
+      "MAE ($1000s)": 2.7066,
+      "MSE": 16.3855,
+      "MAPE (%)": "13.99%",
+      "Latency (ms/mẫu)": 0.0
+    },
+    {
+      "Mô hình": "Linear Regression (Scratch Nhóm 3)",
+      "Phân loại": "Scratch Algorithm",
+      "R2": 0.6688,
+      "RMSE ($1000s)": 4.9286,
+      "MAE ($1000s)": 3.1891,
+      "MSE": 24.2911,
+      "MAPE (%)": "16.87%",
+      "Latency (ms/mẫu)": 0.0
+    }
+  ],
+  "best_model": "Multilayer Perceptron (Keras)",
+  "best_r2": 0.8333,
+  "eval_csv": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\outputs\\evaluations\\benchmark_comparison.csv"
+}

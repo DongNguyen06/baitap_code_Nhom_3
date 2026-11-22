@@ -33,4 +33,5 @@ Phân cụm dữ liệu không giám sát: tự động nhóm khách hàng trung
   3. *DBSCAN Scratch* (Phân cụm theo mật độ $\varepsilon, \text{min\_samples}$, cô lập điểm nhiễu ngoại lai).
 - **Không gian phân cụm:** Không gian 2D trực giao cốt lõi `Annual Income (k$)` vs `Spending Score (1-100)` kết hợp chuẩn hóa StandardScaler.
 - **Đánh giá:** Bộ 3 chỉ số phân cụm nội tại: Silhouette Score ($\uparrow$), Davies-Bouldin Index ($\downarrow$) và Calinski-Harabasz Index ($\uparrow$); kiểm soát đối chuẩn toán học độ sai lệch tuyệt đối $< 10^{-10}$ so với Scikit-learn.
+- **Lưu ý DBSCAN:** Các chỉ số Silhouette, Davies-Bouldin và Calinski-Harabasz của DBSCAN được tính sau khi loại 23 điểm nhiễu (`label = -1`), nên không so sánh trực tiếp như cùng bộ mẫu đầy đủ 200 khách.
 - **Tiêu chí nghiệm thu:** Mô hình Quán quân K-Means Scratch đạt $\text{Silhouette Score} \ge 0.55$ tại $K=5$, phân tách rõ rệt 5 phân khúc khách hàng tự nhiên.

@@ -1,11 +1,11 @@
 {
   "stage": "03",
   "status": "success",
-  "started_at": "2026-11-14T09:29:01.648388",
-  "finished_at": "2026-11-14T09:48:59.497352",
-  "duration_sec": 1197.85,
+  "started_at": "2026-11-22T09:02:16.138374",
+  "finished_at": "2026-11-22T09:15:34.272878",
+  "duration_sec": 798.13,
   "quick_mode": false,
-  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\logs\\run_03_train_20261114_092901.log",
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\logs\\run_03_train_20261122_090216.log",
   "config": {
     "cv_splits": 5,
     "train_samples_used": 82281,
@@ -67,9 +67,9 @@
   },
   "figures": [],
   "timings": {
-    "data_loading_sec": 0.062,
+    "data_loading_sec": 0.067,
     "init_models_sec": 0.0,
-    "cross_validation_sec": 139.841,
-    "grid_search_sec": 1057.92
+    "cross_validation_sec": 112.18,
+    "grid_search_sec": 685.875
   }
 }

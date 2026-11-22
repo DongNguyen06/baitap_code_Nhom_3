@@ -37,8 +37,7 @@
 | :--- | :--- | :--- |
 | **Thư viện cốt lõi** | `numpy`, `pandas`, `scikit-learn`, `joblib`, `matplotlib`, `seaborn` | Hệ sinh thái chuẩn mực cho xử lý bảng số, đại số ma trận và trực quan hóa. |
 | **3 Thuật toán Scratch** | 1. Linear Regression <br>2. Decision Tree Regressor <br>3. Random Forest Regressor | Tự viết 100% bằng NumPy thuần túy, kế thừa BaseEstimator/RegressorMixin. |
-| **Thước đo đánh giá** | MSE, RMSE, MAE, Hệ số xác định $R^2$ & Residual Plot | Đo lường toàn diện độ lệch sai số thực tế và đánh giá tính không thiên lệch của phần dư. |
-| **Tiêu chí chọn Best Model** | Mô hình có **$R^2$ cao nhất** và **RMSE nhỏ nhất** trên tập Test | Năng lực giải thích biến thiên doanh số vượt trội và sai số dự báo thực tế thấp nhất. |
+| **Thước đo đánh giá** | MSE, RMSE, MAE, MAPE Hệ số xác định $R^2$ |
 
 #### WHEN — Tiến trình thực hiện
 * **Giai đoạn 1:** Khám phá dữ liệu bán hàng TMĐT (EDA thuần túy — Read-Only 100%).
@@ -93,7 +92,6 @@ PRACTICE 2_PREDICTING_PRODUCT_SALES/
 │   ├── run_03_train.py           # Kịch bản chạy độc lập Chặng 3
 │   ├── run_04_eval.py            # Kịch bản chạy độc lập Chặng 4
 │   ├── run_pipeline.py           # Bộ điều phối chạy toàn bộ 4 chặng xuyên suốt
-│   └── test_all_components.py    # Bộ kiểm thử tự động 8 bước đạt chuẩn 100%
 ├── README.md                     # Tài liệu hướng dẫn khởi chạy dự án
 └── requirements.txt              # Danh mục thư viện phụ thuộc
 ```

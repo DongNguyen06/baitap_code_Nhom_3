@@ -1,0 +1,145 @@
+{
+  "stage": "03",
+  "status": "success",
+  "started_at": "2026-11-22T09:21:01.599856",
+  "finished_at": "2026-11-22T09:21:09.509479",
+  "duration_sec": 7.91,
+  "quick_mode": false,
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_03_train_20261122_092101.log",
+  "config": {
+    "epochs": 100,
+    "batch_size": 32,
+    "optimizer": "Adam",
+    "loss_function": "MSE",
+    "mlp_architecture": "Dense(32, ReLU) -> Dense(16, ReLU) -> Dense(1, Linear)",
+    "total_params": 993
+  },
+  "metrics": {
+    "final_train_mse": 9.906,
+    "final_val_mse": 12.2266,
+    "final_train_mae": 2.277,
+    "final_val_mae": 2.4192,
+    "test_mse": 12.2266,
+    "test_mae": 2.4192,
+    "total_models_trained": 4
+  },
+  "tables": {
+    "training_records": [
+      {
+        "model_name": "Multilayer Perceptron (Keras)",
+        "architecture": "Dense(32, ReLU) -> Dense(16, ReLU) -> Dense(1, Linear)",
+        "train_r2": 0.8871,
+        "train_rmse": 3.1316,
+        "train_time_sec": 4.071,
+        "saved_file": "mlp_house_price.h5"
+      },
+      {
+        "model_name": "Random Forest (Scratch Nhóm 3)",
+        "architecture": "n_estimators=50, max_depth=6, max_features='sqrt'",
+        "train_r2": 0.894,
+        "train_rmse": 3.034,
+        "cv_r2_mean": 0.7933,
+        "cv_r2_std": 0.1074,
+        "train_time_sec": 0.499,
+        "saved_file": "random_forest.joblib"
+      },
+      {
+        "model_name": "Decision Tree (Scratch Nhóm 3)",
+        "architecture": "max_depth=5, min_samples_split=10, min_samples_leaf=5",
+        "train_r2": 0.8574,
+        "train_rmse": 3.5194,
+        "cv_r2_mean": 0.7316,
+        "cv_r2_std": 0.1104,
+        "train_time_sec": 0.039,
+        "saved_file": "decision_tree.joblib"
+      },
+      {
+        "model_name": "Linear Regression (Scratch Nhóm 3)",
+        "architecture": "method='normal_equation', l2=1e-4",
+        "train_r2": 0.7509,
+        "train_rmse": 4.652,
+        "cv_r2_mean": 0.7185,
+        "cv_r2_std": 0.0784,
+        "train_time_sec": 0.001,
+        "saved_file": "linear_regression.joblib"
+      }
+    ],
+    "history_tail": {
+      "epochs": [
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "loss": [
+        10.3749,
+        10.3835,
+        10.2486,
+        10.1852,
+        10.1617,
+        10.1429,
+        10.0328,
+        10.0093,
+        9.9557,
+        9.906
+      ],
+      "val_loss": [
+        12.5201,
+        12.5007,
+        12.5219,
+        12.489,
+        12.4266,
+        12.447,
+        12.3792,
+        12.3283,
+        12.2963,
+        12.2266
+      ],
+      "mae": [
+        2.3389,
+        2.3337,
+        2.3173,
+        2.3111,
+        2.3153,
+        2.3053,
+        2.2903,
+        2.2927,
+        2.283,
+        2.277
+      ],
+      "val_mae": [
+        2.4316,
+        2.4274,
+        2.4389,
+        2.4418,
+        2.4309,
+        2.4349,
+        2.4324,
+        2.4273,
+        2.4241,
+        2.4192
+      ]
+    }
+  },
+  "figures": [
+    "model_01_mlp_learning_curve.png"
+  ],
+  "timings": {
+    "load_data_sec": 0.0,
+    "training_all_models_sec": 7.46,
+    "quick_eval_sec": 0.06,
+    "plot_curve_sec": 0.38
+  },
+  "epochs": 100,
+  "batch_size": 32,
+  "test_mse": 12.2266,
+  "test_mae": 2.4192,
+  "model_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\models\\saved_models\\mlp_house_price.h5",
+  "figure_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\docs\\images\\model_01_mlp_learning_curve.png"
+}

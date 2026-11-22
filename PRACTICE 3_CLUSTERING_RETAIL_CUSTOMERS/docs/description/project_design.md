@@ -97,7 +97,6 @@ PRACTICE 3_CLUSTERING_RETAIL_CUSTOMERS/
 │   ├── run_03_train.py                    # Điều phối Chặng 3
 │   ├── run_04_eval.py                     # Điều phối Chặng 4
 │   ├── run_pipeline.py                    # Master Pipeline 1-chạm toàn trình
-│   └── test_all_components.py             # Bộ kiểm định tự động toàn diện 8 bước
 ├── .gitignore                             # Loại trừ cache, venv, whitelist logs và outputs
 └── requirements.txt                       # Danh mục thư viện phụ thuộc
 ```
@@ -134,9 +133,9 @@ PRACTICE 3_CLUSTERING_RETAIL_CUSTOMERS/
 | Phân khúc | Tên Persona | Số lượng (Tỷ lệ) | Thu nhập TB | Chi tiêu TB | Tuổi TB | Đặc điểm Hành vi | Khuyến nghị Chiến lược Bán lẻ |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **0** | **Tiêu xài Tự do (Spenders)** | 81 khách (40.5%) | 55.3 k$ | 49.5 | 42.7 | Thu nhập trung bình, chi tiêu đều đặn, chuộng xu hướng | Chiến dịch Flash Sales, ưu đãi tích điểm, hỗ trợ trả góp 0% |
-| **1** | **Khách hàng VIP (Target)** | 35 khách (17.5%) | 88.2 k$ | 82.1 | 41.1 | Thu nhập cao, chi tiêu rất mạnh, ưu tiên chất lượng và thương hiệu | Dịch vụ chăm sóc khách VIP đặc quyền, giới thiệu sản phẩm cao cấp độc quyền |
+| **1** | **Cẩn trọng / Giữ tiền (Careful)** | 35 khách (17.5%) | 88.2 k$ | 17.1 | 41.1 | Thu nhập cao nhưng chi tiêu rất thấp | Tiếp thị dựa trên giá trị cốt lõi, bảo hành lâu dài, cam kết chất lượng |
 | **2** | **Khách hàng Tiết kiệm (Sensible)** | 22 khách (11.0%) | 25.7 k$ | 79.4 | 25.3 | Khách hàng trẻ tuổi, thu nhập thấp nhưng sẵn sàng chi tiêu cho sở thích | Tiếp thị qua mạng xã hội (TikTok, Instagram), các gói combo giá rẻ |
-| **3** | **Cẩn trọng / Giữ tiền (Careful)** | 39 khách (19.5%) | 86.5 k$ | 17.1 | 32.7 | Thu nhập cao nhưng cực kỳ khắt khe, chi tiêu rất thấp | Tiếp thị dựa trên giá trị cốt lõi, bảo hành lâu dài, cam kết chất lượng |
+| **3** | **Khách hàng VIP (Target)** | 39 khách (19.5%) | 86.5 k$ | 82.1 | 32.7 | Thu nhập cao, chi tiêu rất mạnh, ưu tiên chất lượng và thương hiệu | Dịch vụ chăm sóc khách VIP đặc quyền, giới thiệu sản phẩm cao cấp độc quyền |
 | **4** | **Khách hàng Tiêu chuẩn (Standard)**| 23 khách (11.5%) | 26.3 k$ | 20.9 | 45.2 | Thu nhập thấp và chi tiêu thấp, tập trung vào mặt hàng thiết yếu | Khuyến mãi giảm giá hàng thiết yếu, tích điểm đổi nhu yếu phẩm |
 
 * **Bước 5: Thử nghiệm tương tác & Phân cụm thời gian thực (Interactive Demo):**

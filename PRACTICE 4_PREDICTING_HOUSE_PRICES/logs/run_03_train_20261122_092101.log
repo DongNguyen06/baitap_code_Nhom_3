@@ -1,0 +1,23 @@
+09:21:01 | INFO  | ===========================================================================
+09:21:01 | INFO  | STAGE 03: HUẤN LUYỆN MẠNG NƠ-RON MLP (KERAS) & 3 MÔ HÌNH HỒI QUY SCRATCH
+09:21:01 | INFO  | Tệp nhật ký chặng 3: run_03_train_20261122_092101.log
+09:21:01 | INFO  | Cấu hình MLP: Epochs = 100 | Batch size = 32 | Optimizer = Adam | Loss = MSE
+09:21:01 | INFO  | ===========================================================================
+09:21:01 | INFO  | ▶ BẮT ĐẦU: Nạp mảng dữ liệu đã chuẩn hóa từ data/processed/
+09:21:01 | INFO  | Kích thước tập Train: (404, 13) | Tập Test: (102, 13)
+09:21:01 | INFO  | ✔ XONG: Nạp mảng dữ liệu đã chuẩn hóa từ data/processed/ (0.00s)
+09:21:01 | INFO  | ▶ BẮT ĐẦU: Huấn luyện MLP Keras (100 Epochs) & 3 mô hình Scratch + 5-Fold CV
+09:21:09 | INFO  | MLP Final Train MSE: 9.9060 | Final Val MSE: 12.2266
+09:21:09 | INFO  |   • Multilayer Perceptron (Keras)       -> Train R²: 0.8871 (mlp_house_price.h5)
+09:21:09 | INFO  |   • Random Forest (Scratch Nhóm 3)      -> Train R²: 0.8940 | 5-Fold CV R²: 0.7933 ± 0.1074 (random_forest.joblib)
+09:21:09 | INFO  |   • Decision Tree (Scratch Nhóm 3)      -> Train R²: 0.8574 | 5-Fold CV R²: 0.7316 ± 0.1104 (decision_tree.joblib)
+09:21:09 | INFO  |   • Linear Regression (Scratch Nhóm 3)  -> Train R²: 0.7509 | 5-Fold CV R²: 0.7185 ± 0.0784 (linear_regression.joblib)
+09:21:09 | INFO  | ✔ XONG: Huấn luyện MLP Keras (100 Epochs) & 3 mô hình Scratch + 5-Fold CV (7.46s)
+09:21:09 | INFO  | ▶ BẮT ĐẦU: Đánh giá nhanh MLP trên tập kiểm thử
+09:21:09 | INFO  | Kết quả MLP Test Loss (MSE): 12.2266 | Test MAE: 2.4192 ($1,000s)
+09:21:09 | INFO  | ✔ XONG: Đánh giá nhanh MLP trên tập kiểm thử (0.06s)
+09:21:09 | INFO  | ▶ BẮT ĐẦU: Trực quan hóa đường cong học tập (model_01_mlp_learning_curve.png)
+09:21:09 | INFO  | -> Đã lưu đồ thị quá trình học: model_01_mlp_learning_curve.png
+09:21:09 | INFO  | ✔ XONG: Trực quan hóa đường cong học tập (model_01_mlp_learning_curve.png) (0.38s)
+09:21:09 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 03: stage_03.json (7.91s)
+

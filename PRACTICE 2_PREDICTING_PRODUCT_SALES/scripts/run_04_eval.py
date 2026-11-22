@@ -87,7 +87,8 @@ def run_stage_04(quick_mode: bool = False, extra_handler=None):
         sample_idx = X_test.sample(n=2000, random_state=RANDOM_SEED).index
         X_test = X_test.loc[sample_idx]
         y_test_log = y_test_log.loc[sample_idx]
-        y_test_raw = y_test_raw[sample_idx]
+        y_test_raw_series = pd.Series(y_test_raw, index=splits["X_test"].index)
+        y_test_raw = y_test_raw_series.loc[sample_idx].to_numpy(dtype=np.float64)
 
     logger.info(f"  ✓ Đã nạp thành công tập Test: {len(X_test):,} mẫu ({X_test.shape[1]} đặc trưng gốc).")
 

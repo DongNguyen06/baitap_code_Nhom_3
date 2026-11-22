@@ -93,7 +93,6 @@ PRACTICE 1_CLASSIFYING_SPAM_EMAILS/
 │   ├── run_03_train.py           # Kịch bản chạy độc lập Chặng 3
 │   ├── run_04_eval.py            # Kịch bản chạy độc lập Chặng 4
 │   ├── run_pipeline.py           # Bộ điều phối chạy toàn bộ 4 chặng xuyên suốt
-│   └── test_all_components.py    # Bộ kiểm thử tự động toàn diện 8/8 thành phần
 ├── README.md
 └── requirements.txt
 ```
