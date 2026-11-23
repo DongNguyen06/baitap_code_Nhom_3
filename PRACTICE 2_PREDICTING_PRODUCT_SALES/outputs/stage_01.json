@@ -1,150 +1,357 @@
 {
   "stage": "01",
   "status": "success",
-  "started_at": "2026-11-22T09:02:05.151792",
-  "finished_at": "2026-11-22T09:02:11.554336",
-  "duration_sec": 6.4,
-  "quick_mode": false,
-  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\logs\\run_01_eda_20261122_090205.log",
-  "config": {
-    "raw_csv": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\data\\raw\\Amazon Sale Report.csv",
-    "random_seed": 42
-  },
+  "updated_at": "2026-11-23 22:21:49",
+  "duration_sec": 6.49,
+  "log_file": "run_01_eda_20261123_222143.log",
   "metrics": {
     "raw_rows": 128975,
     "raw_cols": 24,
+    "kept_cols": 12,
+    "dropped_cols": 12,
     "raw_duplicates": 0,
+    "cancelled_count": 18332,
     "amount_mean": 648.56,
     "amount_median": 605.0,
     "amount_std": 281.21,
     "amount_skewness": 0.89,
-    "amount_kurtosis": 3.0,
+    "amount_log_skewness": 0.15,
+    "iqr_q1": 458.0,
+    "iqr_q3": 788.0,
+    "iqr_value": 330.0,
+    "iqr_upper_bound": 1283.0,
     "amount_outliers_count": 3743,
-    "amount_outliers_ratio": 3.15
+    "amount_outliers_ratio": 3.15,
+    "n_raw_states": 69,
+    "n_clean_states": 47,
+    "corr_qty_amount": 0.08,
+    "corr_dow_weekend": 0.8,
+    "date_min": "31/03/2022",
+    "date_max": "29/06/2022",
+    "march_rows_count": 171,
+    "month_april_m": 28.84,
+    "month_may_m": 26.23,
+    "month_june_m": 23.43,
+    "weekday_mean_inr": 660.64,
+    "weekend_mean_inr": 663.02
   },
   "tables": {
-    "missing_counts": {
-      "index": 0,
-      "Order ID": 0,
-      "Date": 0,
-      "Status": 0,
-      "Fulfilment": 0,
-      "Sales Channel ": 0,
-      "ship-service-level": 0,
-      "Style": 0,
-      "SKU": 0,
-      "Category": 0,
-      "Size": 0,
-      "ASIN": 0,
-      "Courier Status": 6872,
-      "Qty": 0,
-      "currency": 7795,
-      "Amount": 7795,
-      "ship-city": 33,
-      "ship-state": 33,
-      "ship-postal-code": 33,
-      "ship-country": 33,
-      "promotion-ids": 49153,
-      "B2B": 0,
-      "fulfilled-by": 89698,
-      "Unnamed: 22": 49050
-    },
-    "missing_pct": {
-      "index": 0.0,
-      "Order ID": 0.0,
-      "Date": 0.0,
-      "Status": 0.0,
-      "Fulfilment": 0.0,
-      "Sales Channel ": 0.0,
-      "ship-service-level": 0.0,
-      "Style": 0.0,
-      "SKU": 0.0,
-      "Category": 0.0,
-      "Size": 0.0,
-      "ASIN": 0.0,
-      "Courier Status": 5.33,
-      "Qty": 0.0,
-      "currency": 6.04,
-      "Amount": 6.04,
-      "ship-city": 0.03,
-      "ship-state": 0.03,
-      "ship-postal-code": 0.03,
-      "ship-country": 0.03,
-      "promotion-ids": 38.11,
-      "B2B": 0.0,
-      "fulfilled-by": 69.55,
-      "Unnamed: 22": 38.03
-    },
+    "missing_summary": [
+      {
+        "column": "Courier Status",
+        "missing_count": 6872,
+        "missing_pct": 5.33
+      },
+      {
+        "column": "currency",
+        "missing_count": 7795,
+        "missing_pct": 6.04
+      },
+      {
+        "column": "Amount",
+        "missing_count": 7795,
+        "missing_pct": 6.04
+      },
+      {
+        "column": "ship-city",
+        "missing_count": 33,
+        "missing_pct": 0.03
+      },
+      {
+        "column": "ship-state",
+        "missing_count": 33,
+        "missing_pct": 0.03
+      },
+      {
+        "column": "ship-postal-code",
+        "missing_count": 33,
+        "missing_pct": 0.03
+      },
+      {
+        "column": "ship-country",
+        "missing_count": 33,
+        "missing_pct": 0.03
+      },
+      {
+        "column": "promotion-ids",
+        "missing_count": 49153,
+        "missing_pct": 38.11
+      },
+      {
+        "column": "fulfilled-by",
+        "missing_count": 89698,
+        "missing_pct": 69.55
+      },
+      {
+        "column": "Unnamed: 22",
+        "missing_count": 49050,
+        "missing_pct": 38.03
+      }
+    ],
+    "column_audit": [
+      {
+        "column": "index",
+        "missing_pct": 0.0,
+        "nunique": 128975,
+        "decision": "Loại",
+        "group": "Mã định danh",
+        "reason": "Chỉ là số thứ tự dòng, không mang quy luật dự đoán"
+      },
+      {
+        "column": "Order ID",
+        "missing_pct": 0.0,
+        "nunique": 120378,
+        "decision": "Loại",
+        "group": "Mã định danh",
+        "reason": "Mã từng đơn hàng gần như duy nhất, không dùng cho đơn mới"
+      },
+      {
+        "column": "Date",
+        "missing_pct": 0.0,
+        "nunique": 91,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Tách tháng và thứ trong tuần để nắm tính mùa vụ"
+      },
+      {
+        "column": "Status",
+        "missing_pct": 0.0,
+        "nunique": 13,
+        "decision": "Giữ (chỉ để lọc)",
+        "group": "Làm sạch",
+        "reason": "Dùng để lọc bỏ các đơn bị hủy rồi bỏ khỏi đầu vào"
+      },
+      {
+        "column": "Fulfilment",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Kênh xử lý đơn (Amazon hoặc người bán tự giao)"
+      },
+      {
+        "column": "Sales Channel ",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "decision": "Loại",
+        "group": "Hằng số / rác / trùng thông tin",
+        "reason": "Sau khi lọc đơn hủy chỉ còn 100% 'Amazon.in'"
+      },
+      {
+        "column": "ship-service-level",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Gói giao hàng (tiêu chuẩn hoặc giao nhanh)"
+      },
+      {
+        "column": "Style",
+        "missing_pct": 0.0,
+        "nunique": 1377,
+        "decision": "Loại",
+        "group": "Mã sản phẩm quá chi tiết",
+        "reason": "Hơn 1.300 mã kiểu dáng lẻ; đã có Category đại diện"
+      },
+      {
+        "column": "SKU",
+        "missing_pct": 0.0,
+        "nunique": 7195,
+        "decision": "Loại",
+        "group": "Mã sản phẩm quá chi tiết",
+        "reason": "Hơn 7.000 mã rời rạc; đã có Category và Size đại diện"
+      },
+      {
+        "column": "Category",
+        "missing_pct": 0.0,
+        "nunique": 9,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Ngành hàng thời trang — yếu tố chi phối mạnh nhất"
+      },
+      {
+        "column": "Size",
+        "missing_pct": 0.0,
+        "nunique": 11,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Kích cỡ sản phẩm (XS, S, M, L, XL...)"
+      },
+      {
+        "column": "ASIN",
+        "missing_pct": 0.0,
+        "nunique": 7190,
+        "decision": "Loại",
+        "group": "Mã sản phẩm quá chi tiết",
+        "reason": "Hơn 7.000 mã sàn Amazon; trùng cấp với Category và Size"
+      },
+      {
+        "column": "Courier Status",
+        "missing_pct": 5.33,
+        "nunique": 3,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Trạng thái bàn giao bưu tá (điền 'Unshipped' nếu trống)"
+      },
+      {
+        "column": "Qty",
+        "missing_pct": 0.0,
+        "nunique": 10,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Số lượng đặt mua (lọc > 0, chuyển sang log_qty ở Chặng 2)"
+      },
+      {
+        "column": "currency",
+        "missing_pct": 6.04,
+        "nunique": 1,
+        "decision": "Loại",
+        "group": "Hằng số / rác / trùng thông tin",
+        "reason": "Chỉ có 1 giá trị duy nhất là 'INR', không giúp phân biệt đơn"
+      },
+      {
+        "column": "Amount",
+        "missing_pct": 6.04,
+        "nunique": 1410,
+        "decision": "Giữ",
+        "group": "Biến mục tiêu",
+        "reason": "Doanh số thực tế (INR) — giá trị cần dự đoán"
+      },
+      {
+        "column": "ship-city",
+        "missing_pct": 0.03,
+        "nunique": 8955,
+        "decision": "Loại",
+        "group": "Địa chỉ quá vụn",
+        "reason": "Gần 9.000 tên thành phố viết không đồng nhất; đã có ship-state"
+      },
+      {
+        "column": "ship-state",
+        "missing_pct": 0.03,
+        "nunique": 69,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Bang nhận hàng (điền 'Other', gom Top 10 bang + 'Other')"
+      },
+      {
+        "column": "ship-postal-code",
+        "missing_pct": 0.03,
+        "nunique": 9459,
+        "decision": "Loại",
+        "group": "Địa chỉ quá vụn",
+        "reason": "Hơn 9.400 mã bưu chính quá nhỏ lẻ; đã có ship-state"
+      },
+      {
+        "column": "ship-country",
+        "missing_pct": 0.03,
+        "nunique": 1,
+        "decision": "Loại",
+        "group": "Hằng số / rác / trùng thông tin",
+        "reason": "Chỉ có 1 giá trị duy nhất là 'IN' (Ấn Độ)"
+      },
+      {
+        "column": "promotion-ids",
+        "missing_pct": 38.11,
+        "nunique": 5787,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Rút gọn thành cờ 0/1: có hoặc không có khuyến mãi"
+      },
+      {
+        "column": "B2B",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "decision": "Giữ",
+        "group": "Đặc trưng đầu vào",
+        "reason": "Chuyển thành cờ 0/1: khách doanh nghiệp sỉ hay khách lẻ"
+      },
+      {
+        "column": "fulfilled-by",
+        "missing_pct": 69.55,
+        "nunique": 1,
+        "decision": "Loại",
+        "group": "Hằng số / rác / trùng thông tin",
+        "reason": "Trống gần 70% và trùng 1-1 với Fulfilment = Merchant"
+      },
+      {
+        "column": "Unnamed: 22",
+        "missing_pct": 38.03,
+        "nunique": 1,
+        "decision": "Loại",
+        "group": "Hằng số / rác / trùng thông tin",
+        "reason": "Cột rác từ file gốc (chỉ có False hoặc trống)"
+      }
+    ],
     "category_stats": [
       {
         "Category": "Set",
-        "count": 47042,
-        "mean": 833.39,
+        "count": 46029,
+        "mean": 851.73,
         "median": 788.0,
-        "std": 293.35,
+        "std": 268.94,
         "total": 39204124.03,
         "share_pct": 49.88
       },
       {
         "Category": "kurta",
-        "count": 46717,
-        "mean": 455.93,
-        "median": 435.0,
-        "std": 148.86,
+        "count": 45859,
+        "mean": 464.46,
+        "median": 436.0,
+        "std": 136.42,
         "total": 21299546.7,
         "share_pct": 27.1
       },
       {
         "Category": "Western Dress",
-        "count": 14704,
-        "mean": 762.79,
+        "count": 14473,
+        "mean": 774.97,
         "median": 744.0,
-        "std": 167.73,
+        "std": 138.37,
         "total": 11216072.69,
         "share_pct": 14.27
       },
       {
         "Category": "Top",
-        "count": 10165,
-        "mean": 526.1,
-        "median": 519.05,
-        "std": 149.06,
+        "count": 9991,
+        "mean": 535.26,
+        "median": 529.0,
+        "std": 133.05,
         "total": 5347792.3,
         "share_pct": 6.8
       },
       {
         "Category": "Ethnic Dress",
-        "count": 1093,
-        "mean": 723.9,
+        "count": 1061,
+        "mean": 745.73,
         "median": 837.0,
-        "std": 264.33,
+        "std": 235.97,
         "total": 791217.66,
         "share_pct": 1.01
       },
       {
         "Category": "Blouse",
-        "count": 881,
-        "mean": 520.33,
+        "count": 859,
+        "mean": 533.65,
         "median": 545.0,
-        "std": 175.19,
+        "std": 156.07,
         "total": 458408.18,
         "share_pct": 0.58
       },
       {
         "Category": "Bottom",
-        "count": 420,
-        "mean": 358.73,
+        "count": 408,
+        "mean": 369.28,
         "median": 345.0,
-        "std": 116.95,
+        "std": 100.87,
         "total": 150667.98,
         "share_pct": 0.19
       },
       {
         "Category": "Saree",
-        "count": 155,
-        "mean": 799.57,
-        "median": 791.0,
-        "std": 202.92,
+        "count": 154,
+        "mean": 804.76,
+        "median": 800.0,
+        "std": 192.98,
         "total": 123933.76,
         "share_pct": 0.16
       },
@@ -161,19 +368,19 @@
     "fulfilment_stats": [
       {
         "Fulfilment": "Amazon",
-        "count": 83639,
-        "mean": 649.48,
-        "median": 599.0,
-        "std": 281.76,
+        "count": 82112,
+        "mean": 661.56,
+        "median": 605.0,
+        "std": 269.95,
         "total": 54322151.0,
         "share_pct": 69.12
       },
       {
         "Fulfilment": "Merchant",
-        "count": 37541,
-        "mean": 646.51,
-        "median": 629.0,
-        "std": 279.99,
+        "count": 36725,
+        "mean": 660.87,
+        "median": 634.29,
+        "std": 265.79,
         "total": 24270527.3,
         "share_pct": 30.88
       }
@@ -181,119 +388,111 @@
     "state_stats": [
       {
         "ship-state": "MAHARASHTRA",
-        "count": 21073,
-        "mean": 632.83,
-        "median": 597.0,
-        "std": 272.25,
+        "count": 20639,
+        "mean": 646.13,
+        "median": 599.0,
+        "std": 258.99,
         "total": 13335534.14,
         "share_pct": 16.97
       },
       {
         "ship-state": "KARNATAKA",
-        "count": 16394,
-        "mean": 639.33,
-        "median": 600.95,
-        "std": 272.89,
+        "count": 16064,
+        "mean": 652.46,
+        "median": 617.14,
+        "std": 259.67,
         "total": 10481114.37,
         "share_pct": 13.34
       },
       {
         "ship-state": "TELANGANA",
-        "count": 10637,
-        "mean": 650.24,
-        "median": 612.0,
-        "std": 278.8,
+        "count": 10472,
+        "mean": 660.49,
+        "median": 625.0,
+        "std": 268.68,
         "total": 6916615.65,
         "share_pct": 8.8
       },
       {
         "ship-state": "UTTAR PRADESH",
-        "count": 9947,
-        "mean": 685.3,
-        "median": 648.0,
-        "std": 297.14,
+        "count": 9708,
+        "mean": 702.17,
+        "median": 654.0,
+        "std": 280.39,
         "total": 6816642.08,
         "share_pct": 8.67
       },
       {
         "ship-state": "TAMIL NADU",
-        "count": 10809,
-        "mean": 602.8,
-        "median": 534.0,
-        "std": 263.92,
+        "count": 10632,
+        "mean": 612.83,
+        "median": 541.9,
+        "std": 254.29,
         "total": 6515650.11,
         "share_pct": 8.29
       },
       {
         "ship-state": "DELHI",
-        "count": 6393,
-        "mean": 662.48,
-        "median": 625.0,
-        "std": 283.72,
+        "count": 6222,
+        "mean": 680.68,
+        "median": 631.0,
+        "std": 265.17,
         "total": 4235215.97,
         "share_pct": 5.39
       },
       {
         "ship-state": "KERALA",
-        "count": 6151,
-        "mean": 622.7,
-        "median": 597.0,
-        "std": 251.89,
+        "count": 6072,
+        "mean": 630.8,
+        "median": 599.0,
+        "std": 243.23,
         "total": 3830227.58,
         "share_pct": 4.87
       },
       {
         "ship-state": "WEST BENGAL",
-        "count": 5547,
-        "mean": 632.39,
-        "median": 574.0,
-        "std": 272.23,
+        "count": 5437,
+        "mean": 645.19,
+        "median": 588.0,
+        "std": 259.52,
         "total": 3507880.44,
         "share_pct": 4.46
       },
       {
         "ship-state": "ANDHRA PRADESH",
-        "count": 5055,
-        "mean": 636.96,
+        "count": 4993,
+        "mean": 644.87,
         "median": 597.0,
-        "std": 289.88,
+        "std": 282.8,
         "total": 3219831.72,
         "share_pct": 4.1
       },
       {
         "ship-state": "HARYANA",
-        "count": 4188,
-        "mean": 688.18,
-        "median": 641.0,
-        "std": 297.0,
+        "count": 4086,
+        "mean": 705.36,
+        "median": 648.0,
+        "std": 279.8,
         "total": 2882092.99,
         "share_pct": 3.67
       }
     ],
     "eta_squared": {
-      "Category": 0.3908,
-      "is_promoted": 0.0159,
-      "ship-state": 0.0109,
-      "Size": 0.0088,
-      "ship-service-level": 0.0016,
+      "Category": 0.449,
+      "ship-state": 0.0135,
+      "is_promoted": 0.0104,
+      "Size": 0.009,
       "B2B": 0.0002,
-      "Fulfilment": 0.0
+      "Fulfilment": 0.0,
+      "ship-service-level": 0.0
     }
   },
   "figures": [
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\eda_01_amount_distribution.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\eda_02_bivariate_category_fulfilment.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\eda_03_outliers_boxplot.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\eda_04_temporal_sales_trend.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\eda_05_geographic_sales_distribution.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\eda_06_correlation_heatmap.png"
-  ],
-  "timings": {
-    "load_raw_data": 0.92,
-    "inspect_structure": 0.28,
-    "univariate_stats": 0.01,
-    "iqr_outliers": 0.01,
-    "bivariate_analysis": 0.24,
-    "export_figures": 4.93
-  }
+    "eda_01_amount_distribution.png",
+    "eda_02_bivariate_category_fulfilment.png",
+    "eda_03_outliers_boxplot.png",
+    "eda_04_temporal_sales_trend.png",
+    "eda_05_geographic_sales_distribution.png",
+    "eda_06_correlation_heatmap.png"
+  ]
 }

@@ -1,103 +1,102 @@
 {
   "project_name": "Practice 2: Predicting Product Sales — Group 3",
   "team": "Nhóm 3",
-  "created_at": "2026-11-22T09:15:35.944940",
-  "model_name": "Random Forest Regressor (Ensemble Bagging Scratch)",
-  "best_model": "Random Forest Regressor (Ensemble Bagging Scratch)",
+  "created_at": "2026-11-23 22:43:16",
+  "best_model": "Random Forest Regressor",
   "test_metrics": {
     "Mô hình": "Random Forest Regressor",
-    "R2": 0.4928,
-    "RMSE (INR)": 195.25,
-    "MAE (INR)": 139.14,
-    "MSE": 38122.54,
-    "MAPE (%)": 20.65
+    "R2": 0.4906,
+    "RMSE (INR)": 195.68,
+    "MAE (INR)": 139.17,
+    "MSE": 38290.04,
+    "MAPE (%)": 20.66
   },
   "models_comparison": [
     {
       "Mô hình": "Linear Regression",
-      "R2": -0.7196,
-      "RMSE (INR)": 359.51,
-      "MAE (INR)": 142.01,
-      "MSE": 129245.42,
-      "MAPE (%)": 20.84
+      "R2": 0.4898,
+      "RMSE (INR)": 195.83,
+      "MAE (INR)": 139.82,
+      "MSE": 38348.21,
+      "MAPE (%)": 20.79
     },
     {
       "Mô hình": "Decision Tree Regressor",
       "R2": 0.489,
       "RMSE (INR)": 195.99,
-      "MAE (INR)": 139.63,
-      "MSE": 38411.21,
-      "MAPE (%)": 20.75
+      "MAE (INR)": 139.54,
+      "MSE": 38411.09,
+      "MAPE (%)": 20.71
     },
     {
       "Mô hình": "Random Forest Regressor",
-      "R2": 0.4928,
-      "RMSE (INR)": 195.25,
-      "MAE (INR)": 139.14,
-      "MSE": 38122.54,
-      "MAPE (%)": 20.65
+      "R2": 0.4906,
+      "RMSE (INR)": 195.68,
+      "MAE (INR)": 139.17,
+      "MSE": 38290.04,
+      "MAPE (%)": 20.66
     }
   ],
   "top_features": [
     {
       "Đặc trưng": "cat__Category_kurta",
-      "Tầm quan trọng": 0.7027269210423644
-    },
-    {
-      "Đặc trưng": "cat__Category_Top",
-      "Tầm quan trọng": 0.1547331207212052
-    },
-    {
-      "Đặc trưng": "cat__Category_Bottom",
-      "Tầm quan trọng": 0.027049685889365117
-    },
-    {
-      "Đặc trưng": "num__Qty",
-      "Tầm quan trọng": 0.021180301529458493
-    },
-    {
-      "Đặc trưng": "cat__Size_6XL",
-      "Tầm quan trọng": 0.017874176429941716
-    },
-    {
-      "Đặc trưng": "cat__Category_Blouse",
-      "Tầm quan trọng": 0.017409334098300186
-    },
-    {
-      "Đặc trưng": "num__month",
-      "Tầm quan trọng": 0.015183984019894584
-    },
-    {
-      "Đặc trưng": "cat__Size_5XL",
-      "Tầm quan trọng": 0.014437906768267233
-    },
-    {
-      "Đặc trưng": "cat__Size_4XL",
-      "Tầm quan trọng": 0.010143402464017697
+      "Tầm quan trọng": 0.4251
     },
     {
       "Đặc trưng": "cat__Category_Set",
-      "Tầm quan trọng": 0.005506234639361488
+      "Tầm quan trọng": 0.3041
+    },
+    {
+      "Đặc trưng": "cat__Category_Top",
+      "Tầm quan trọng": 0.0793
+    },
+    {
+      "Đặc trưng": "cat__Category_Western Dress",
+      "Tầm quan trọng": 0.073
+    },
+    {
+      "Đặc trưng": "num__log_qty",
+      "Tầm quan trọng": 0.0204
+    },
+    {
+      "Đặc trưng": "cat__Size_6XL",
+      "Tầm quan trọng": 0.0183
+    },
+    {
+      "Đặc trưng": "cat__Category_Bottom",
+      "Tầm quan trọng": 0.0155
+    },
+    {
+      "Đặc trưng": "cat__Size_5XL",
+      "Tầm quan trọng": 0.0144
+    },
+    {
+      "Đặc trưng": "num__month",
+      "Tầm quan trọng": 0.0141
+    },
+    {
+      "Đặc trưng": "cat__Size_4XL",
+      "Tầm quan trọng": 0.0105
+    },
+    {
+      "Đặc trưng": "cat__Category_Blouse",
+      "Tầm quan trọng": 0.0069
+    },
+    {
+      "Đặc trưng": "cat__Category_Ethnic Dress",
+      "Tầm quan trọng": 0.0049
     },
     {
       "Đặc trưng": "num__is_promoted",
-      "Tầm quan trọng": 0.002096658667394315
+      "Tầm quan trọng": 0.0026
     },
     {
       "Đặc trưng": "num__day_of_week",
-      "Tầm quan trọng": 0.001587430710416026
+      "Tầm quan trọng": 0.0014
     },
     {
-      "Đặc trưng": "cat__Size_Free",
-      "Tầm quan trọng": 0.001529318053421946
-    },
-    {
-      "Đặc trưng": "cat__Fulfilment_Amazon",
-      "Tầm quan trọng": 0.0012773278078297525
-    },
-    {
-      "Đặc trưng": "cat__ship-service-level_Expedited",
-      "Tầm quan trọng": 0.001164452219876493
+      "Đặc trưng": "cat__Category_Saree",
+      "Tầm quan trọng": 0.0012
     }
   ]
 }

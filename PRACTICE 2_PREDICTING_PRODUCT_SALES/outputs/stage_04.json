@@ -1,129 +1,113 @@
 {
   "stage": "04",
   "status": "success",
-  "started_at": "2026-11-22T09:15:34.284678",
-  "finished_at": "2026-11-22T09:15:38.429424",
-  "duration_sec": 4.14,
-  "quick_mode": false,
-  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\logs\\run_04_eval_20261122_091534.log",
-  "config": {
-    "test_samples": 20571,
-    "random_seed": 42,
-    "best_model_chosen": "Random Forest Regressor"
-  },
+  "updated_at": "2026-11-23 22:25:33",
+  "duration_sec": 4.64,
+  "log_file": "run_04_eval_20261123_222529.log",
   "metrics": {
     "test_samples": 20571,
     "best_model_name": "Random Forest Regressor",
-    "best_r2": 0.4928,
-    "best_rmse_inr": 195.25,
-    "best_mae_inr": 139.14,
-    "best_mse": 38122.54,
-    "best_mape_pct": 20.65,
-    "inference_speed_ms": 0.049
+    "best_r2": 0.4906,
+    "best_rmse_inr": 195.68,
+    "best_mae_inr": 139.17,
+    "best_mse": 38290.04,
+    "best_mape_pct": 20.66,
+    "inference_speed_ms": 0.079
   },
   "tables": {
     "test_results": [
       {
         "Mô hình": "Linear Regression",
-        "R2": -0.7196,
-        "RMSE (INR)": 359.51,
-        "MAE (INR)": 142.01,
-        "MSE": 129245.42,
-        "MAPE (%)": 20.84
+        "R2": 0.4898,
+        "RMSE (INR)": 195.83,
+        "MAE (INR)": 139.82,
+        "MSE": 38348.21,
+        "MAPE (%)": 20.79
       },
       {
         "Mô hình": "Decision Tree Regressor",
         "R2": 0.489,
         "RMSE (INR)": 195.99,
-        "MAE (INR)": 139.63,
-        "MSE": 38411.21,
-        "MAPE (%)": 20.75
+        "MAE (INR)": 139.54,
+        "MSE": 38411.09,
+        "MAPE (%)": 20.71
       },
       {
         "Mô hình": "Random Forest Regressor",
-        "R2": 0.4928,
-        "RMSE (INR)": 195.25,
-        "MAE (INR)": 139.14,
-        "MSE": 38122.54,
-        "MAPE (%)": 20.65
+        "R2": 0.4906,
+        "RMSE (INR)": 195.68,
+        "MAE (INR)": 139.17,
+        "MSE": 38290.04,
+        "MAPE (%)": 20.66
       }
     ],
     "top_15_features": [
       {
         "Đặc trưng": "cat__Category_kurta",
-        "Tầm quan trọng": 0.7027269210423644
-      },
-      {
-        "Đặc trưng": "cat__Category_Top",
-        "Tầm quan trọng": 0.1547331207212052
-      },
-      {
-        "Đặc trưng": "cat__Category_Bottom",
-        "Tầm quan trọng": 0.027049685889365117
-      },
-      {
-        "Đặc trưng": "num__Qty",
-        "Tầm quan trọng": 0.021180301529458493
-      },
-      {
-        "Đặc trưng": "cat__Size_6XL",
-        "Tầm quan trọng": 0.017874176429941716
-      },
-      {
-        "Đặc trưng": "cat__Category_Blouse",
-        "Tầm quan trọng": 0.017409334098300186
-      },
-      {
-        "Đặc trưng": "num__month",
-        "Tầm quan trọng": 0.015183984019894584
-      },
-      {
-        "Đặc trưng": "cat__Size_5XL",
-        "Tầm quan trọng": 0.014437906768267233
-      },
-      {
-        "Đặc trưng": "cat__Size_4XL",
-        "Tầm quan trọng": 0.010143402464017697
+        "Tầm quan trọng": 0.4251
       },
       {
         "Đặc trưng": "cat__Category_Set",
-        "Tầm quan trọng": 0.005506234639361488
+        "Tầm quan trọng": 0.3041
+      },
+      {
+        "Đặc trưng": "cat__Category_Top",
+        "Tầm quan trọng": 0.0793
+      },
+      {
+        "Đặc trưng": "cat__Category_Western Dress",
+        "Tầm quan trọng": 0.073
+      },
+      {
+        "Đặc trưng": "num__log_qty",
+        "Tầm quan trọng": 0.0204
+      },
+      {
+        "Đặc trưng": "cat__Size_6XL",
+        "Tầm quan trọng": 0.0183
+      },
+      {
+        "Đặc trưng": "cat__Category_Bottom",
+        "Tầm quan trọng": 0.0155
+      },
+      {
+        "Đặc trưng": "cat__Size_5XL",
+        "Tầm quan trọng": 0.0144
+      },
+      {
+        "Đặc trưng": "num__month",
+        "Tầm quan trọng": 0.0141
+      },
+      {
+        "Đặc trưng": "cat__Size_4XL",
+        "Tầm quan trọng": 0.0105
+      },
+      {
+        "Đặc trưng": "cat__Category_Blouse",
+        "Tầm quan trọng": 0.0069
+      },
+      {
+        "Đặc trưng": "cat__Category_Ethnic Dress",
+        "Tầm quan trọng": 0.0049
       },
       {
         "Đặc trưng": "num__is_promoted",
-        "Tầm quan trọng": 0.002096658667394315
+        "Tầm quan trọng": 0.0026
       },
       {
         "Đặc trưng": "num__day_of_week",
-        "Tầm quan trọng": 0.001587430710416026
+        "Tầm quan trọng": 0.0014
       },
       {
-        "Đặc trưng": "cat__Size_Free",
-        "Tầm quan trọng": 0.001529318053421946
-      },
-      {
-        "Đặc trưng": "cat__Fulfilment_Amazon",
-        "Tầm quan trọng": 0.0012773278078297525
-      },
-      {
-        "Đặc trưng": "cat__ship-service-level_Expedited",
-        "Tầm quan trọng": 0.001164452219876493
+        "Đặc trưng": "cat__Category_Saree",
+        "Tầm quan trọng": 0.0012
       }
     ]
   },
   "figures": [
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\model_01_actual_vs_predicted.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\model_02_residuals.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\model_03_performance_comparison.png",
-    "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 2_PREDICTING_PRODUCT_SALES\\docs\\images\\model_04_feature_importances.png"
-  ],
-  "timings": {
-    "data_loading_sec": 0.055,
-    "models_loading_sec": 0.215,
-    "evaluation_sec": 1.014,
-    "latency_test_sec": 0.049,
-    "feature_importance_sec": 0.001,
-    "artifacts_export_sec": 0.273,
-    "export_figures_sec": 2.482
-  }
+    "model_01_actual_vs_predicted.png",
+    "model_02_residuals.png",
+    "model_03_performance_comparison.png",
+    "model_04_feature_importances.png"
+  ]
 }

@@ -1,32 +1,34 @@
-# Random Forest Regressor (Rừng Ngẫu nhiên Hồi quy)
+# Rừng Ngẫu Nhiên Hồi Quy (Random Forest Regressor)
 
-### 1. Mục tiêu
-* Giải quyết bài toán **hồi quy dữ liệu bảng phức tạp**, khắc phục triệt để nhược điểm bất ổn định và dễ học vẹt của một cây quyết định đơn lẻ.
-* Áp dụng **học kết hợp (Ensemble Learning - Bagging)**: Bằng cách tổng hợp ý kiến từ hàng chục cây quyết định mọc độc lập trên các góc nhìn dữ liệu ngẫu nhiên khác nhau, mô hình triệt tiêu phương sai (variance), mang lại kết quả dự đoán cực kỳ ổn định và chính xác.
+*(Mã nguồn tự cài đặt: `models/algorithms/random_forest.py`)*
 
-### 2. Input / Output
-* **Đầu vào (Input):** Bảng dữ liệu chứa các vector đặc trưng số $x = (x_1, x_2, \dots, x_n)$ và giá trị mục tiêu liên tục $y \in \mathbb{R}$.
-* **Đầu ra (Output):** Con số dự đoán liên tục $\hat{y}$ (là giá trị trung bình cộng dự đoán của toàn bộ các cây trong rừng).
-* **Tham số mô hình học:** Tập hợp $B$ cây quyết định độc lập $\{T_1, T_2, \dots, T_B\}$ cùng cấu trúc rẽ nhánh riêng biệt của từng cây.
+## 1. Thuật toán này làm gì?
+Thay vì chỉ tin vào một cây quyết định đơn lẻ (dễ lệch và dễ học vẹt), Rừng ngẫu nhiên xây dựng **nhiều cây quyết định độc lập** từ các góc nhìn khác nhau của dữ liệu, rồi **lấy trung bình cộng dự đoán của tất cả các cây** để cho ra kết quả cuối cùng ổn định và chính xác hơn.
 
-### 3. Evaluation Metrics / Criteria (Tiêu chí & Độ đo)
-* **Tiêu chí tối ưu:** 
-  * Tối ưu hóa sai số MSE trên từng cây kết hợp cơ chế giảm phương sai tổng thể của kỹ thuật Bagging:
-    $$\text{Var}_{\text{forest}} = \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2$$
-* **Độ đo đánh giá hiệu năng:**
-  * **R2-Score ($R^2$):** Đánh giá mức độ giải thích dữ liệu của cả khu rừng trên tập kiểm tra.
-  * **RMSE & MAE:** Đo lường độ lệch sai số dự đoán thực tế so với nhãn thật.
-  * **Feature Importances:** Trọng số đóng góp của từng đặc trưng vào việc giảm độ bất định trong các cây.
+## 2. Đầu vào và đầu ra
+- **Đầu vào:** Ma trận đặc trưng dạng số $X$ (42 cột) và giá trị mục tiêu $y = \log(1 + \text{Amount})$.
+- **Mô hình học được:** Danh sách `n_estimators` cây quyết định độc lập (`trees_`) và bảng xếp hạng mức độ đóng góp trung bình của từng đặc trưng (`feature_importances_`).
+- **Đầu ra:** Giá trị trung bình cộng dự đoán của toàn bộ các cây trong rừng:
+  $$\hat{y} = \frac{1}{B} \sum_{b=1}^{B} T_b(x)$$
+  *(sau đó đổi ngược `expm1` về tiền thật INR).*
 
-### 4. How it works (Cách hoạt động)
-*(Tóm lược: Tạo ra nhiều cây quyết định từ các tập dữ liệu con ngẫu nhiên và tập thuộc tính ngẫu nhiên, sau đó lấy trung bình cộng kết quả của tất cả các cây để ra quyết định cuối cùng bền vững nhất).*
+## 3. Cách hoạt động trong code
+1. **Bốc mẫu lặp lại cho từng cây (Bootstrap):** Với mỗi cây, bốc ngẫu nhiên có hoàn lại đúng $N$ mẫu từ tập huấn luyện để mỗi cây học trên một phiên bản dữ liệu hơi khác nhau.
+2. **Chọn ngẫu nhiên nhóm đặc trưng ở mỗi nút (Random Subspace):** Khi mỗi cây tìm nhát cắt tại một nút, nó chỉ xét một tỷ lệ cột được chọn ngẫu nhiên (`max_features`) thay vì mọi cột — nhờ vậy các cây trong rừng đa dạng, không mọc giống hệt nhau.
+3. **Huấn luyện từng cây độc lập:** Gọi lại lớp `DecisionTreeRegressorScratch` với hạt giống riêng (`tree_seed`) cho từng cây và cộng dồn độ quan trọng đặc trưng.
+4. **Tổng hợp kết quả:** Khi dự đoán đơn hàng mới, cho đơn chạy qua toàn bộ các cây rồi lấy trung bình cộng.
 
-1. **Lấy mẫu có hoàn lại (Bootstrap Sampling):** Từ tập dữ liệu $N$ mẫu ban đầu, thực hiện bốc thăm ngẫu nhiên có hoàn lại để tạo ra $B$ tập dữ liệu con.
-2. **Chọn ngẫu nhiên tập thuộc tính (Random Subspace):** Tại mỗi nút phân nhánh của từng cây, thuật toán chỉ chọn ngẫu nhiên một nhóm nhỏ các thuộc tính (thường là $\sqrt{d}$ hoặc $d/3$) để tìm nhát cắt.
-3. **Huấn luyện độc lập:** Xây dựng đồng thời các cây quyết định hoàn toàn độc lập với nhau.
-4. **Tổng hợp kết quả (Aggregation):** Khi có một mẫu mới cần dự đoán, cho mẫu chạy qua toàn bộ $B$ cây trong rừng để thu được $B$ kết quả dự đoán riêng lẻ. Con số dự đoán cuối cùng là trung bình cộng:
-   $$\hat{y} = \frac{1}{B} \sum_{b=1}^B T_b(x)$$
+## 4. Các tham số chính trong code (`__init__`)
+- `n_estimators` *(tối ưu qua GridSearchCV: `25`)*: số lượng cây quyết định trong rừng.
+- `max_depth` *(tối ưu: `8`)*: độ sâu tối đa của từng cây.
+- `max_features` *(tối ưu: `0.7`)*: tỷ lệ/số lượng đặc trưng được chọn ngẫu nhiên ở mỗi nút chia.
+- `min_samples_split` *(tối ưu: `10`)*: số mẫu ít nhất để tách tiếp một nút.
+- `min_samples_leaf` *(tối ưu: `3`)*: số mẫu ít nhất tại mỗi nút lá.
+- `bootstrap` *(cố định `True`)*: bật cơ chế bốc mẫu có hoàn lại cho từng cây.
+- `n_quantiles` *(mặc định `15`)*: số mốc phân vị ứng viên của mỗi cây để tăng tốc tìm ngưỡng.
+- `random_state` *(cố định `42`)*: hạt giống ngẫu nhiên để cố định kết quả giữa các lần chạy.
 
-### 5. Dữ liệu sử dụng
-* **Dạng dữ liệu phù hợp:** Dữ liệu dạng bảng số có nhiều thuộc tính phi tuyến, dữ liệu có hiện tượng tương tác phức tạp hoặc có lẫn nhiều nhiễu.
-* **Yêu cầu tiền xử lý:** Không cần chuẩn hóa thang đo; tự động xếp hạng độ quan trọng của các đặc trưng (`feature_importances_`).
+## 5. Tiêu chí học, độ đo đánh giá và đặc điểm dữ liệu
+- **Tiêu chí học:** Mỗi cây tối ưu giảm MSE trên tập mẫu con của riêng nó; việc lấy trung bình nhiều cây đa dạng giúp giảm phương sai sai số tổng thể.
+- **5 độ đo đánh giá trên tập kiểm tra (INR):** $R^2$, RMSE, MAE, MSE, MAPE — **đạt kết quả tốt nhất trên cả 5 độ đo** ($R^2 = 0,4906$, RMSE = `195,68 INR`, MAE = `139,17 INR`, MSE = `38.290,04`, MAPE = `20,66%`, tốc độ `0,095 ms/đơn`).
+- **Giải thích đặc trưng:** Tự tính được Top 15 đặc trưng ảnh hưởng mạnh nhất, dẫn đầu là `Category_kurta`, `Category_Set`, `Category_Top`, `Category_Western Dress` và `log_qty`.

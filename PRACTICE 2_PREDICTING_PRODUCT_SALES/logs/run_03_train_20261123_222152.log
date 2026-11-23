@@ -1,0 +1,27 @@
+22:21:52 | INFO  | ================================================================================
+22:21:52 | INFO  | BẮT ĐẦU CHẶNG 03: HUẤN LUYỆN 3 MÔ HÌNH SCRATCH & KIỂM ĐỊNH CHÉO
+22:21:52 | INFO  | Chế độ: Đầy đủ (100% tập Train)
+22:21:52 | INFO  | ================================================================================
+22:21:52 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+22:21:52 | INFO  | ▶ BẮT ĐẦU: Nạp preprocessor.joblib và train_test_data.joblib
+22:21:52 | INFO  | ✔ XONG: Nạp preprocessor.joblib và train_test_data.joblib (0.04s)
+22:21:52 | INFO  |   ✓ Tập Train: 82,281 mẫu (11 đặc trưng đầu vào).
+22:21:52 | INFO  | ▶ BẮT ĐẦU: Khởi tạo 3 mô hình Scratch và đóng gói Pipeline
+22:21:52 | INFO  | ✔ XONG: Khởi tạo 3 mô hình Scratch và đóng gói Pipeline (0.00s)
+22:21:52 | INFO  | ▶ BẮT ĐẦU: Đánh giá 5-Fold CV trên 82,281 mẫu Train (5 độ đo INR)
+22:22:15 | INFO  | ✔ XONG: Đánh giá 5-Fold CV trên 82,281 mẫu Train (5 độ đo INR) (23.04s)
+22:22:15 | INFO  | 
+--- BẢNG KẾT QUẢ CROSS VALIDATION (5 ĐỘ ĐO THEO ĐƠN VỊ INR) ---
+22:22:15 | INFO  |                 Mô hình  CV R2  CV RMSE (INR)  CV MAE (INR)   CV MSE  CV MAPE (%)
+22:22:15 | INFO  |       Linear Regression 0.4811         194.68        140.01 37902.26        20.89
+22:22:15 | INFO  | Decision Tree Regressor 0.4779         195.27        139.92 38136.10        20.87
+22:22:15 | INFO  | Random Forest Regressor 0.4518         200.11        142.52 40048.01        21.24
+22:22:15 | INFO  | ▶ BẮT ĐẦU: Tinh chỉnh GridSearchCV (3-Fold trên 10,000 mẫu) & huấn luyện trên 100% Train
+22:25:29 | INFO  | ✔ XONG: Tinh chỉnh GridSearchCV (3-Fold trên 10,000 mẫu) & huấn luyện trên 100% Train (193.70s)
+22:25:29 | INFO  | 
+--- BẢNG KẾT QUẢ TINH CHỈNH SIÊU THAM SỐ (GRIDSEARCHCV) ---
+22:25:29 | INFO  |                 Mô hình  Best CV R2                                                                                       Siêu tham số tối ưu
+22:25:29 | INFO  |       Linear Regression      0.4771                                                                                             {'l2': 0.001}
+22:25:29 | INFO  | Decision Tree Regressor      0.4696                                           {'max_depth': 8, 'min_samples_leaf': 5, 'min_samples_split': 5}
+22:25:29 | INFO  | Random Forest Regressor      0.4754 {'max_depth': 8, 'max_features': 0.7, 'min_samples_leaf': 3, 'min_samples_split': 10, 'n_estimators': 25}
+22:25:29 | INFO  | HOÀN THÀNH CHẶNG 03 TRONG 216.80s.

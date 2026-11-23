@@ -1,3 +1,6 @@
+"""
+Module cấu hình đường dẫn tập trung và lưu/đọc kết quả gọn cho các chặng trong Practice 2.
+"""
 import json
 from datetime import datetime
 from pathlib import Path
@@ -14,9 +17,7 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-# -----------------------------------------------------------------------------
-# 1. ĐỊNH NGHĨA ĐƯỜNG DẪN TẬP TRUNG (CENTRALIZED PATHS)
-# -----------------------------------------------------------------------------
+# 1. Đường dẫn thư mục cốt lõi
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"
@@ -29,13 +30,10 @@ SAVED_MODELS_DIR = MODELS_DIR / "saved_models"
 LOGS_DIR = BASE_DIR / "logs"
 OUTPUTS_DIR = BASE_DIR / "outputs"
 
-# Tự động khởi tạo các thư mục đầu ra nếu chưa tồn tại
 for directory in [PROCESSED_DIR, REPORT_DIR, IMAGES_DIR, SAVED_MODELS_DIR, LOGS_DIR, OUTPUTS_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
 
-# -----------------------------------------------------------------------------
-# 2. CÁC TỆP DỮ LIỆU & HIỆN VẬT CỐT LÕI
-# -----------------------------------------------------------------------------
+# 2. Các tệp dữ liệu và hiện vật chuẩn
 RAW_CSV = RAW_DIR / "Amazon Sale Report.csv"
 CLEAN_CSV = PROCESSED_DIR / "clean_amazon_sales.csv"
 TRAIN_CSV = PROCESSED_DIR / "train.csv"
@@ -45,11 +43,9 @@ PREPROCESSOR_JOBLIB = SAVED_MODELS_DIR / "preprocessor.joblib"
 
 RANDOM_SEED = 42
 
-# -----------------------------------------------------------------------------
-# 3. QUẢN LÝ DỮ LIỆU PHONG BÌ (ENVELOPE PATTERN)
-# -----------------------------------------------------------------------------
+
 def _json_serializable(obj):
-    """Bộ chuyển đổi an toàn cho các kiểu dữ liệu NumPy / Pandas sang JSON."""
+    """Chuyển đổi an toàn kiểu dữ liệu NumPy/Path sang JSON."""
     if isinstance(obj, (np.integer, np.int64, np.int32)):
         return int(obj)
     if isinstance(obj, (np.floating, np.float64, np.float32)):
@@ -60,34 +56,32 @@ def _json_serializable(obj):
         return obj.tolist()
     if isinstance(obj, Path):
         return str(obj)
-    if isinstance(obj, (datetime,)):
-        return obj.isoformat()
+    if isinstance(obj, datetime):
+        return obj.strftime("%Y-%m-%d %H:%M:%S")
     return str(obj)
 
 
 def save_stage_result(stage_id: str, data: dict) -> Path:
     """
-    Lưu phong bì dữ liệu chặng vào outputs/stage_{stage_id}.json
-    Định dạng chuẩn phong bì:
-    {
-      stage, status, started_at, finished_at, duration_sec, quick_mode,
-      log_file, config, metrics, tables, figures, timings
-    }
+    Lưu kết quả gọn vào outputs/stage_{stage_id}.json:
+    chỉ giữ các trường cốt lõi (stage, status, updated_at, duration_sec, log_file, metrics, tables, figures).
     """
+    raw_log = data.get("log_file", "")
+    log_name = Path(str(raw_log)).name if raw_log else ""
+
     envelope = {
         "stage": stage_id,
         "status": data.get("status", "success"),
-        "started_at": data.get("started_at", datetime.now().isoformat()),
-        "finished_at": data.get("finished_at", datetime.now().isoformat()),
+        "updated_at": data.get("updated_at") or data.get("finished_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "duration_sec": round(float(data.get("duration_sec", 0.0)), 2),
-        "quick_mode": bool(data.get("quick_mode", False)),
-        "log_file": str(data.get("log_file", "")),
-        "config": data.get("config", {}),
+        "log_file": log_name,
         "metrics": data.get("metrics", {}),
-        "tables": data.get("tables", {}),
-        "figures": data.get("figures", []),
-        "timings": data.get("timings", {})
+        "tables": data.get("tables", {})
     }
+
+    figures = data.get("figures") or []
+    if figures:
+        envelope["figures"] = [Path(str(f)).name for f in figures]
 
     target_file = OUTPUTS_DIR / f"stage_{stage_id}.json"
     with open(target_file, "w", encoding="utf-8") as f:
@@ -97,7 +91,7 @@ def save_stage_result(stage_id: str, data: dict) -> Path:
 
 
 def load_stage_result(stage_id: str) -> dict:
-    """Nạp dữ liệu phong bì kết quả chặng từ outputs/stage_{stage_id}.json."""
+    """Nạp dữ liệu kết quả chặng từ outputs/stage_{stage_id}.json."""
     target_file = OUTPUTS_DIR / f"stage_{stage_id}.json"
     if not target_file.exists():
         return None
@@ -108,28 +102,19 @@ def load_stage_result(stage_id: str) -> dict:
         return None
 
 
-# -----------------------------------------------------------------------------
-# 4. KIỂM THỬ ĐIỀU KIỆN TIÊN QUYẾT & LƯU HÌNH ẢNH
-# -----------------------------------------------------------------------------
 def require_files(logger, paths: list, hint: str = "") -> None:
-    """
-    Kiểm tra danh sách các file bắt buộc phải tồn tại.
-    Nếu thiếu, ghi log lỗi cảnh báo dễ hiểu và dừng chương trình với mã thoát khác 0.
-    """
+    """Kiểm tra tệp đầu vào bắt buộc; báo lỗi rõ ràng nếu thiếu."""
     missing = [Path(p) for p in paths if not Path(p).exists()]
     if missing:
         msg = f"Chưa có tệp: {', '.join(p.name for p in missing)}."
         if hint:
             msg += f" Gợi ý: {hint}"
-        logger.error(f"✖ ĐIỀU KIỆN TIÊN QUYẾT THẤT BẠI: {msg}")
+        logger.error(f"ĐIỀU KIỆN TIÊN QUYẾT THẤT BẠI: {msg}")
         sys.exit(1)
 
 
 def save_figure(fig, filename: str, dpi: int = 150) -> Path:
-    """
-    Lưu biểu đồ Matplotlib vào docs/images/{filename} với DPI chuẩn,
-    tự động giải phóng bộ nhớ RAM.
-    """
+    """Lưu biểu đồ vào docs/images/{filename} và giải phóng bộ nhớ."""
     dest = IMAGES_DIR / filename
     fig.savefig(str(dest), dpi=dpi, bbox_inches="tight")
     plt.close(fig)

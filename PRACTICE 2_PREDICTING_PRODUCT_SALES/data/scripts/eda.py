@@ -17,6 +17,7 @@ def inspect_data_structure(df: pd.DataFrame) -> Dict[str, Any]:
         "n_cols": int(n_cols),
         "columns": list(df.columns),
         "dtypes": {c: str(t) for c, t in df.dtypes.items()},
+        "nunique": {c: int(df[c].nunique(dropna=True)) for c in df.columns},
         "missing_counts": missing_counts,
         "missing_pct": missing_pct,
         "n_duplicates": int(df.duplicated().sum())
@@ -187,7 +188,7 @@ def plot_amount_distribution(df: pd.DataFrame, save_path=None) -> Any:
 
 
 def plot_bivariate_category_fulfilment(df: pd.DataFrame, save_path=None) -> Any:
-    """Trực quan hóa doanh số theo Top ngành hàng và Kênh hoàn tất."""
+    """Trực quan hóa doanh số theo Top ngành hàng và Kênh hoàn tất (có nhãn số trên từng cột)."""
     df_sub = df.dropna(subset=['Amount', 'Category', 'Fulfilment'])
     res = get_bivariate_analysis(df_sub, target='Amount', cat_cols=['Category', 'Fulfilment'])
     cat_df = res.get('category_stats', pd.DataFrame())
@@ -195,13 +196,25 @@ def plot_bivariate_category_fulfilment(df: pd.DataFrame, save_path=None) -> Any:
 
     fig, axes = plt.subplots(1, 2, figsize=(15, 5))
     top_cats = cat_df.head(6)
-    axes[0].barh(top_cats['Category'][::-1], top_cats['total'][::-1] / 1e6, color='#2563eb')
+    cat_vals = top_cats['total'][::-1] / 1e6
+    bars_cat = axes[0].barh(top_cats['Category'][::-1], cat_vals, color='#2563eb')
     axes[0].set_title('Top Ngành hàng theo Doanh số (Triệu INR)', fontsize=12, fontweight='bold')
     axes[0].set_xlabel('Doanh số (Triệu INR)')
+    axes[0].set_xlim(0, float(cat_vals.max()) * 1.18)
+    for bar in bars_cat:
+        w = bar.get_width()
+        axes[0].annotate(f'{w:.1f}M', (w, bar.get_y() + bar.get_height() / 2),
+                         xytext=(5, 0), textcoords='offset points', ha='left', va='center', fontsize=9.5, fontweight='bold')
 
-    axes[1].bar(ful_df['Fulfilment'], ful_df['total'] / 1e6, color=['#059669', '#d97706'], width=0.5)
+    ful_vals = ful_df['total'] / 1e6
+    bars_ful = axes[1].bar(ful_df['Fulfilment'], ful_vals, color=['#059669', '#d97706'], width=0.5)
     axes[1].set_title('Doanh số theo Kênh Hoàn tất (Triệu INR)', fontsize=12, fontweight='bold')
     axes[1].set_ylabel('Doanh số (Triệu INR)')
+    axes[1].set_ylim(0, float(ful_vals.max()) * 1.18)
+    for bar, pct in zip(bars_ful, ful_df['share_pct']):
+        h = bar.get_height()
+        axes[1].annotate(f'{h:.1f}M ({pct:.1f}%)', (bar.get_x() + bar.get_width() / 2, h),
+                         xytext=(0, 5), textcoords='offset points', ha='center', va='bottom', fontsize=10, fontweight='bold')
 
     plt.tight_layout()
     if save_path:
@@ -245,26 +258,35 @@ def plot_temporal_sales_trend(df: pd.DataFrame, save_path=None) -> Any:
 
     fig, axes = plt.subplots(1, 2, figsize=(15, 5))
 
-    # 1. Doanh số theo Tháng
+    # 1. Doanh số theo Tháng (dữ liệu chỉ đủ ngày cho Tháng 4, 5, 6/2022)
     month_order = ['April', 'May', 'June']
     month_sales = data.groupby('Month')['Amount'].sum() / 1e6
     month_sales = month_sales.reindex([m for m in month_order if m in month_sales.index])
     axes[0].plot(month_sales.index, month_sales.values, marker='o', linewidth=2.5, markersize=8, color='#2563eb')
-    axes[0].set_title('Xu Hướng Doanh Số Theo Tháng (Triệu INR)', fontsize=12, fontweight='bold')
-    axes[0].set_xlabel('Tháng')
+    axes[0].set_title('Xu Hướng Doanh Số Theo Tháng (Tháng 4–6/2022, Triệu INR)', fontsize=12, fontweight='bold')
+    axes[0].set_xlabel('Tháng (bỏ 1 ngày lẻ 31/03)')
     axes[0].set_ylabel('Tổng Doanh Thu (Triệu INR)')
     axes[0].grid(True, linestyle='--', alpha=0.5)
+    axes[0].set_ylim(float(month_sales.min()) * 0.90, float(month_sales.max()) * 1.10)
+    for x_lbl, y_val in zip(month_sales.index, month_sales.values):
+        axes[0].annotate(f'{y_val:.2f}M', (x_lbl, y_val),
+                         xytext=(0, 8), textcoords='offset points', ha='center', va='bottom', fontsize=10, fontweight='bold')
 
     # 2. Doanh số trung bình theo Ngày trong tuần
     day_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
     day_sales = data.groupby('DayName')['Amount'].mean()
     day_sales = day_sales.reindex([d for d in day_order if d in day_sales.index])
     colors = ['#3b82f6' if d not in ['Saturday', 'Sunday'] else '#f59e0b' for d in day_sales.index]
-    axes[1].bar(day_sales.index, day_sales.values, color=colors, width=0.6)
-    axes[1].set_title('Doanh Số Trung Bình Theo Ngày Trong Tuần (Weekend Effect)', fontsize=12, fontweight='bold')
+    bars_day = axes[1].bar(day_sales.index, day_sales.values, color=colors, width=0.6)
+    axes[1].set_title('Doanh Số Trung Bình Theo Ngày Trong Tuần (INR)', fontsize=12, fontweight='bold')
     axes[1].set_xlabel('Ngày Trong Tuần')
     axes[1].set_ylabel('Doanh Số Trung Bình (INR)')
     axes[1].tick_params(axis='x', rotation=30)
+    axes[1].set_ylim(0, float(day_sales.max()) * 1.16)
+    for bar in bars_day:
+        h = bar.get_height()
+        axes[1].annotate(f'{h:.1f}', (bar.get_x() + bar.get_width() / 2, h),
+                         xytext=(0, 4), textcoords='offset points', ha='center', va='bottom', fontsize=9, fontweight='bold')
 
     plt.tight_layout()
     if save_path:
@@ -301,10 +323,11 @@ def plot_geographic_sales_distribution(df: pd.DataFrame, save_path=None) -> Any:
 
 
 def plot_correlation_heatmap(df: pd.DataFrame, save_path=None) -> Any:
-    """Biểu đồ ma trận nhiệt tương quan giữa các đặc trưng số và log_Amount."""
+    """Biểu đồ ma trận nhiệt tương quan giữa các biến số và doanh số gốc Amount (Amount > 0)."""
     data = df.copy()
     if 'Amount' in data.columns:
-        data['log_Amount'] = np.log1p(pd.to_numeric(data['Amount'], errors='coerce').fillna(0))
+        data['Amount'] = pd.to_numeric(data['Amount'], errors='coerce')
+        data = data[data['Amount'] > 0].copy()
 
     if 'Date' in data.columns:
         dates = pd.to_datetime(data['Date'], format='mixed', errors='coerce')
@@ -318,14 +341,14 @@ def plot_correlation_heatmap(df: pd.DataFrame, save_path=None) -> Any:
     if 'B2B' in data.columns and 'is_b2b' not in data.columns:
         data['is_b2b'] = data['B2B'].astype(int)
 
-    num_cols = ['Qty', 'month', 'day_of_week', 'is_weekend', 'is_promoted', 'is_b2b', 'log_Amount']
+    num_cols = ['Qty', 'month', 'day_of_week', 'is_weekend', 'is_promoted', 'is_b2b', 'Amount']
     num_cols = [c for c in num_cols if c in data.columns]
     corr = data[num_cols].corr()
 
     fig, ax = plt.subplots(figsize=(8, 6))
     sns.heatmap(corr, annot=True, fmt='.2f', cmap='coolwarm', cbar=True, ax=ax, vmin=-1, vmax=1,
                 linewidths=0.5, annot_kws={'size': 10, 'weight': 'bold'})
-    ax.set_title('Ma Trận Tương Quan Đặc Trưng Số & Log(Amount)', fontsize=13, fontweight='bold', pad=12)
+    ax.set_title('Ma Trận Tương Quan Các Biến Số & Doanh Số (Amount)', fontsize=13, fontweight='bold', pad=12)
 
     plt.tight_layout()
     if save_path:

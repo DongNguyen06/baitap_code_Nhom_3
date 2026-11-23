@@ -1,31 +1,31 @@
-# Decision Tree Regressor (Cây Quyết định Hồi quy)
+# Cây Quyết Định Hồi Quy (Decision Tree Regressor)
 
-### 1. Mục tiêu
-* Giải quyết bài toán **hồi quy phi tuyến tính**: Dự đoán giá trị số thực liên tục $y$ bằng cách chia nhỏ không gian dữ liệu phức tạp thành các vùng độc lập đơn giản.
-* Tạo ra mô hình có tính minh bạch và trực quan cao nhất trong Machine Learning: toàn bộ quá trình suy luận giống hệt như một sơ đồ cây các câu hỏi điều kiện, giúp dễ dàng hiểu rõ lý do vì sao mô hình đưa ra con số dự đoán đó.
+*(Mã nguồn tự cài đặt: `models/algorithms/decision_tree.py`)*
 
-### 2. Input / Output
-* **Đầu vào (Input):** Bảng dữ liệu chứa các vector đặc trưng số $x = (x_1, x_2, \dots, x_n)$ và giá trị mục tiêu liên tục $y \in \mathbb{R}$.
-* **Đầu ra (Output):** Con số dự đoán cụ thể $\hat{y}$ (chính là giá trị trung bình cộng của các mẫu rơi vào cùng một nút lá).
-* **Tham số mô hình học:** Cấu trúc rẽ nhánh của cây cùng giá trị dự đoán tại từng nút lá $\bar{y}_{\text{leaf}}$.
+## 1. Thuật toán này làm gì?
+Chia nhỏ tập đơn hàng thành nhiều nhóm con dần đều bằng chuỗi **câu hỏi điều kiện Đúng/Sai** (ví dụ: *"có phải ngành hàng kurta không?"*, *"số lượng mua có lớn hơn mức ngưỡng không?"*). Khi một đơn hàng rơi vào một **nút lá** ở cuối cây, kết quả dự đoán chính là **trung bình cộng doanh số** của các đơn huấn luyện nằm trong lá đó.
 
-### 3. Evaluation Metrics / Criteria (Tiêu chí & Độ đo)
-* **Tiêu chí tối ưu (Splitting Criterion):** 
-  * Sử dụng tiêu chí **Giảm phương sai (Variance Reduction / Mean Squared Error - MSE)**: Tại mỗi bước rẽ nhánh, thuật toán tìm thuộc tính $j$ và ngưỡng cắt $s$ sao cho tổng sai số bình phương của 2 nhánh con (Trái $L$ và Phải $R$) là nhỏ nhất:
-    $$\text{MSE}_{\text{split}} = \frac{N_L}{N} \text{MSE}_L + \frac{N_R}{N} \text{MSE}_R$$
-* **Độ đo đánh giá hiệu năng:**
-  * **R2-Score ($R^2$):** Đánh giá tỷ lệ biến thiên của biến mục tiêu mà cây giải thích được.
-  * **RMSE & MAE:** Đo lường độ lệch sai số dự đoán thực tế so với nhãn thật.
+## 2. Đầu vào và đầu ra
+- **Đầu vào:** Ma trận đặc trưng dạng số $X$ (42 cột) và giá trị mục tiêu $y = \log(1 + \text{Amount})$.
+- **Mô hình học được:** Cấu trúc cây gồm các nút rẽ nhánh (`TreeNode`: tên cột chia, ngưỡng chia, nhánh trái/phải) và giá trị trung bình tại từng nút lá, kèm độ quan trọng của từng đặc trưng (`feature_importances_`).
+- **Đầu ra:** Con số dự đoán $\hat{y}$ ở thang log (đổi ngược `expm1` về tiền thật INR).
 
-### 4. How it works (Cách hoạt động)
-*(Tóm lược: Cắt không gian dữ liệu thành các ô nhỏ riêng biệt bằng chuỗi câu hỏi Đúng/Sai, giá trị dự đoán của mỗi ô bằng trung bình cộng giá trị của các mẫu rơi vào ô đó).*
+## 3. Cách hoạt động trong code
+1. **Bắt đầu từ nút gốc:** Gom toàn bộ mẫu huấn luyện vào nút đầu tiên (độ sâu = `0`).
+2. **Tìm nhát cắt tốt nhất bằng mốc phân vị (Quantile):** Với mỗi cột đặc trưng, nếu cột có ít giá trị (như cột 0/1) thì thử trực tiếp các giá trị sẵn có; nếu cột có nhiều giá trị liên tục thì chọn tối đa `n_quantiles` mốc phân vị từ 5% đến 95% để tìm ngưỡng nhanh mà vẫn bám sát phân bố.
+3. **Chọn nhát cắt giảm sai số bình phương (MSE) nhiều nhất:** Thử tách sang nhánh trái ($\le$ ngưỡng) và nhánh phải ($>$ ngưỡng), chọn cặp `(cột, ngưỡng)` làm tổng sai số bình phương hai nhánh con nhỏ nhất.
+4. **Dừng tách nhánh:** Biến thành nút lá khi chạm độ sâu tối đa (`max_depth`), số mẫu ít hơn `min_samples_split`, không còn nhát cắt nào giữ đủ `min_samples_leaf` mẫu ở mỗi bên, hoặc các giá trị $y$ trong nút đã giống hệt nhau.
+5. **Dự đoán đơn mới:** Cho đơn đi từ gốc theo các điều kiện trái/phải cho đến khi chạm nút lá và lấy giá trị trung bình của lá đó.
 
-1. **Bắt đầu từ gốc (Root node):** Coi toàn bộ tập dữ liệu ban đầu là một tập hợp chung duy nhất.
-2. **Tìm nhát cắt tối ưu qua Phân vị (Quantile Splits):** Thay vì thử hàng chục nghìn điểm chia, thuật toán lấy mẫu các điểm phân vị phân bố để tìm nhanh ngưỡng rẽ nhánh giúp giảm phương sai (MSE) nhiều nhất.
-3. **Phân nhánh đệ quy:** Chia tập dữ liệu thành 2 nhánh con: nhánh thỏa mãn điều kiện sang bên trái, nhánh không thỏa mãn sang bên phải.
-4. **Dừng mọc cây (Stopping Conditions):** Dừng lại khi chạm ngưỡng `max_depth`, `min_samples_split`, hoặc `min_samples_leaf`.
-5. **Dự đoán:** Mẫu mới đi từ gốc theo các câu hỏi điều kiện đến khi chạm lá; giá trị dự đoán bằng trung bình cộng các mẫu trong lá đó.
+## 4. Các tham số chính trong code (`__init__`)
+- `max_depth` *(tối ưu qua GridSearchCV: `8`)*: độ sâu tối đa của cây, càng sâu cây càng chi tiết nhưng dễ học vẹt.
+- `min_samples_split` *(tối ưu: `5`)*: số mẫu tối thiểu một nút phải có mới được tách tiếp.
+- `min_samples_leaf` *(tối ưu: `5`)*: số mẫu ít nhất phải nằm lại ở mỗi nút lá sau khi tách.
+- `max_features` *(để `None` với cây đơn)*: số đặc trưng xét ngẫu nhiên ở mỗi nút (dùng khi ghép nhiều cây trong Rừng ngẫu nhiên).
+- `n_quantiles` *(mặc định `20`)*: số mốc phân vị ứng viên để tìm ngưỡng chia nhanh.
+- `random_state` *(cố định `42`)*: hạt giống ngẫu nhiên giúp chạy lại ra đúng cùng kết quả.
 
-### 5. Dữ liệu sử dụng
-* **Dạng dữ liệu phù hợp:** Dữ liệu dạng bảng số, có mối quan hệ phi tuyến tính phức tạp giữa các đặc trưng và biến mục tiêu.
-* **Yêu cầu tiền xử lý:** Không nhạy cảm với thang đo; cần khống chế độ sâu để chống quá khớp (Overfitting).
+## 5. Tiêu chí học, độ đo đánh giá và đặc điểm dữ liệu
+- **Tiêu chí tách nhánh:** Giảm sai số bình phương trung bình (MSE) tại hai nhánh con nhiều nhất.
+- **5 độ đo đánh giá trên tập kiểm tra (INR):** $R^2$, RMSE, MAE, MSE, MAPE (đạt $R^2 = 0,4890$, RMSE = `195,99 INR`, MAE = `139,54 INR`, MAPE = `20,71%`).
+- **Ưu/nhược điểm:** Học được quan hệ phi tuyến tính và dễ giải thích đường đi, nhưng một cây đơn dễ biến động nếu dữ liệu thay đổi nhẹ.
