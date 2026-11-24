@@ -71,55 +71,23 @@ Dự án được chia thành **5 giai đoạn nối tiếp** (4 chặng xử l�
 
 ```text
 PRACTICE 2_PREDICTING_PRODUCT_SALES/
-├── data/
-│   ├── ML project_ Predicting Product Sales.pdf     # Đề bài thực hành gốc
-│   ├── raw/
-│   │   ├── Amazon Sale Report.csv                   # Dữ liệu gốc (128.975 dòng x 24 cột)
-│   │   └── Amazon Sale Report.zip                   # Bản nén dự phòng
-│   ├── processed/                                   # Dữ liệu sau Chặng 2 (sạch, train/test)
-│   │   ├── clean_amazon_sales.csv                   # 102.852 dòng x 12 cột sạch
-│   │   ├── train.csv / test.csv                     # 11 cột đầu vào + cột doanh số Amount
-│   │   └── train_test_data.joblib                   # Gói nạp nhanh Train/Test cho Chặng 3-4
-│   └── scripts/
-│       ├── eda.py                                   # Các hàm thống kê và vẽ 6 biểu đồ khám phá
-│       └── data_preprocessing.py                    # Nguồn làm sạch duy nhất cho script & notebook
+├── data/                     # Tệp đề bài gốc (PDF) và các thư mục dữ liệu
+│   ├── raw/                  # Dữ liệu gốc Amazon Sale Report.csv (128.975 dòng × 24 cột, chỉ đọc)
+│   ├── processed/            # Dữ liệu sạch, tập train/test và gói nạp nhanh sau Chặng 2
+│   └── scripts/              # Các module EDA và làm sạch dữ liệu dùng chung
 ├── docs/
-│   ├── description/
-│   │   ├── project_description.md                   # Mô tả tổng quan bài toán
-│   │   ├── project_design.md                        # Bản thiết kế 5W1H này
-│   │   └── algorithms/                              # Tài liệu tóm tắt ngắn 3 thuật toán
-│   │       ├── linear_regression.md
-│   │       ├── decision_tree_regressor.md
-│   │       └── random_forest_regressor.md
-│   ├── images/                                      # 6 ảnh EDA + 4 ảnh đánh giá mô hình
-│   └── report/                                      # 6 trang báo cáo HTML tổng hợp
-│       ├── index.html                               # Trang tổng quan
-│       ├── 01_data_report.html                      # Báo cáo Chặng 1 (Khám phá dữ liệu)
-│       ├── 02_feature_pipeline_report.html          # Báo cáo Chặng 2 (Làm sạch & Đặc trưng)
-│       ├── 03_model_training_report.html            # Báo cáo Chặng 3 (Huấn luyện)
-│       ├── 04_model_evaluation_report.html          # Báo cáo Chặng 4 (Đánh giá)
-│       └── run_log.html                             # Nhật ký thực thi
-├── logs/                                            # Tệp nhật ký chi tiết các lần chạy
+│   ├── description/          # Mô tả dự án, thiết kế giải pháp và lý thuyết 3 thuật toán
+│   ├── images/               # 10 biểu đồ PNG (6 biểu đồ EDA và 4 biểu đồ đánh giá mô hình)
+│   └── report/               # 6 báo cáo HTML tổng hợp tự chứa (nhúng ảnh Base64)
+├── logs/                     # Nhật ký thực thi chi tiết từng chặng và pipeline tổng
 ├── models/
-│   ├── algorithms/                                  # Mã nguồn 3 thuật toán tự viết bằng NumPy
-│   │   ├── linear_regression.py
-│   │   ├── decision_tree.py
-│   │   └── random_forest.py
-│   └── saved_models/                                # Các mô hình đã huấn luyện & metadata.json
-├── notebooks/                                       # 4 sổ tay trực quan hóa khớp 100% kết quả script
-│   ├── 01_exploratory_data_analysis.ipynb
-│   ├── 02_data_preprocessing_and_feature_engineering.ipynb
-│   ├── 03_model_training_evaluation_and_explain.ipynb
-│   └── demo.ipynb                                   # Chạy thử dự đoán đơn hàng mới
-├── outputs/                                         # Kết quả tóm tắt gọn của 4 chặng (stage_01..04.json)
-├── scripts/                                         # Các module xử lý và kịch bản chạy từng chặng
-│   ├── common.py, logger_utils.py                   # Đường dẫn chung, lưu JSON gọn & ghi nhật ký
-│   ├── feature_engineering.py                       # Tạo 11 đặc trưng & lắp bộ tiền xử lý
-│   ├── model_training.py, model_evaluation.py       # Huấn luyện, kiểm định chéo & đánh giá
-│   ├── report_builder.py                            # Tự động dựng 6 trang báo cáo HTML
-│   ├── run_01_eda.py .. run_04_eval.py              # Kịch bản chạy riêng từng chặng
-│   └── run_pipeline.py                              # Chạy trọn bộ 4 chặng bằng 1 lệnh
-└── requirements.txt                                 # Danh sách thư viện cần thiết
+│   ├── algorithms/           # Các tệp thuật toán hồi quy tự viết bằng NumPy (Linear, Decision Tree, Random Forest)
+│   └── saved_models/         # 6 tệp mô hình (.joblib), bộ tiền xử lý và metadata.json đã lưu
+├── notebooks/                # Các tệp .ipynb trực quan quá trình thực thi (EDA → FE → Train/Eval → Demo)
+├── outputs/                  # Các tệp JSON lưu kết quả trung gian qua 4 chặng (stage_01..04)
+├── scripts/                  # Các kịch bản tạo đặc trưng, huấn luyện, đánh giá, dựng báo cáo và chạy toàn trình
+├── .gitignore                # Cấu hình bỏ qua tệp tạm khi dùng Git
+└── requirements.txt          # Danh sách thư viện Python cần cài đặt
 ```
 
 **Đường đi Đầu vào ➔ Mô hình ➔ Đầu ra nằm ở đâu?**

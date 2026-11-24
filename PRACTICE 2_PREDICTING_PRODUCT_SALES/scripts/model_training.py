@@ -171,9 +171,11 @@ def tune_grid_search(
     subsample_size: Optional[int] = DEFAULT_GRID_SUBSAMPLE,
     random_state: int = 42,
     models_dir: Optional[Union[str, Path]] = None,
-    return_summary: bool = False
+    return_summary: bool = False,
+    eval_cv: int = 5,
+    eval_sample_size: Optional[int] = None
 ):
-    """Dò siêu tham số tối ưu qua GridSearchCV (chấm R2 trên thang INR), sau đó huấn luyện lại trên 100% Train."""
+    """Dò siêu tham số tối ưu qua GridSearchCV (thang INR), chấm lại K-Fold CV đủ 5 độ đo và huấn luyện trên 100% Train."""
     if param_grids is None:
         param_grids = get_default_param_grids()
 
@@ -204,11 +206,19 @@ def tune_grid_search(
             gs = GridSearchCV(pipe, param_grid=grid, cv=kf, scoring=inr_scorer, n_jobs=1)
             gs.fit(X_sub, y_sub)
             best_p = gs.best_params_
-            best_score = float(gs.best_score_)
             pipe.set_params(**best_p)
         else:
             best_p = {}
-            best_score = float("nan")
+
+        # Chấm lại K-Fold CV đủ 5 độ đo INR sau khi nạp bộ siêu tham số tối ưu (cùng mặt bằng so với Mục 1)
+        post_cv_row = evaluate_cv_models(
+            {name: pipe},
+            X_train=X_train,
+            y_train=y_train,
+            cv=eval_cv,
+            sample_size=eval_sample_size,
+            random_state=random_state
+        ).iloc[0]
 
         # Huấn luyện chính thức trên toàn bộ 100% tập Train với bộ siêu tham số tốt nhất
         pipe.fit(X_train, y_train)
@@ -218,10 +228,19 @@ def tune_grid_search(
         clean_params = {k.replace("regressor__", ""): v for k, v in best_p.items()}
         summary_records.append({
             "Mô hình": name,
-            "Best CV R2": round(best_score, 4) if not np.isnan(best_score) else None,
+            "Best CV R2": float(post_cv_row["CV R2"]),
+            "Best CV RMSE (INR)": float(post_cv_row["CV RMSE (INR)"]),
+            "Best CV MAE (INR)": float(post_cv_row["CV MAE (INR)"]),
+            "Best CV MSE": float(post_cv_row["CV MSE"]),
+            "Best CV MAPE (%)": float(post_cv_row["CV MAPE (%)"]),
             "Siêu tham số tối ưu": clean_params
         })
-        print(f"  ✓ [{name}] GridSearch xong | Best CV R2 (INR) = {best_score:.4f} | Params: {clean_params}")
+        print(
+            f"  ✓ [{name}] GridSearch xong | {eval_cv}-Fold CV sau tối ưu (INR): "
+            f"R2={post_cv_row['CV R2']:.4f}, RMSE={post_cv_row['CV RMSE (INR)']:.2f}, "
+            f"MAE={post_cv_row['CV MAE (INR)']:.2f}, MSE={post_cv_row['CV MSE']:.2f}, "
+            f"MAPE={post_cv_row['CV MAPE (%)']:.2f}% | Params: {clean_params}"
+        )
 
         if name in file_map:
             joblib.dump(pipe, save_dir / file_map[name])

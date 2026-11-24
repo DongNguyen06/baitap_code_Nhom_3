@@ -1,9 +1,9 @@
 {
   "stage": "02",
   "status": "success",
-  "updated_at": "2026-11-23 22:21:52",
-  "duration_sec": 2.8,
-  "log_file": "run_02_fe_20261123_222149.log",
+  "updated_at": "2026-11-24 12:34:11",
+  "duration_sec": 2.81,
+  "log_file": "run_02_fe_20261124_123408.log",
   "metrics": {
     "raw_rows": 128975,
     "cancelled_removed": 18332,

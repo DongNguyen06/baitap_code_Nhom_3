@@ -91,7 +91,7 @@ def run_stage_03(quick_mode: bool = False, extra_handler=None):
     grid_subsample = 2000 if quick_mode else DEFAULT_GRID_SUBSAMPLE
     tune_samples = min(grid_subsample, len(X_train))
 
-    with timed(logger, f"Tinh chỉnh GridSearchCV ({grid_cv}-Fold trên {tune_samples:,} mẫu) & huấn luyện trên 100% Train"):
+    with timed(logger, f"Tinh chỉnh GridSearchCV ({grid_cv}-Fold trên {tune_samples:,} mẫu), chấm lại {cv_splits}-Fold CV & huấn luyện 100% Train"):
         _, gs_summary = tune_grid_search(
             pipelines,
             X_train=X_train,
@@ -100,7 +100,9 @@ def run_stage_03(quick_mode: bool = False, extra_handler=None):
             subsample_size=grid_subsample,
             random_state=RANDOM_SEED,
             models_dir=SAVED_MODELS_DIR,
-            return_summary=True
+            return_summary=True,
+            eval_cv=cv_splits,
+            eval_sample_size=cv_sample
         )
 
     logger.info("\n--- BẢNG KẾT QUẢ TINH CHỈNH SIÊU THAM SỐ (GRIDSEARCHCV) ---")
@@ -138,6 +140,7 @@ def run_stage_03(quick_mode: bool = False, extra_handler=None):
     try:
         report_builder.build_report_03()
         report_builder.build_index()
+        report_builder.build_run_log_page()
     except Exception as e:
         logger.warning(f"Cảnh báo cập nhật HTML: {e}")
 

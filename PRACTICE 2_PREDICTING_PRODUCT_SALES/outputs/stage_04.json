@@ -1,9 +1,9 @@
 {
   "stage": "04",
   "status": "success",
-  "updated_at": "2026-11-23 22:25:33",
-  "duration_sec": 4.64,
-  "log_file": "run_04_eval_20261123_222529.log",
+  "updated_at": "2026-11-24 12:40:17",
+  "duration_sec": 5.81,
+  "log_file": "run_04_eval_20261124_124012.log",
   "metrics": {
     "test_samples": 20571,
     "best_model_name": "Random Forest Regressor",
@@ -12,7 +12,7 @@
     "best_mae_inr": 139.17,
     "best_mse": 38290.04,
     "best_mape_pct": 20.66,
-    "inference_speed_ms": 0.079
+    "inference_speed_ms": 0.072
   },
   "tables": {
     "test_results": [

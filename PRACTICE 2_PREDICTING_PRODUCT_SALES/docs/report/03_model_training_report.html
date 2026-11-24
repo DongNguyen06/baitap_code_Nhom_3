@@ -100,7 +100,7 @@
         <h1>Báo Cáo Huấn Luyện 3 Thuật Toán Hồi Quy Tự Viết</h1>
         <p style="color:var(--text-muted); font-size:14px;">
             Kiểm định chéo 5-Fold CV (đủ 5 độ đo trên đơn vị tiền INR) và tối ưu siêu tham số qua GridSearchCV trên tập huấn luyện.
-            <br><em>Cập nhật: 2026-11-23 22:25:29 (216.80s).</em>
+            <br><em>Cập nhật: 2026-11-24 12:40:12 (360.63s).</em>
         </p>
     </div>
 
@@ -117,18 +117,18 @@
         </div>
         <div class="stat-card">
             <div class="title">Dò siêu tham số</div>
-            <div class="value">GridSearchCV</div>
-            <div class="desc">Dò trên 10,000 mẫu rồi fit 100% Train</div>
+            <div class="value">48 tổ hợp</div>
+            <div class="desc">GridSearchCV trên 10,000 mẫu rồi fit 100% Train</div>
         </div>
         <div class="stat-card">
             <div class="title">Cao nhất ở bước CV</div>
-            <div class="value" style="color:var(--success);">0.4771</div>
-            <div class="desc">Linear Regression</div>
+            <div class="value" style="color:var(--success);">0.4836</div>
+            <div class="desc">Random Forest Regressor</div>
         </div>
     </div>
 
     <div class="card">
-        <h2>1. Kết Quả Kiểm Định Chéo 5-Fold CV (5 Độ Đo Theo Đơn Vị Tiền INR)</h2>
+        <h2>1. Kết Quả Kiểm Định Chéo 5-Fold CV — Tham Số Mặc Định (5 Độ Đo Tiền INR)</h2>
         <table>
             <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE (INR &darr;)</th><th>CV MAE (INR &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
             <tbody><tr><td><strong>Linear Regression</strong></td><td>0.4811</td><td>194.68</td><td>140.01</td><td>37,902.26</td><td>20.89%</td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td>0.4779</td><td>195.27</td><td>139.92</td><td>38,136.10</td><td>20.87%</td></tr><tr><td><strong>Random Forest Regressor</strong></td><td>0.4518</td><td>200.11</td><td>142.52</td><td>40,048.01</td><td>21.24%</td></tr></tbody>
@@ -139,12 +139,25 @@
     </div>
 
     <div class="card">
-        <h2>2. Kết Quả Tìm Siêu Tham Số Tối Ưu (GridSearchCV)</h2>
-        <p style="font-size:13.8px;">Sau khi tìm được bộ siêu tham số tối ưu trên 10,000 mẫu đại diện, cả 3 mô hình được huấn luyện chính thức lại trên toàn bộ <strong>82,281 mẫu Train</strong> và lưu vào <code>models/saved_models/</code>:</p>
+        <h2>2. Tìm Siêu Tham Số Tối Ưu (GridSearchCV)</h2>
+        <p style="font-size:13.8px;">Hệ thống dò lưới tổng cộng <strong>48 tổ hợp siêu tham số</strong> bằng <code>GridSearchCV</code> (3-Fold CV trên 10,000 mẫu đại diện, tiêu chí chọn theo <strong>R&sup2; trên thang tiền thật INR</strong>) để tìm bộ siêu tham số tốt nhất cho từng mô hình:</p>
         <table>
-            <thead><tr><th>Mô hình</th><th>Best CV R&sup2; (INR)</th><th>Siêu tham số tối ưu tìm được</th></tr></thead>
-            <tbody><tr><td><strong>Linear Regression</strong></td><td><strong>0.4771</strong></td><td><code>{&#x27;l2&#x27;: 0.001}</code></td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td><strong>0.4696</strong></td><td><code>{&#x27;max_depth&#x27;: 8, &#x27;min_samples_leaf&#x27;: 5, &#x27;min_samples_split&#x27;: 5}</code></td></tr><tr><td><strong>Random Forest Regressor</strong></td><td><strong>0.4754</strong></td><td><code>{&#x27;max_depth&#x27;: 8, &#x27;max_features&#x27;: 0.7, &#x27;min_samples_leaf&#x27;: 3, &#x27;min_samples_split&#x27;: 10, &#x27;n_estimators&#x27;: 25}</code></td></tr></tbody>
+            <thead><tr><th>Mô hình</th><th>Lưới siêu tham số đem dò</th><th>Bộ siêu tham số tối ưu tìm được</th></tr></thead>
+            <tbody><tr><td><strong>Linear Regression</strong></td><td><code>l2: [0.001, 0.01, 0.1, 1.0]</code></td><td><code>l2 = 0.001</code></td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td><code>max_depth: [6, 8, 10]</code><br><code>min_samples_split: [5, 10]</code><br><code>min_samples_leaf: [3, 5]</code></td><td><code>max_depth = 8</code><br><code>min_samples_leaf = 5</code><br><code>min_samples_split = 5</code></td></tr><tr><td><strong>Random Forest Regressor</strong></td><td><code>n_estimators: [15, 25]</code><br><code>max_depth: [8, 12]</code><br><code>max_features: [0.5, 0.7]</code><br><code>min_samples_split: [5, 10]</code><br><code>min_samples_leaf: [3, 5]</code></td><td><code>max_depth = 8</code><br><code>max_features = 0.7</code><br><code>min_samples_leaf = 3</code><br><code>min_samples_split = 10</code><br><code>n_estimators = 25</code></td></tr></tbody>
         </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Kết Quả 5-Fold CV Sau Khi Áp Dụng Siêu Tham Số Tối Ưu (5 Độ Đo Tiền INR)</h2>
+        <p style="font-size:13.8px;">Áp dụng đúng 3 bộ siêu tham số tối ưu vừa tìm ở Mục 2, đánh giá lại bằng <strong>5-Fold CV trên toàn bộ 82,281 mẫu Train</strong> (cùng mặt bằng so sánh trực tiếp 1-1 với Mục 1), sau đó huấn luyện chính thức trên 100% tập Train và lưu vào <code>models/saved_models/</code>:</p>
+        <table>
+            <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE (INR &darr;)</th><th>CV MAE (INR &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
+            <tbody><tr><td><strong>Linear Regression</strong></td><td><strong>0.4811</strong></td><td>194.68</td><td>140.01</td><td>37,902.26</td><td>20.89%</td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td><strong>0.4806</strong></td><td>194.78</td><td>139.73</td><td>37,944.43</td><td>20.81%</td></tr><tr><td><strong>Random Forest Regressor</strong></td><td><strong>0.4836</strong></td><td>194.21</td><td>139.17</td><td>37,723.08</td><td>20.74%</td></tr></tbody>
+        </table>
+        <div class="highlight-box">
+            <div class="highlight-title">So Sánh Trước Và Sau Tinh Chỉnh Siêu Tham Số (Mục 1 &rarr; Mục 3)</div>
+            <ul><li><strong>Linear Regression:</strong> R&sup2; từ 0.4811 &rarr; <strong>0.4811</strong> (+0.0000), RMSE từ 194.68 &rarr; <strong>194.68 INR</strong> (+0.00 INR).</li><li><strong>Decision Tree Regressor:</strong> R&sup2; từ 0.4779 &rarr; <strong>0.4806</strong> (+0.0027), RMSE từ 195.27 &rarr; <strong>194.78 INR</strong> (-0.49 INR).</li><li><strong>Random Forest Regressor:</strong> R&sup2; từ 0.4518 &rarr; <strong>0.4836</strong> (+0.0318), RMSE từ 200.11 &rarr; <strong>194.21 INR</strong> (-5.90 INR).</li></ul>
+        </div>
     </div>
 </div>
 </body>

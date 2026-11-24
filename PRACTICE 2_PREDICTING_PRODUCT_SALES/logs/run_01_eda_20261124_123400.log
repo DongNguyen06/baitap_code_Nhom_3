@@ -1,0 +1,16 @@
+12:34:00 | INFO  | ================================================================================
+12:34:00 | INFO  | BẮT ĐẦU CHẶNG 01: KHÁM PHÁ DỮ LIỆU THÔ (EDA - CHỈ ĐỌC 100%)
+12:34:00 | INFO  | ================================================================================
+12:34:00 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+12:34:00 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô từ Amazon Sale Report.csv
+12:34:01 | INFO  | ✔ XONG: Nạp dữ liệu thô từ Amazon Sale Report.csv (0.72s)
+12:34:01 | INFO  |   • Dữ liệu thô: 128,975 dòng x 24 cột.
+12:34:01 | INFO  | ▶ BẮT ĐẦU: Khảo sát cấu trúc 24 cột, khuyết thiếu và trùng lặp
+12:34:01 | INFO  | ✔ XONG: Khảo sát cấu trúc 24 cột, khuyết thiếu và trùng lặp (0.41s)
+12:34:01 | INFO  | ▶ BẮT ĐẦU: Thống kê đơn biến và quét ngoại lai IQR cho doanh số Amount
+12:34:01 | INFO  | ✔ XONG: Thống kê đơn biến và quét ngoại lai IQR cho doanh số Amount (0.03s)
+12:34:01 | INFO  | ▶ BẮT ĐẦU: Phân tích quan hệ hai biến, mùa vụ và tương quan số
+12:34:03 | INFO  | ✔ XONG: Phân tích quan hệ hai biến, mùa vụ và tương quan số (1.30s)
+12:34:03 | INFO  | ▶ BẮT ĐẦU: Vẽ và lưu 6 biểu đồ EDA vào docs/images/
+12:34:08 | INFO  | ✔ XONG: Vẽ và lưu 6 biểu đồ EDA vào docs/images/ (5.42s)
+12:34:08 | INFO  | HOÀN THÀNH CHẶNG 01 TRONG 7.89s.

@@ -1,9 +1,9 @@
 {
   "stage": "01",
   "status": "success",
-  "updated_at": "2026-11-23 22:21:49",
-  "duration_sec": 6.49,
-  "log_file": "run_01_eda_20261123_222143.log",
+  "updated_at": "2026-11-24 12:34:08",
+  "duration_sec": 7.89,
+  "log_file": "run_01_eda_20261124_123400.log",
   "metrics": {
     "raw_rows": 128975,
     "raw_cols": 24,

@@ -515,6 +515,12 @@ def build_report_03() -> Path:
     m = s3.get("metrics", {})
     t = s3.get("tables", {})
 
+    from scripts.model_training import get_default_param_grids
+    param_grids = get_default_param_grids()
+    cv_list = t.get("cv_summary", [])
+    gs_list = t.get("grid_search_summary", [])
+    cv_by_name = {r.get("Mô hình"): r for r in cv_list}
+
     cv_rows = "".join(
         f"<tr><td><strong>{escape_html(r.get('Mô hình'))}</strong></td>"
         f"<td>{r.get('CV R2', 0):.4f}</td>"
@@ -522,14 +528,55 @@ def build_report_03() -> Path:
         f"<td>{r.get('CV MAE (INR)', 0):.2f}</td>"
         f"<td>{r.get('CV MSE', 0):,.2f}</td>"
         f"<td>{r.get('CV MAPE (%)', 0):.2f}%</td></tr>"
-        for r in t.get("cv_summary", [])
+        for r in cv_list
     )
-    gs_rows = "".join(
-        f"<tr><td><strong>{escape_html(r.get('Mô hình'))}</strong></td>"
-        f"<td><strong>{r.get('Best CV R2', 0):.4f}</strong></td>"
-        f"<td><code>{escape_html(r.get('Siêu tham số tối ưu'))}</code></td></tr>"
-        for r in t.get("grid_search_summary", [])
-    )
+
+    tune_rows = ""
+    gs_metrics_rows = ""
+    compare_items = ""
+    total_combos = 0
+    for r in gs_list:
+        model_name = str(r.get("Mô hình", ""))
+        raw_grid = param_grids.get(model_name, {})
+        clean_grid = {k.replace("regressor__", ""): v for k, v in raw_grid.items()}
+        n_combos = 1 if clean_grid else 0
+        for vals in clean_grid.values():
+            n_combos *= len(vals)
+        total_combos += n_combos
+
+        grid_html = "<br>".join(
+            f"<code>{escape_html(k)}: {escape_html(v)}</code>"
+            for k, v in clean_grid.items()
+        )
+        best_p = r.get("Siêu tham số tối ưu", {})
+        best_p_html = (
+            "<br>".join(f"<code>{escape_html(k)} = {escape_html(v)}</code>" for k, v in best_p.items())
+            if isinstance(best_p, dict)
+            else f"<code>{escape_html(best_p)}</code>"
+        )
+        tune_rows += (
+            f"<tr><td><strong>{escape_html(model_name)}</strong></td>"
+            f"<td>{grid_html}</td>"
+            f"<td>{best_p_html}</td></tr>"
+        )
+
+        gs_metrics_rows += (
+            f"<tr><td><strong>{escape_html(model_name)}</strong></td>"
+            f"<td><strong>{r.get('Best CV R2', 0):.4f}</strong></td>"
+            f"<td>{r.get('Best CV RMSE (INR)', 0):.2f}</td>"
+            f"<td>{r.get('Best CV MAE (INR)', 0):.2f}</td>"
+            f"<td>{r.get('Best CV MSE', 0):,.2f}</td>"
+            f"<td>{r.get('Best CV MAPE (%)', 0):.2f}%</td></tr>"
+        )
+
+        cv_b = cv_by_name.get(model_name, {})
+        r2_b, r2_a = float(cv_b.get("CV R2", 0)), float(r.get("Best CV R2", 0))
+        rmse_b, rmse_a = float(cv_b.get("CV RMSE (INR)", 0)), float(r.get("Best CV RMSE (INR)", 0))
+        compare_items += (
+            f"<li><strong>{escape_html(model_name)}:</strong> "
+            f"R&sup2; từ {r2_b:.4f} &rarr; <strong>{r2_a:.4f}</strong> ({r2_a - r2_b:+.4f}), "
+            f"RMSE từ {rmse_b:.2f} &rarr; <strong>{rmse_a:.2f} INR</strong> ({rmse_a - rmse_b:+.2f} INR).</li>"
+        )
 
     html_content = f"""<!DOCTYPE html>
 <html lang="vi">
@@ -568,8 +615,8 @@ def build_report_03() -> Path:
         </div>
         <div class="stat-card">
             <div class="title">Dò siêu tham số</div>
-            <div class="value">GridSearchCV</div>
-            <div class="desc">Dò trên {m.get('grid_search_samples', 0):,} mẫu rồi fit 100% Train</div>
+            <div class="value">{total_combos} tổ hợp</div>
+            <div class="desc">GridSearchCV trên {m.get('grid_search_samples', 0):,} mẫu rồi fit 100% Train</div>
         </div>
         <div class="stat-card">
             <div class="title">Cao nhất ở bước CV</div>
@@ -579,7 +626,7 @@ def build_report_03() -> Path:
     </div>
 
     <div class="card">
-        <h2>1. Kết Quả Kiểm Định Chéo {m.get('cv_splits', 5)}-Fold CV (5 Độ Đo Theo Đơn Vị Tiền INR)</h2>
+        <h2>1. Kết Quả Kiểm Định Chéo {m.get('cv_splits', 5)}-Fold CV — Tham Số Mặc Định (5 Độ Đo Tiền INR)</h2>
         <table>
             <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE (INR &darr;)</th><th>CV MAE (INR &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
             <tbody>{cv_rows}</tbody>
@@ -590,12 +637,25 @@ def build_report_03() -> Path:
     </div>
 
     <div class="card">
-        <h2>2. Kết Quả Tìm Siêu Tham Số Tối Ưu (GridSearchCV)</h2>
-        <p style="font-size:13.8px;">Sau khi tìm được bộ siêu tham số tối ưu trên {m.get('grid_search_samples', 0):,} mẫu đại diện, cả 3 mô hình được huấn luyện chính thức lại trên toàn bộ <strong>{m.get('train_samples_used', 0):,} mẫu Train</strong> và lưu vào <code>models/saved_models/</code>:</p>
+        <h2>2. Tìm Siêu Tham Số Tối Ưu (GridSearchCV)</h2>
+        <p style="font-size:13.8px;">Hệ thống dò lưới tổng cộng <strong>{total_combos} tổ hợp siêu tham số</strong> bằng <code>GridSearchCV</code> (3-Fold CV trên {m.get('grid_search_samples', 0):,} mẫu đại diện, tiêu chí chọn theo <strong>R&sup2; trên thang tiền thật INR</strong>) để tìm bộ siêu tham số tốt nhất cho từng mô hình:</p>
         <table>
-            <thead><tr><th>Mô hình</th><th>Best CV R&sup2; (INR)</th><th>Siêu tham số tối ưu tìm được</th></tr></thead>
-            <tbody>{gs_rows}</tbody>
+            <thead><tr><th>Mô hình</th><th>Lưới siêu tham số đem dò</th><th>Bộ siêu tham số tối ưu tìm được</th></tr></thead>
+            <tbody>{tune_rows}</tbody>
         </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Kết Quả {m.get('cv_splits', 5)}-Fold CV Sau Khi Áp Dụng Siêu Tham Số Tối Ưu (5 Độ Đo Tiền INR)</h2>
+        <p style="font-size:13.8px;">Áp dụng đúng 3 bộ siêu tham số tối ưu vừa tìm ở Mục 2, đánh giá lại bằng <strong>{m.get('cv_splits', 5)}-Fold CV trên toàn bộ {m.get('train_samples_used', 0):,} mẫu Train</strong> (cùng mặt bằng so sánh trực tiếp 1-1 với Mục 1), sau đó huấn luyện chính thức trên 100% tập Train và lưu vào <code>models/saved_models/</code>:</p>
+        <table>
+            <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE (INR &darr;)</th><th>CV MAE (INR &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
+            <tbody>{gs_metrics_rows}</tbody>
+        </table>
+        <div class="highlight-box">
+            <div class="highlight-title">So Sánh Trước Và Sau Tinh Chỉnh Siêu Tham Số (Mục 1 &rarr; Mục 3)</div>
+            <ul>{compare_items}</ul>
+        </div>
     </div>
 </div>
 </body>
