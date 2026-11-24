@@ -1,193 +1,130 @@
 """
-Thuật toán: K-Means Clustering (From Scratch thuần túy bằng NumPy)
-Dự án: Practice 3: Clustering Retail Customers — Group 3
-Cài đặt: Thuần túy bằng Python và NumPy (không dùng thư viện ngoài cho bước tính toán phân cụm cốt lõi).
-Kế thừa: BaseEstimator, ClusterMixin (tương thích hoàn toàn với scikit-learn Pipeline & API).
-Đặc tả chi tiết lý thuyết toán học: docs/description/algorithms/k_means_clustering.md
+Thuật toán: K-Means Clustering (tự cài đặt bằng NumPy)
+Dự án: Practice 3 — Phân cụm khách hàng bán lẻ (Nhóm 3)
+Kế thừa BaseEstimator, ClusterMixin (có sẵn get_params, set_params, fit_predict).
+Lý thuyết chi tiết: docs/description/algorithms/k_means_clustering.md
 """
 
-from typing import Optional, Dict, Any, Union
+from typing import Optional, Any, Union
 import numpy as np
 from sklearn.base import BaseEstimator, ClusterMixin
 
 
 class KMeansClustering(BaseEstimator, ClusterMixin):
-    """
-    Thuật toán gom cụm K-Means tự cài đặt từ đầu (From Scratch).
-    
-    Tham số:
-    ---------
-    n_clusters : int, default=5
-        Số lượng cụm K cần phân chia.
-    init : str, default='k-means++'
-        Phương thức khởi tạo trọng tâm ban đầu: 'k-means++' hoặc 'random'.
-    max_iter : int, default=300
-        Số vòng lặp cập nhật tối đa.
-    tol : float, default=1e-4
-        Ngưỡng dung sai dừng lặp khi độ dịch chuyển của trọng tâm nhỏ hơn giá trị này.
-    random_state : int or None, default=42
-        Seed cố định tính toán ngẫu nhiên để tái lặp kết quả.
-    """
+    """Thuật toán gom cụm K-Means tự cài đặt bằng NumPy."""
 
     def __init__(
         self,
-        n_clusters: int = 5,
-        init: str = "k-means++",
-        max_iter: int = 300,
-        tol: float = 1e-4,
-        random_state: Optional[int] = 42
+        n_clusters: int = 5,          # Số lượng cụm K cần chia
+        init: str = "k-means++",      # Cách chọn tâm ban đầu ('k-means++' hoặc 'random')
+        n_init: int = 10,             # Số lần chạy khởi tạo lại để chọn kết quả WCSS nhỏ nhất
+        max_iter: int = 300,          # Số vòng lặp cập nhật tâm tối đa mỗi lần chạy
+        tol: float = 1e-4,            # Ngưỡng dịch chuyển tâm để coi là đã hội tụ và dừng sớm
+        random_state: Optional[int] = 42,  # Hạt giống ngẫu nhiên giúp tái lặp kết quả
     ):
         self.n_clusters = n_clusters
         self.init = init
+        self.n_init = n_init
         self.max_iter = max_iter
         self.tol = tol
         self.random_state = random_state
 
-        # Thuộc tính trạng thái sau khi fit
-        self.cluster_centers_: Optional[np.ndarray] = None
-        self.labels_: Optional[np.ndarray] = None
-        self.inertia_: float = 0.0
-        self.n_iter_: int = 0
-        self.n_features_in_: int = 0
-
     def _init_centroids(self, X: np.ndarray, rng: np.random.RandomState) -> np.ndarray:
-        """Khởi tạo K tâm cụm theo cơ chế k-means++ hoặc random."""
+        """Khởi tạo K tâm cụm ban đầu bằng k-means++ hoặc chọn ngẫu nhiên."""
         n_samples, n_features = X.shape
 
         if self.init == "random":
-            random_indices = rng.choice(n_samples, size=self.n_clusters, replace=False)
-            return X[random_indices].copy().astype(np.float64)
+            # Chọn ngẫu nhiên không lặp K điểm có sẵn làm tâm ban đầu
+            chosen = rng.choice(n_samples, size=self.n_clusters, replace=False)
+            return X[chosen].copy()
 
-        elif self.init == "k-means++":
+        if self.init == "k-means++":
             centroids = np.empty((self.n_clusters, n_features), dtype=np.float64)
-            # 1. Chọn tâm đầu tiên ngẫu nhiên
-            first_idx = rng.randint(0, n_samples)
-            centroids[0] = X[first_idx]
+            centroids[0] = X[rng.randint(0, n_samples)]  # Tâm đầu tiên chọn ngẫu nhiên
 
-            # 2. Chọn các tâm tiếp theo với xác suất tỷ lệ với D(x)^2
+            # Các tâm sau ưu tiên điểm nằm xa các tâm đã chọn (xác suất tỷ lệ D(x)^2)
             for c_idx in range(1, self.n_clusters):
-                # Tính khoảng cách bình phương nhỏ nhất từ mỗi điểm đến các tâm đã chọn
-                current_centroids = centroids[:c_idx]
-                # Shape: (n_samples, c_idx)
-                dist_matrix = np.sum((X[:, np.newaxis, :] - current_centroids[np.newaxis, :, :]) ** 2, axis=2)
-                min_sq_dists = np.min(dist_matrix, axis=1)
-
-                sum_dists = np.sum(min_sq_dists)
-                if sum_dists > 0:
-                    probs = min_sq_dists / sum_dists
-                    next_idx = rng.choice(n_samples, p=probs)
+                dist_sq = self._compute_distances(X, centroids[:c_idx])
+                min_sq_dists = np.min(dist_sq, axis=1)  # Khoảng cách^2 tới tâm gần nhất
+                total = float(np.sum(min_sq_dists))
+                if total > 0.0:
+                    next_idx = rng.choice(n_samples, p=min_sq_dists / total)
                 else:
                     next_idx = rng.randint(0, n_samples)
                 centroids[c_idx] = X[next_idx]
-
             return centroids
-        else:
-            raise ValueError(f"Phương thức khởi tạo '{self.init}' không hợp lệ (chỉ hỗ trợ 'k-means++' hoặc 'random').")
 
-    def _compute_distances(self, X: np.ndarray, centers: np.ndarray) -> np.ndarray:
-        """
-        Tính ma trận bình phương khoảng cách Euclidean giữa các mẫu dữ liệu và tâm cụm.
-        Output shape: (n_samples, n_clusters)
-        """
-        # Vectorized Euclidean squared distance: ||x - mu||^2
+        raise ValueError(f"Cách khởi tạo '{self.init}' không hợp lệ (chỉ dùng 'k-means++' hoặc 'random').")
+
+    @staticmethod
+    def _compute_distances(X: np.ndarray, centers: np.ndarray) -> np.ndarray:
+        """Tính bình phương khoảng cách Euclidean ||x - mu||^2 từ mọi điểm tới từng tâm."""
         return np.sum((X[:, np.newaxis, :] - centers[np.newaxis, :, :]) ** 2, axis=2)
 
+    def _fit_single(self, X: np.ndarray, rng: np.random.RandomState):
+        """Chạy 1 lượt K-Means từ bước khởi tạo tới khi tâm hội tụ."""
+        n_samples = X.shape[0]
+        centroids = self._init_centroids(X, rng)          # Tọa độ K tâm cụm hiện tại
+        labels = np.zeros(n_samples, dtype=np.int64)      # Nhãn cụm của từng khách hàng
+        n_iter = 0
+
+        for iteration in range(1, self.max_iter + 1):
+            n_iter = iteration
+
+            # Bước 1 (Gán cụm): mỗi điểm về với tâm có khoảng cách nhỏ nhất
+            dist_sq = self._compute_distances(X, centroids)
+            new_labels = np.argmin(dist_sq, axis=1)
+
+            # Bước 2 (Cập nhật tâm): tính trung bình tọa độ các điểm thuộc từng cụm
+            new_centroids = np.zeros_like(centroids)
+            for k in range(self.n_clusters):
+                members = X[new_labels == k]
+                if len(members) > 0:
+                    new_centroids[k] = np.mean(members, axis=0)
+                else:
+                    # Nếu cụm bị rỗng, đặt lại tâm tại điểm đang xa tâm của nó nhất
+                    new_centroids[k] = X[int(np.argmax(np.min(dist_sq, axis=1)))]
+
+            # Bước 3 (Kiểm tra hội tụ): tổng độ dịch chuyển của cả K tâm cụm
+            shift = float(np.sum(np.sqrt(np.sum((new_centroids - centroids) ** 2, axis=1))))
+            centroids = new_centroids
+            labels = new_labels
+            if shift < self.tol:
+                break
+
+        # Tính tổng bình phương khoảng cách nội cụm WCSS (Inertia)
+        final_dist_sq = self._compute_distances(X, centroids)
+        inertia = float(np.sum(np.min(final_dist_sq, axis=1)))
+        return centroids, labels, inertia, n_iter
+
     def fit(self, X: Union[np.ndarray, Any], y: Optional[Any] = None) -> "KMeansClustering":
-        """
-        Huấn luyện thuật toán K-Means trên tập dữ liệu X.
-        
-        Tham số:
-        ---------
-        X : array-like shape (n_samples, n_features)
-            Ma trận đặc trưng số đã chuẩn hóa.
-        y : Bỏ qua (đảm bảo tương thích với chuẩn scikit-learn API).
-        """
+        """Huấn luyện K-Means với n_init lần khởi tạo và giữ lại kết quả WCSS nhỏ nhất."""
         X_arr = np.asarray(X, dtype=np.float64)
         n_samples, n_features = X_arr.shape
 
-        if self.n_clusters > n_samples:
-            raise ValueError(f"Số cụm n_clusters={self.n_clusters} không được vượt quá số mẫu n_samples={n_samples}.")
+        if self.n_clusters < 1 or self.n_clusters > n_samples:
+            raise ValueError(f"n_clusters={self.n_clusters} không hợp lệ với {n_samples} mẫu.")
+        if self.n_init < 1:
+            raise ValueError(f"n_init={self.n_init} phải >= 1.")
 
         self.n_features_in_ = n_features
         rng = np.random.RandomState(self.random_state)
 
-        # 1. Khởi tạo tâm cụm ban đầu
-        centroids = self._init_centroids(X_arr, rng)
-        labels = np.zeros(n_samples, dtype=np.int64)
+        best_inertia = float("inf")  # Lưu mức WCSS nhỏ nhất qua các lần thử
+        best_result = None
 
-        # 2. Vòng lặp tối ưu hóa Expectation-Maximization
-        for iteration in range(1, self.max_iter + 1):
-            self.n_iter_ = iteration
+        for _ in range(self.n_init):
+            centroids, labels, inertia, n_iter = self._fit_single(X_arr, rng)
+            if inertia < best_inertia:
+                best_inertia = inertia
+                best_result = (centroids, labels, inertia, n_iter)
 
-            # Bước Gán nhãn (Assignment / Expectation): Tìm tâm gần nhất cho mỗi điểm
-            dist_sq = self._compute_distances(X_arr, centroids)
-            new_labels = np.argmin(dist_sq, axis=1)
-
-            # Bước Cập nhật (Update / Maximization): Tính tâm mới bằng trung bình các điểm trong cụm
-            new_centroids = np.zeros_like(centroids)
-            for k in range(self.n_clusters):
-                cluster_members = X_arr[new_labels == k]
-                if len(cluster_members) > 0:
-                    new_centroids[k] = np.mean(cluster_members, axis=0)
-                else:
-                    # Xử lý cụm rỗng: Gán lại tại điểm có khoảng cách xa nhất so với tâm của nó
-                    farthest_idx = np.argmax(np.min(dist_sq, axis=1))
-                    new_centroids[k] = X_arr[farthest_idx]
-
-            # Kiểm tra điều kiện hội tụ qua khoảng cách dịch chuyển của tâm
-            center_shift = np.sum(np.sqrt(np.sum((new_centroids - centroids) ** 2, axis=1)))
-            centroids = new_centroids
-            labels = new_labels
-
-            if center_shift < self.tol:
-                break
-
-        # Lưu lại kết quả sau cùng
-        self.cluster_centers_ = centroids
-        self.labels_ = labels
-
-        # Tính hàm mất mát Inertia (tổng bình phương khoảng cách tới tâm gần nhất)
-        final_dist_sq = self._compute_distances(X_arr, self.cluster_centers_)
-        self.inertia_ = float(np.sum(np.min(final_dist_sq, axis=1)))
-
+        self.cluster_centers_, self.labels_, self.inertia_, self.n_iter_ = best_result
         return self
 
     def predict(self, X: Union[np.ndarray, Any]) -> np.ndarray:
-        """
-        Dự đoán nhãn cụm cho các mẫu mới dựa trên các tâm cụm đã học.
-        """
-        if self.cluster_centers_ is None:
-            raise ValueError("Mô hình chưa được huấn luyện. Vui lòng gọi fit() trước khi predict().")
+        """Gán nhãn cụm cho khách hàng mới dựa vào tâm cụm gần nhất."""
+        if not hasattr(self, "cluster_centers_"):
+            raise ValueError("Mô hình chưa được huấn luyện. Hãy gọi fit() trước.")
         X_arr = np.asarray(X, dtype=np.float64)
-        dist_sq = self._compute_distances(X_arr, self.cluster_centers_)
-        return np.argmin(dist_sq, axis=1)
-
-    def fit_predict(self, X: Union[np.ndarray, Any], y: Optional[Any] = None) -> np.ndarray:
-        """Thực hiện fit và trả về nhãn phân cụm trực tiếp."""
-        return self.fit(X, y).labels_
-
-    def transform(self, X: Union[np.ndarray, Any]) -> np.ndarray:
-        """
-        Chuyển đổi dữ liệu X sang không gian khoảng cách tới từng tâm cụm.
-        Output shape: (n_samples, n_clusters)
-        """
-        if self.cluster_centers_ is None:
-            raise ValueError("Mô hình chưa được huấn luyện. Vui lòng gọi fit() trước khi transform().")
-        X_arr = np.asarray(X, dtype=np.float64)
-        return np.sqrt(self._compute_distances(X_arr, self.cluster_centers_))
-
-    def get_params(self, deep: bool = True) -> Dict[str, Any]:
-        """Lấy các tham số cấu hình của mô hình."""
-        return {
-            "n_clusters": self.n_clusters,
-            "init": self.init,
-            "max_iter": self.max_iter,
-            "tol": self.tol,
-            "random_state": self.random_state
-        }
-
-    def set_params(self, **params: Any) -> "KMeansClustering":
-        """Thiết lập các tham số cho mô hình."""
-        for key, value in params.items():
-            setattr(self, key, value)
-        return self
+        return np.argmin(self._compute_distances(X_arr, self.cluster_centers_), axis=1)

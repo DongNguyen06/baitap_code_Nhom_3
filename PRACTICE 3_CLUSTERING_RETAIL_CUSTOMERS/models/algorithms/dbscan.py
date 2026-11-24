@@ -1,147 +1,75 @@
 """
-Thuật toán: DBSCAN Clustering (From Scratch thuần túy bằng NumPy)
-Dự án: Practice 3: Clustering Retail Customers — Group 3
-Cài đặt: Thuần túy bằng Python và NumPy (sử dụng hàng đợi BFS để lan truyền mật độ cụm).
-Kế thừa: BaseEstimator, ClusterMixin (tương thích hoàn toàn với scikit-learn API).
-Đặc tả chi tiết lý thuyết toán học: docs/description/algorithms/dbscan_clustering.md
+Thuật toán: DBSCAN Clustering (tự cài đặt bằng NumPy)
+Dự án: Practice 3 — Phân cụm khách hàng bán lẻ (Nhóm 3)
+Kế thừa BaseEstimator, ClusterMixin (có sẵn get_params, set_params, fit_predict).
+Lý thuyết chi tiết: docs/description/algorithms/dbscan_clustering.md
 """
 
 from collections import deque
-from typing import Optional, Dict, Any, Union, List
+from typing import Optional, Any, Union, List
 import numpy as np
 from sklearn.base import BaseEstimator, ClusterMixin
 
 
 class DBSCANClustering(BaseEstimator, ClusterMixin):
-    """
-    Thuật toán gom cụm dựa trên mật độ DBSCAN tự cài đặt từ đầu (From Scratch).
-    
-    Tham số:
-    ---------
-    eps : float, default=0.5
-        Bán kính lân cận cực đại giữa hai điểm để được coi là láng giềng.
-    min_samples : int, default=5
-        Số lượng điểm lân cận tối thiểu trong bán kính eps để một điểm trở thành Điểm lõi (Core point).
-    metric : str, default='euclidean'
-        Độ đo khoảng cách sử dụng ('euclidean' hoặc 'manhattan').
-    """
+    """Thuật toán gom cụm theo mật độ DBSCAN tự cài đặt bằng NumPy (dùng khoảng cách Euclidean)."""
 
     def __init__(
         self,
-        eps: float = 0.5,
-        min_samples: int = 5,
-        metric: str = "euclidean"
+        eps: float = 0.5,         # Bán kính vùng lân cận để xét mật độ quanh mỗi điểm
+        min_samples: int = 5,     # Số điểm tối thiểu trong bán kính eps để trở thành điểm lõi
     ):
         self.eps = eps
         self.min_samples = min_samples
-        self.metric = metric
 
-        # Thuộc tính trạng thái sau khi fit
-        self.labels_: Optional[np.ndarray] = None
-        self.core_sample_indices_: Optional[np.ndarray] = None
-        self.components_: Optional[np.ndarray] = None
-        self.n_features_in_: int = 0
-        self.n_clusters_: int = 0
-        self.n_noise_: int = 0
-
-    def _compute_pairwise_distances(self, X: np.ndarray) -> np.ndarray:
-        """
-        Tính ma trận khoảng cách giữa mọi cặp điểm dữ liệu (Vectorized cao tốc).
-        Output shape: (n_samples, n_samples)
-        """
-        if self.metric == "euclidean":
-            # Khoảng cách Euclidean: sqrt(sum((x_i - x_j)^2))
-            diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
-            return np.sqrt(np.sum(diff ** 2, axis=2))
-        elif self.metric == "manhattan":
-            # Khoảng cách Manhattan: sum(|x_i - x_j|)
-            return np.sum(np.abs(X[:, np.newaxis, :] - X[np.newaxis, :, :]), axis=2)
-        else:
-            raise ValueError(f"Metric '{self.metric}' không được hỗ trợ (chỉ dùng 'euclidean' hoặc 'manhattan').")
+    @staticmethod
+    def _pairwise_euclidean(X: np.ndarray) -> np.ndarray:
+        """Tính ma trận khoảng cách Euclidean giữa mọi cặp điểm dữ liệu (N x N)."""
+        diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
+        return np.sqrt(np.sum(diff ** 2, axis=2))
 
     def fit(self, X: Union[np.ndarray, Any], y: Optional[Any] = None) -> "DBSCANClustering":
-        """
-        Huấn luyện thuật toán DBSCAN và gán nhãn phân cụm cho tập dữ liệu X.
-        
-        Tham số:
-        ---------
-        X : array-like shape (n_samples, n_features)
-            Ma trận đặc trưng số đã chuẩn hóa.
-        y : Bỏ qua (đảm bảo tương thích chuẩn scikit-learn API).
-        """
+        """Tìm các cụm mật độ liên thông qua hàng đợi BFS và gán nhãn -1 cho điểm nhiễu."""
         X_arr = np.asarray(X, dtype=np.float64)
         n_samples, n_features = X_arr.shape
         self.n_features_in_ = n_features
 
-        # 1. Tính toán ma trận khoảng cách giữa mọi cặp mẫu
-        dist_matrix = self._compute_pairwise_distances(X_arr)
-
-        # 2. Xác định danh sách láng giềng epsilon cho từng điểm
-        # neighbors[i] chứa mảng các chỉ số j thỏa mãn dist(i, j) <= eps
+        # 1. Tính khoảng cách giữa mọi cặp điểm và tìm láng giềng trong bán kính eps
+        dist_matrix = self._pairwise_euclidean(X_arr)
         neighbors: List[np.ndarray] = [
             np.where(dist_matrix[i] <= self.eps)[0] for i in range(n_samples)
         ]
 
-        # 3. Phân loại Điểm lõi (Core points): Có ít nhất min_samples láng giềng
-        is_core = np.array([len(neighbors[i]) >= self.min_samples for i in range(n_samples)], dtype=bool)
+        # 2. Xác định điểm lõi (Core point): có đủ ít nhất min_samples điểm trong bán kính eps
+        is_core = np.array([len(nb) >= self.min_samples for nb in neighbors], dtype=bool)
         self.core_sample_indices_ = np.where(is_core)[0]
         self.components_ = X_arr[self.core_sample_indices_].copy()
 
-        # 4. Mở rộng cụm (Cluster Expansion) qua hàng đợi BFS
-        # Khởi tạo nhãn: -1 đại diện cho điểm chưa gán cụm hoặc nhiễu
-        labels = np.full(n_samples, -1, dtype=np.int64)
+        # 3. Lan truyền mở rộng từng cụm mật độ bằng duyệt chiều rộng (BFS)
+        labels = np.full(n_samples, -1, dtype=np.int64)  # Mặc định -1 là nhiễu / chưa phân cụm
         cluster_id = 0
 
         for i in range(n_samples):
-            # Chỉ bắt đầu lan truyền cụm mới từ điểm lõi chưa được phân cụm
+            # Chỉ mở cụm mới từ một điểm lõi chưa thuộc cụm nào
             if not is_core[i] or labels[i] != -1:
                 continue
 
-            # Gán điểm lõi vào cụm mới
             labels[i] = cluster_id
-            
-            # Hàng đợi duyệt BFS mở rộng cụm
-            queue = deque()
-            for neighbor_idx in neighbors[i]:
-                if neighbor_idx != i:
-                    queue.append(neighbor_idx)
+            queue = deque(int(nb) for nb in neighbors[i] if nb != i)  # Hàng đợi mở rộng lân cận
 
             while queue:
-                current_point = queue.popleft()
+                current = queue.popleft()
+                if labels[current] == -1:
+                    labels[current] = cluster_id  # Gán điểm biên hoặc điểm lõi mới chạm tới
+                    if is_core[current]:
+                        # Điểm lõi tiếp tục kéo thêm láng giềng chưa gán nhãn vào cụm
+                        for nb in neighbors[current]:
+                            if labels[nb] == -1:
+                                queue.append(int(nb))
 
-                # Nếu điểm hiện tại là nhiễu, gán vào cụm (trở thành điểm biên Border point)
-                if labels[current_point] == -1:
-                    labels[current_point] = cluster_id
-
-                    # Nếu điểm hiện tại cũng là điểm lõi, đưa thêm các láng giềng của nó vào hàng đợi
-                    if is_core[current_point]:
-                        for n_idx in neighbors[current_point]:
-                            if labels[n_idx] == -1:
-                                queue.append(n_idx)
-
-            # Đã mở rộng trọn vẹn cụm mật độ, chuyển sang cụm tiếp theo
             cluster_id += 1
 
         self.labels_ = labels
-        self.n_clusters_ = cluster_id
-        self.n_noise_ = int(np.sum(labels == -1))
-
-        return self
-
-    def fit_predict(self, X: Union[np.ndarray, Any], y: Optional[Any] = None) -> np.ndarray:
-        """Thực hiện gom cụm và trả về mảng nhãn (bao gồm -1 cho điểm nhiễu)."""
-        return self.fit(X, y).labels_
-
-    def get_params(self, deep: bool = True) -> Dict[str, Any]:
-        """Lấy các tham số cấu hình của mô hình."""
-        return {
-            "eps": self.eps,
-            "min_samples": self.min_samples,
-            "metric": self.metric
-        }
-
-    def set_params(self, **params: Any) -> "DBSCANClustering":
-        """Thiết lập các tham số cho mô hình."""
-        for key, value in params.items():
-            setattr(self, key, value)
+        self.n_clusters_ = cluster_id                    # Tổng số cụm mật độ tìm được
+        self.n_noise_ = int(np.sum(labels == -1))        # Tổng số điểm nhiễu (nhãn -1)
         return self

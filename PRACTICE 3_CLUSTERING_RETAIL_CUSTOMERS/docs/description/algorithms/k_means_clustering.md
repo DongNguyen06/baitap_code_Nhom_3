@@ -1,52 +1,35 @@
-# K-Means Clustering (Phân cụm Dựa trên Tâm cụm — Centroid-based)
+# K-Means Clustering (Phân Cụm Theo Tâm Cụm)
 
-### 1. Mục tiêu
-* Giải quyết bài toán **Học không giám sát (Unsupervised Learning) — Phân cụm (Clustering)**: Tự động gom $N$ khách hàng vào $K$ nhóm đặc trưng (customer segments) riêng biệt dựa trên độ tương đồng về độ tuổi, thu nhập và thói quen chi tiêu mà không cần nhãn định sẵn.
-* Tối ưu hóa tính thuần nhất bên trong mỗi cụm (intra-cluster cohesion) bằng cách cực tiểu hóa tổng bình phương khoảng cách từ mỗi điểm dữ liệu đến trọng tâm cụm tương ứng (WCSS / Inertia).
+*(Mã nguồn tự cài đặt: `models/algorithms/k_means.py`)*
 
-### 2. Input / Output
-* **Đầu vào (Input):**
-  * Ma trận đặc trưng số $X \in \mathbb{R}^{N \times D}$ (các đặc trưng đã được chuẩn hóa qua StandardScaler: Age, Annual Income, Spending Score).
-  * Siêu tham số số cụm $K \ge 2$, số bước lặp tối đa `max_iter`, ngưỡng dung sai hội tụ `tol`, và phương thức khởi tạo (`k-means++` hoặc `random`).
-* **Đầu ra (Output):**
-  * Mảng nhãn phân cụm của từng mẫu: $\text{labels} \in \{0, 1, \dots, K-1\}^N$.
-  * Tọa độ $K$ trọng tâm cụm trong không gian đặc trưng: $\text{cluster\_centers\_} \in \mathbb{R}^{K \times D}$.
-  * Tổng bình phương sai số nội cụm (Inertia / WCSS): $J = \sum_{i=1}^N \min_{k} ||x_i - \mu_k||^2$.
+## 1. Thuật toán này làm gì?
+Tự động chia `N` khách hàng thành `K` nhóm sao cho các khách hàng trong cùng một nhóm nằm gần nhau nhất quanh **tâm cụm (centroid)** của nhóm đó. Cụ thể, thuật toán tìm vị trí `K` tâm cụm để tổng bình phương khoảng cách nội cụm (WCSS / Inertia) là nhỏ nhất:
 
-### 3. Evaluation Metrics / Criteria (Tiêu chí & Độ đo)
-* **Hàm mất mát tối ưu (Objective Function / Inertia):**
-  $$\mathcal{J}(C, \mu) = \sum_{k=1}^K \sum_{x_i \in C_k} ||x_i - \mu_k||_2^2$$
-  Trong đó $\mu_k = \frac{1}{|C_k|} \sum_{x_i \in C_k} x_i$ là trọng tâm (centroid) của cụm $C_k$.
-* **Độ đo đánh giá chất lượng phân cụm:**
-  * **Elbow Method (Đường cong khuỷu tay):** Quan sát độ suy giảm của Inertia khi tăng $K$ từ 2 đến 10 để tìm điểm uốn (khuỷu tay) tối ưu.
-  * **Silhouette Score:** Đánh giá độ tách biệt giữa các cụm và độ kết dính nội cụm (giá trị thuộc $[-1, 1]$, càng gần 1 càng phân cụm rõ nét):
-    $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
-  * **Davies-Bouldin Index:** Tỷ số độ phân tán nội cụm trên khoảng cách giữa các tâm cụm (càng nhỏ càng tốt).
-  * **Calinski-Harabasz Index:** Tỷ số phương sai giữa các cụm trên phương sai nội cụm (càng lớn càng tốt).
+$$\text{WCSS} = \sum_{k=1}^{K} \sum_{x_i \in C_k} \|x_i - \mu_k\|_2^2$$
 
-### 4. How it works (Cách hoạt động)
-*(Tóm lược: Thuật toán lặp luân phiên 2 bước Expectation-Maximization gồm Gán nhãn gần nhất và Tái tính toán trọng tâm đến khi hội tụ).*
+Trong bài thực hành, K-Means đạt kết quả tốt nhất trên đủ 200 khách hàng và hỗ trợ trực tiếp hàm `predict()` để phân nhóm khách hàng mới ở `demo.ipynb`.
 
-1. **Khởi tạo trọng tâm (K-Means++ Initialization):**
-   * Chọn ngẫu nhiên tâm cụm đầu tiên $\mu_1$ từ tập dữ liệu.
-   * Với mỗi tâm tiếp theo $\mu_k$ ($k=2,\dots,K$), chọn một điểm dữ liệu $x$ với xác suất tỷ lệ thuận với bình phương khoảng cách đến tâm gần nhất đã chọn $D(x)^2$:
-     $$P(x) = \frac{D(x)^2}{\sum_{x' \in X} D(x')^2}$$
-   * Cơ chế K-Means++ giúp các tâm ban đầu trải rộng đều trong không gian dữ liệu, hạn chế rơi vào nghiệm cực tiểu địa phương xấu.
-2. **Bước gán nhãn (Assignment Step — Expectation):**
-   * Với mỗi điểm $x_i$, đo khoảng cách Euclidean tới tất cả $K$ trọng tâm:
-     $$c_i = \arg\min_{k \in \{1,\dots,K\}} ||x_i - \mu_k||_2^2$$
-3. **Bước cập nhật trọng tâm (Update Step — Maximization):**
-   * Tính lại tọa độ tâm cụm bằng trung bình cộng tọa độ của các điểm thuộc cụm đó:
-     $$\mu_k^{(t+1)} = \frac{1}{|C_k|} \sum_{x_i \in C_k} x_i$$
-   * Xử lý ngoại lệ cụm rỗng: Nếu một cụm không có điểm nào rơi vào, gán lại tâm đó tại điểm dữ liệu có khoảng cách xa nhất so với tâm hiện tại của nó.
-4. **Kiểm tra điều kiện dừng (Convergence Check):**
-   * Dừng lặp khi độ dịch chuyển của các trọng tâm nhỏ hơn ngưỡng dung sai:
-     $$\sum_{k=1}^K ||\mu_k^{(t+1)} - \mu_k^{(t)}||_2 < \text{tol}$$
-   * Hoặc khi số bước lặp đạt `max_iter` (mặc định 300).
-5. **Dự đoán mẫu mới:** Điểm dữ liệu mới được gán vào cụm có khoảng cách Euclidean tới tâm cụm là nhỏ nhất.
+## 2. Đầu vào và đầu ra
+- **Đầu vào:** Ma trận đặc trưng số đã chuẩn hóa bằng `StandardScaler` — không gian chính 2D gồm `Annual_Income_k$` và `Spending_Score` (`200 × 2`), cùng số cụm `n_clusters`.
+- **Mô hình học được:** Tọa độ `K` tâm cụm `cluster_centers_` và tổng sai số nội cụm `inertia_`.
+- **Đầu ra:** Mảng nhãn cụm `labels_` nhận giá trị từ `0` đến `K - 1` cho từng khách hàng.
 
-### 5. Dữ liệu sử dụng
-* **Dạng dữ liệu phù hợp:** Dữ liệu số liên tục dạng bảng (numerical tabular data), phân phối cụm dạng cầu lồi (spherical/convex clusters).
-* **Yêu cầu tiền xử lý:** 
-  * Bắt buộc phải chuẩn hóa thang đo (StandardScaler / MinMaxScaler) vì khoảng cách Euclidean rất nhạy cảm với các biến có biên độ lớn (ví dụ `Annual Income` lên tới hàng chục nghìn trong khi `Age` chỉ từ 18-70).
-  * Cần loại bỏ các đặc trưng ID vô nghĩa (`CustomerID`) và mã hóa đặc trưng phân loại (`Gender`).
+## 3. Cách hoạt động trong code
+1. **Khởi tạo `K` tâm cụm (`k-means++`):** Chọn tâm đầu tiên ngẫu nhiên; các tâm tiếp theo ưu tiên chọn những điểm nằm xa các tâm đã có (xác suất tỷ lệ với $D(x)^2$) để các tâm trải đều ngay từ đầu.
+2. **Bước gán cụm:** Tính khoảng cách Euclidean từ mỗi khách hàng tới cả `K` tâm và gán vào tâm gần nhất.
+3. **Bước cập nhật tâm:** Tính lại tọa độ mỗi tâm bằng trung bình cộng tọa độ các điểm trong cụm (nếu cụm bị rỗng, đặt lại tâm tại điểm đang xa tâm của nó nhất).
+4. **Lặp và chọn nghiệm tốt nhất:** Lặp bước 2–3 cho đến khi tổng độ dịch chuyển các tâm nhỏ hơn `tol` hoặc chạm `max_iter`. Chạy lặp lại `n_init` lần khởi tạo độc lập và giữ lại lần cho `inertia_` nhỏ nhất để tránh kẹt cực tiểu cục bộ.
+5. **Dự đoán khách mới (`predict`):** Chuẩn hóa tọa độ khách mới rồi gán vào tâm cụm có khoảng cách Euclidean ngắn nhất.
+
+## 4. Các tham số chính trong code (`__init__`)
+- `n_clusters` *(mặc định `5`, tối ưu qua Elbow & 3 độ đo: `5`)*: số lượng cụm `K` cần chia.
+- `init` *(mặc định `'k-means++'`, hỗ trợ thêm `'random'`)*: cách chọn vị trí tâm cụm ban đầu.
+- `n_init` *(mặc định `10`)*: số lần khởi tạo lại để chọn nghiệm có WCSS thấp nhất.
+- `max_iter` *(mặc định `300`)*: số vòng lặp tối đa trong mỗi lần chạy.
+- `tol` *(mặc định `1e-4`)*: ngưỡng dịch chuyển tâm để coi là đã hội tụ và dừng sớm.
+- `random_state` *(mặc định `42`)*: hạt giống cố định ngẫu nhiên giúp tái lặp kết quả.
+
+## 5. Cách chọn tham số, kết quả và lưu ý dữ liệu
+- **Chọn `K`:** Quét `K = 2..10` bằng phương pháp Khuỷu tay (Elbow / WCSS) kết hợp đủ 3 độ đo nội tại; `K = 5` nằm đúng điểm gập (`WCSS = 65,57`) đồng thời cho kết quả tốt nhất.
+- **Kết quả thực tế (2D, `200` khách):** `Silhouette = 0,5547`, `Davies–Bouldin = 0,5722`, `Calinski–Harabasz = 248,65`.
+- **Lưu ý dữ liệu:** Phù hợp với cụm có dáng gọn tròn; bắt buộc chuẩn hóa `StandardScaler` trước khi chạy và loại bỏ cột định danh `CustomerID`.

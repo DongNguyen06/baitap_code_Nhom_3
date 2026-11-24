@@ -53,8 +53,12 @@ def main(extra_handler=None, logger=None) -> Dict[str, Any]:
     with timed(logger, f"Khám phá dữ liệu thô và xuất 5 biểu đồ EDA vào {to_rel_path(IMAGES_DIR)}") as b:
         eda_summary = run_eda(raw_path=RAW_CSV, output_dir=IMAGES_DIR)
 
-    logger.info(f"  • Quy mô dữ liệu: {eda_summary['n_samples']} khách hàng ({eda_summary['n_columns']} trường thuộc tính).")
+    logger.info(
+        f"  • Quy mô dữ liệu: {eda_summary['n_samples']} khách hàng ({eda_summary['n_columns']} cột), "
+        f"khuyết thiếu: {eda_summary['total_missing']}, trùng lặp: {eda_summary['duplicate_rows']}."
+    )
     logger.info(f"  • Cơ cấu giới tính: {eda_summary['gender_counts']} (Tỷ lệ: {eda_summary['gender_ratio_pct']}).")
+    logger.info(f"  • Tương quan Pearson: Income↔Spending = {eda_summary['correlations']['income_spending']}, Age↔Spending = {eda_summary['correlations']['age_spending']}.")
     logger.info(f"  ✔ Đã xuất đủ {len(eda_summary['saved_figures'])} biểu đồ EDA vào: {to_rel_path(IMAGES_DIR)}")
 
     # 4. Lưu hiện vật kết quả chặng vào outputs/stage_01.json
@@ -65,11 +69,18 @@ def main(extra_handler=None, logger=None) -> Dict[str, Any]:
         "data_path": to_rel_path(RAW_CSV),
         "n_samples": eda_summary["n_samples"],
         "n_columns": eda_summary["n_columns"],
+        "total_missing": eda_summary["total_missing"],
+        "duplicate_rows": eda_summary["duplicate_rows"],
         "columns": eda_summary["columns"],
+        "column_audit": eda_summary["column_audit"],
         "gender_counts": eda_summary["gender_counts"],
         "gender_ratio_pct": eda_summary["gender_ratio_pct"],
+        "gender_stats": eda_summary["gender_stats"],
         "numeric_stats": eda_summary["numeric_stats"],
+        "income_outliers_detail": eda_summary["income_outliers_detail"],
         "age_distribution": eda_summary["age_distribution"],
+        "age_40_stats": eda_summary["age_40_stats"],
+        "correlations": eda_summary["correlations"],
         "figures": [to_rel_path(p) for p in eda_summary["saved_figures"]]
     }
     stage_file = save_stage_result(1, stage_data)

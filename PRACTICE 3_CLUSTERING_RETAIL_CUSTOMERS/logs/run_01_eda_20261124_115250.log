@@ -1,0 +1,20 @@
+11:52:50 | INFO  | ================================================================================
+11:52:50 | INFO  | 🚀 BẮT ĐẦU CHẶNG 01: KHÁM PHÁ DỮ LIỆU KHÁCH HÀNG BÁN LẺ (EDA READ-ONLY)
+11:52:50 | INFO  | ================================================================================
+11:52:50 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+11:52:50 | INFO  | Đã xác minh nguồn dữ liệu thô: data/raw/Mall_Customers.csv
+11:52:50 | INFO  | ▶ BẮT ĐẦU: Khám phá dữ liệu thô và xuất 5 biểu đồ EDA vào docs/images
+11:52:52 | INFO  | ✔ XONG: Khám phá dữ liệu thô và xuất 5 biểu đồ EDA vào docs/images (2.25s)
+11:52:52 | INFO  |   • Quy mô dữ liệu: 200 khách hàng (5 cột), khuyết thiếu: 0, trùng lặp: 0.
+11:52:52 | INFO  |   • Cơ cấu giới tính: {'Female': 112, 'Male': 88} (Tỷ lệ: {'Female': 56.0, 'Male': 44.0}).
+11:52:52 | INFO  |   • Tương quan Pearson: Income↔Spending = 0.0099, Age↔Spending = -0.3272.
+11:52:52 | INFO  |   ✔ Đã xuất đủ 5 biểu đồ EDA vào: docs/images
+11:52:52 | INFO  |   ✔ Đã lưu phong bì kết quả: outputs/stage_01.json
+11:52:52 | INFO  | ▶ BẮT ĐẦU: Tự động sinh báo cáo HTML Chặng 1 và cập nhật index.html
+11:52:52 | INFO  |   ✔ Đã tự động tạo: docs/report/01_data_report.html
+11:52:52 | INFO  |   ✔ Đã cập nhật bảng trạng thái: docs/report/index.html
+11:52:52 | INFO  | ✔ XONG: Tự động sinh báo cáo HTML Chặng 1 và cập nhật index.html (0.01s)
+11:52:52 | INFO  | ================================================================================
+11:52:52 | INFO  | 🎉 HOÀN THÀNH CHẶNG 01 THÀNH CÔNG TRONG 2.29 GIÂY!
+11:52:52 | INFO  | 👉 Mở xem báo cáo trực quan tại: docs/report/01_data_report.html
+11:52:52 | INFO  | ================================================================================

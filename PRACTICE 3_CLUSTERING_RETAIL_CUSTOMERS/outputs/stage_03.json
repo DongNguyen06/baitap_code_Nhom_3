@@ -1,39 +1,278 @@
 {
-  "stage_name": "Stage 03: Model Training (K-Means, DBSCAN, Hierarchical)",
+  "stage_name": "Stage 03: Model Training (K-Means, Hierarchical, DBSCAN)",
   "status": "SUCCESS",
-  "elapsed_seconds": 12.11,
+  "elapsed_seconds": 57.19,
+  "optimal_k": 5,
   "best_model_name": "kmeans",
+  "saved_artifacts_count": 6,
+  "saved_artifacts": ["best_model.joblib", "dbscan_model.joblib", "hierarchical_model.joblib", "kmeans_model.joblib", "metadata.json", "preprocessor.joblib"],
   "feature_ablation": {
     "2d": {
       "label": "Không gian 2D (Income + Spending)",
       "features": ["Annual_Income_k$", "Spending_Score"],
-      "silhouette": 0.5547
+      "n_features": 2,
+      "silhouette": 0.5547,
+      "kmeans": {
+        "n_clusters": 5,
+        "silhouette": 0.5547,
+        "davies_bouldin": 0.5722,
+        "calinski_harabasz": 248.6493
+      },
+      "hierarchical": {
+        "n_clusters": 5,
+        "silhouette": 0.5538,
+        "davies_bouldin": 0.5779,
+        "calinski_harabasz": 244.4103
+      },
+      "dbscan": {
+        "eps": 0.35,
+        "min_samples": 5,
+        "n_clusters": 6,
+        "n_noise": 23,
+        "n_valid_samples": 177,
+        "silhouette": 0.5577,
+        "davies_bouldin": 0.5106,
+        "calinski_harabasz": 245.3557
+      },
+      "is_best": true
     },
     "3d": {
       "label": "Không gian 3D (Age + Income + Spending)",
       "features": ["Age", "Annual_Income_k$", "Spending_Score"],
-      "silhouette": 0.4104
+      "n_features": 3,
+      "silhouette": 0.4166,
+      "kmeans": {
+        "n_clusters": 5,
+        "silhouette": 0.4166,
+        "davies_bouldin": 0.8746,
+        "calinski_harabasz": 125.1009
+      },
+      "hierarchical": {
+        "n_clusters": 5,
+        "silhouette": 0.39,
+        "davies_bouldin": 0.9163,
+        "calinski_harabasz": 107.8266
+      },
+      "dbscan": {
+        "eps": 0.5,
+        "min_samples": 4,
+        "n_clusters": 8,
+        "n_noise": 39,
+        "n_valid_samples": 161,
+        "silhouette": 0.2815,
+        "davies_bouldin": 0.8918,
+        "calinski_harabasz": 35.1914
+      },
+      "is_best": false
     },
     "4d": {
       "label": "Không gian 4D (Age + Gender + Income + Spend)",
       "features": ["Age", "Annual_Income_k$", "Spending_Score", "Gender_Code"],
-      "silhouette": 0.2651
+      "n_features": 4,
+      "silhouette": 0.3178,
+      "kmeans": {
+        "n_clusters": 5,
+        "silhouette": 0.3178,
+        "davies_bouldin": 1.1565,
+        "calinski_harabasz": 68.9805
+      },
+      "hierarchical": {
+        "n_clusters": 5,
+        "silhouette": 0.287,
+        "davies_bouldin": 1.2198,
+        "calinski_harabasz": 64.4687
+      },
+      "dbscan": {
+        "eps": 0.5,
+        "min_samples": 3,
+        "n_clusters": 18,
+        "n_noise": 49,
+        "n_valid_samples": 151,
+        "silhouette": 0.4746,
+        "davies_bouldin": 0.6297,
+        "calinski_harabasz": 90.4541
+      },
+      "is_best": false
     }
   },
+  "kmeans_k_search": [
+    {
+      "k": 2,
+      "wcss": 270.6682,
+      "silhouette": 0.3599,
+      "davies_bouldin": 1.2186,
+      "calinski_harabasz": 94.6092
+    },
+    {
+      "k": 3,
+      "wcss": 157.704,
+      "silhouette": 0.4666,
+      "davies_bouldin": 0.7165,
+      "calinski_harabasz": 151.3351
+    },
+    {
+      "k": 4,
+      "wcss": 108.9213,
+      "silhouette": 0.4939,
+      "davies_bouldin": 0.7096,
+      "calinski_harabasz": 174.5952
+    },
+    {
+      "k": 5,
+      "wcss": 65.5684,
+      "silhouette": 0.5547,
+      "davies_bouldin": 0.5722,
+      "calinski_harabasz": 248.6493
+    },
+    {
+      "k": 6,
+      "wcss": 55.0573,
+      "silhouette": 0.5399,
+      "davies_bouldin": 0.6546,
+      "calinski_harabasz": 243.0879
+    },
+    {
+      "k": 7,
+      "wcss": 47.6998,
+      "silhouette": 0.4539,
+      "davies_bouldin": 0.7109,
+      "calinski_harabasz": 237.5758
+    },
+    {
+      "k": 8,
+      "wcss": 42.0337,
+      "silhouette": 0.452,
+      "davies_bouldin": 0.7364,
+      "calinski_harabasz": 233.5865
+    },
+    {
+      "k": 9,
+      "wcss": 32.5276,
+      "silhouette": 0.4534,
+      "davies_bouldin": 0.7575,
+      "calinski_harabasz": 269.7217
+    },
+    {
+      "k": 10,
+      "wcss": 29.179,
+      "silhouette": 0.4484,
+      "davies_bouldin": 0.7508,
+      "calinski_harabasz": 268.2904
+    }
+  ],
+  "hierarchical_linkage_search": [
+    {
+      "linkage": "ward",
+      "n_clusters": 5,
+      "silhouette": 0.5538,
+      "davies_bouldin": 0.5779,
+      "calinski_harabasz": 244.4103
+    },
+    {
+      "linkage": "complete",
+      "n_clusters": 5,
+      "silhouette": 0.5531,
+      "davies_bouldin": 0.568,
+      "calinski_harabasz": 247.2082
+    },
+    {
+      "linkage": "average",
+      "n_clusters": 5,
+      "silhouette": 0.4794,
+      "davies_bouldin": 0.6433,
+      "calinski_harabasz": 143.5892
+    }
+  ],
+  "dbscan_tuning_top": [
+    {
+      "eps": 0.35,
+      "min_samples": 5,
+      "n_clusters": 6,
+      "n_noise": 23,
+      "n_valid_samples": 177,
+      "noise_pct": 11.5,
+      "silhouette": 0.5577,
+      "davies_bouldin": 0.5106,
+      "calinski_harabasz": 245.3557
+    },
+    {
+      "eps": 0.25,
+      "min_samples": 4,
+      "n_clusters": 7,
+      "n_noise": 43,
+      "n_valid_samples": 157,
+      "noise_pct": 21.5,
+      "silhouette": 0.538,
+      "davies_bouldin": 0.5268,
+      "calinski_harabasz": 176.3818
+    },
+    {
+      "eps": 0.25,
+      "min_samples": 5,
+      "n_clusters": 6,
+      "n_noise": 50,
+      "n_valid_samples": 150,
+      "noise_pct": 25.0,
+      "silhouette": 0.5317,
+      "davies_bouldin": 0.558,
+      "calinski_harabasz": 181.1659
+    },
+    {
+      "eps": 0.3,
+      "min_samples": 6,
+      "n_clusters": 6,
+      "n_noise": 48,
+      "n_valid_samples": 152,
+      "noise_pct": 24.0,
+      "silhouette": 0.5302,
+      "davies_bouldin": 0.604,
+      "calinski_harabasz": 183.7728
+    },
+    {
+      "eps": 0.3,
+      "min_samples": 5,
+      "n_clusters": 7,
+      "n_noise": 35,
+      "n_valid_samples": 165,
+      "noise_pct": 17.5,
+      "silhouette": 0.5243,
+      "davies_bouldin": 0.58,
+      "calinski_harabasz": 185.5758
+    }
+  ],
   "models_summary": {
     "kmeans": {
       "name": "K-Means Clustering (Scratch)",
       "n_clusters": 5,
+      "n_valid_samples": 200,
       "silhouette_score": 0.5547,
       "davies_bouldin_index": 0.5722,
       "calinski_harabasz_score": 248.6493,
       "inertia": 65.5684,
-      "hyperparameters": {"n_clusters": 5}
+      "hyperparameters": {
+        "n_clusters": 5,
+        "init": "k-means++",
+        "n_init": 10
+      }
+    },
+    "hierarchical": {
+      "name": "Hierarchical Clustering (Scratch)",
+      "n_clusters": 5,
+      "n_valid_samples": 200,
+      "linkage": "ward",
+      "silhouette_score": 0.5538,
+      "davies_bouldin_index": 0.5779,
+      "calinski_harabasz_score": 244.4103,
+      "hyperparameters": {
+        "n_clusters": 5,
+        "linkage": "ward"
+      }
     },
     "dbscan": {
       "name": "DBSCAN Clustering (Scratch)",
       "n_clusters": 6,
       "n_noise": 23,
+      "n_valid_samples": 177,
       "eps": 0.35,
       "min_samples": 5,
       "silhouette_score": 0.5577,
@@ -43,23 +282,11 @@
         "eps": 0.35,
         "min_samples": 5
       }
-    },
-    "hierarchical": {
-      "name": "Hierarchical Clustering (Scratch)",
-      "n_clusters": 5,
-      "linkage": "ward",
-      "silhouette_score": 0.5538,
-      "davies_bouldin_index": 0.5779,
-      "calinski_harabasz_score": 244.4103,
-      "hyperparameters": {
-        "n_clusters": 5,
-        "linkage": "ward"
-      }
     }
   },
-  "elbow": { "2": 276.42, "3": 230.01, "4": 109.23, "5": 65.57, "6": 57.32, "7": 54.28, "8": 42.03, "9": 39.31, "10": 36.93 },
-  "silhouette_by_k": { "2": 0.3905, "3": 0.3355, "4": 0.4943, "5": 0.5547, "6": 0.4561, "7": 0.4187, "8": 0.452, "9": 0.4212, "10": 0.4083 },
+  "elbow": { "2": 270.67, "3": 157.7, "4": 108.92, "5": 65.57, "6": 55.06, "7": 47.7, "8": 42.03, "9": 32.53, "10": 29.18 },
+  "silhouette_by_k": { "2": 0.3599, "3": 0.4666, "4": 0.4939, "5": 0.5547, "6": 0.5399, "7": 0.4539, "8": 0.452, "9": 0.4534, "10": 0.4484 },
   "saved_models_dir": "models/saved_models",
   "stage_id": 3,
-  "timestamp": "2026-11-22T09:17:10.228693"
+  "timestamp": "2026-11-24T11:53:49.634879"
 }

@@ -1,12 +1,32 @@
 {
   "stage_name": "Stage 02: Preprocessing & Feature Engineering",
   "status": "SUCCESS",
-  "elapsed_seconds": 0.04,
+  "elapsed_seconds": 0.03,
   "raw_data_path": "data/raw/Mall_Customers.csv",
   "processed_data_path": "data/processed/clean_customers.csv",
   "n_samples": 200,
   "n_features_processed": 6,
   "processed_columns": ["CustomerID", "Gender", "Age", "Annual_Income_k$", "Spending_Score", "Gender_Code"],
+  "raw_feature_stats": {
+    "Age": {
+      "mean": 38.85,
+      "std": 13.97,
+      "min": 18.0,
+      "max": 70.0
+    },
+    "Annual_Income_k$": {
+      "mean": 60.56,
+      "std": 26.26,
+      "min": 15.0,
+      "max": 137.0
+    },
+    "Spending_Score": {
+      "mean": 50.2,
+      "std": 25.82,
+      "min": 1.0,
+      "max": 99.0
+    }
+  },
   "feature_sets": {
     "2d": {
       "features": ["Annual_Income_k$", "Spending_Score"],
@@ -23,9 +43,9 @@
   },
   "scaling_summary": {
     "method": "StandardScaler",
-    "features_2d_mean": [-0.0, -0.0],
+    "features_2d_mean": [0.0, 0.0],
     "features_2d_std": [1.0, 1.0]
   },
   "stage_id": 2,
-  "timestamp": "2026-11-22T09:16:58.103397"
+  "timestamp": "2026-11-24T11:52:52.430153"
 }

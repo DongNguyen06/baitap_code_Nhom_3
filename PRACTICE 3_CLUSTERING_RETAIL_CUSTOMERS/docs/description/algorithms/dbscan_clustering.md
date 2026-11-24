@@ -1,60 +1,29 @@
-# DBSCAN (Density-Based Spatial Clustering of Applications with Noise)
+# DBSCAN (Phân Cụm Theo Mật Độ Và Lọc Nhiễu)
 
-### 1. Mục tiêu
-* Giải quyết bài toán **Học không giám sát (Unsupervised Learning) — Phân cụm dựa trên mật độ (Density-based Clustering)**: Tự động phát hiện các cụm dữ liệu có mật độ dày đặc, bao quanh bởi các vùng có mật độ thưa thớt mà không cần biết trước số lượng cụm $K$.
-* Tự động nhận diện và cô lập các điểm dữ liệu dị biệt, ngoại lai hoặc hành vi khách hàng bất thường dưới dạng **điểm nhiễu (Noise points / Outliers)** gắn nhãn $-1$.
-* Khắc phục hoàn toàn nhược điểm của K-Means: Có thể phát hiện các cụm có hình dạng phi lồi (non-convex, hình trăng khuyết, hình xoắn ốc) và không bị ép buộc mọi điểm dữ liệu vào một cụm cụ thể.
+*(Mã nguồn tự cài đặt: `models/algorithms/dbscan.py`)*
 
-### 2. Input / Output
-* **Đầu vào (Input):**
-  * Ma trận đặc trưng số $X \in \mathbb{R}^{N \times D}$ (đã được chuẩn hóa qua StandardScaler).
-  * Bán kính lân cận $\varepsilon$ (`eps` $> 0$): Bán kính hình cầu xung quanh một điểm để xác định mật độ cục bộ.
-  * Số lượng điểm lân cận tối thiểu `min_samples` ($\ge 1$): Ngưỡng số điểm tối thiểu nằm trong bán kính $\varepsilon$ để một điểm được coi là điểm lõi (Core point).
-* **Đầu ra (Output):**
-  * Mảng nhãn phân cụm: $\text{labels} \in \{-1, 0, 1, \dots, C-1\}^N$, trong đó $-1$ đại diện cho điểm nhiễu (noise) và $C$ là số lượng cụm tự động phát hiện được.
-  * Chỉ số các điểm lõi: $\text{core\_sample\_indices\_} \in \mathbb{N}^M$.
-  * Tọa độ các điểm lõi trong không gian đặc trưng: $\text{components\_} \in \mathbb{R}^{M \times D}$.
+## 1. Thuật toán này làm gì?
+Tự động phát hiện các vùng khách hàng tập trung **dày đặc (mật độ cao)** tách biệt nhau bởi các khoảng trống thưa thớt mà **không cần cho trước số cụm `K`**. Những khách hàng nằm lẻ loi ở vùng rìa thưa thớt sẽ được tách riêng làm **điểm nhiễu / ngoại lai (gán nhãn `-1`)** thay vì ép vào một cụm nào đó.
 
-### 3. Evaluation Metrics / Criteria (Tiêu chí & Độ đo)
-* **Khái niệm mật độ cốt lõi:**
-  * **$\varepsilon$-Lân cận ($N_\varepsilon(p)$):** Tập hợp tất cả các điểm có khoảng cách Euclidean tới $p$ không vượt quá $\varepsilon$:
-    $$N_\varepsilon(p) = \{q \in X \mid ||p - q||_2 \le \varepsilon\}$$
-  * **Điểm lõi (Core Point):** Điểm $p$ có số điểm lân cận thỏa mãn $|N_\varepsilon(p)| \ge \text{min\_samples}$.
-  * **Điểm biên (Border Point):** Điểm $q$ không phải điểm lõi ($|N_\varepsilon(q)| < \text{min\_samples}$) nhưng nằm trong $\varepsilon$-lân cận của một điểm lõi $p$.
-  * **Điểm nhiễu (Noise / Outlier):** Điểm không phải điểm lõi và cũng không thuộc lân cận của bất kỳ điểm lõi nào (gán nhãn $-1$).
-* **Độ đo đánh giá chất lượng phân cụm mật độ:**
-  * **Silhouette Score:** Tính toán trên tập các điểm đã được phân cụm hợp lệ (bỏ qua điểm nhiễu $-1$ hoặc đánh giá tổng thể):
-    $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
-  * **Tỷ lệ điểm nhiễu (Noise Ratio):** Tỷ lệ phần trăm số mẫu bị gán nhãn $-1$: $R_{\text{noise}} = \frac{N_{\text{noise}}}{N} \times 100\%$.
-  * **Biểu đồ k-Distance Graph (k-NN Elbow):** Kỹ thuật tìm tham số $\varepsilon$ tối ưu bằng cách sắp xếp khoảng cách từ mỗi điểm tới láng giềng thứ $k$ (`k = min_samples - 1`) tăng dần và tìm điểm uốn (khuỷu tay).
+## 2. Đầu vào và đầu ra
+- **Đầu vào:** Ma trận đặc trưng số 2D đã chuẩn hóa bằng `StandardScaler` (`Annual_Income_k$`, `Spending_Score`, kích thước `200 × 2`), bán kính lân cận `eps` và ngưỡng mật độ `min_samples`.
+- **Mô hình học được:** Danh sách chỉ số điểm lõi `core_sample_indices_`, tọa độ điểm lõi `components_`, số cụm mật độ tìm được `n_clusters_` và số điểm nhiễu `n_noise_`.
+- **Đầu ra:** Mảng nhãn `labels_` gồm các cụm `0, 1, ..., C - 1` và nhãn `-1` dành cho điểm nhiễu.
 
-### 4. How it works (Cách hoạt động)
-*(Tóm lược: Xác định toàn bộ các điểm lõi dựa trên bán kính $\varepsilon$ và số láng giềng tối thiểu, sau đó sử dụng thuật toán duyệt theo chiều rộng BFS để lan truyền và mở rộng từng cụm mật độ liên thông).*
+## 3. Cách hoạt động trong code
+1. **Tính khoảng cách & tìm láng giềng:** Tính ma trận khoảng cách Euclidean giữa mọi cặp điểm (`200 × 200`); với mỗi điểm $i$, tìm toàn bộ các điểm $j$ thỏa mãn $\|x_i - x_j\|_2 \le \text{eps}$.
+2. **Phân loại điểm lõi (Core point):** Điểm nào có ít nhất `min_samples` điểm nằm trong bán kính `eps` (tính cả chính nó) là **điểm lõi**.
+3. **Mở rộng cụm bằng hàng đợi BFS:**
+   - Khởi tạo toàn bộ nhãn bằng `-1`.
+   - Khi gặp một điểm lõi chưa có cụm, mở cụm mới `cluster_id` và đưa các láng giềng của nó vào hàng đợi `deque`.
+   - Lần lượt lấy từng điểm trong hàng đợi gán vào cụm hiện tại; nếu điểm đó cũng là điểm lõi thì tiếp tục đưa các láng giềng chưa có cụm của nó vào hàng đợi để lan rộng cụm.
+4. **Cô lập điểm nhiễu:** Mọi điểm không nằm trong bán kính `eps` của bất kỳ điểm lõi nào giữ nguyên nhãn `-1`.
 
-1. **Tính toán ma trận khoảng cách:**
-   * Tính ma trận khoảng cách Euclidean giữa mọi cặp điểm dữ liệu: $D_{ij} = ||x_i - x_j||_2$.
-2. **Xác định $\varepsilon$-lân cận & Điểm lõi:**
-   * Với mỗi điểm $i$, tìm danh sách láng giềng: $N_\varepsilon(i) = \{j \mid D_{ij} \le \varepsilon\}$.
-   * Nếu $|N_\varepsilon(i)| \ge \text{min\_samples}$, đánh dấu $i$ là Điểm lõi (Core point).
-3. **Mở rộng cụm (Cluster Expansion qua hàng đợi BFS):**
-   * Khởi tạo mảng nhãn toàn bộ bằng $-1$ (chưa phân cụm / nhiễu).
-   * Đặt biến đếm cụm hiện tại `cluster_id = 0`.
-   * Lặp qua từng điểm lõi $i$:
-     * Nếu điểm $i$ chưa được gán cụm (nhãn là $-1$):
-       * Gán nhãn cho $i$: $\text{labels}[i] = \text{cluster\_id}$.
-       * Đưa toàn bộ lân cận $N_\varepsilon(i)$ vào hàng đợi mở rộng (Queue / FIFO).
-       * Trong khi hàng đợi chưa rỗng:
-         * Lấy điểm $q$ ra khỏi hàng đợi.
-         * Nếu $q$ trước đó bị coi là nhiễu, gán lại thành phần của cụm hiện tại: $\text{labels}[q] = \text{cluster\_id}$.
-         * Nếu $q$ chưa từng được xét (chưa thuộc cụm nào):
-           * Gán nhãn: $\text{labels}[q] = \text{cluster\_id}$.
-           * Nếu $q$ cũng là một điểm lõi ($|N_\varepsilon(q)| \ge \text{min\_samples}$), nạp toàn bộ các láng giềng của $q$ vào hàng đợi mở rộng.
-       * Tăng `cluster_id += 1` để sẵn sàng cho cụm mật độ tiếp theo.
-4. **Xử lý điểm còn lại:**
-   * Mọi điểm không thể vươn tới (not density-reachable) từ bất kỳ điểm lõi nào sẽ giữ nguyên nhãn $-1$ (Noise).
+## 4. Các tham số chính trong code (`__init__`)
+- `eps` *(mặc định `0.5`, chọn tối ưu qua quét lưới: `0.35`)*: bán kính vùng lân cận xung quanh mỗi điểm trên thang đo đã chuẩn hóa.
+- `min_samples` *(mặc định `5`, chọn tối ưu qua quét lưới: `5`)*: số điểm tối thiểu trong bán kính `eps` để tạo thành một điểm lõi.
 
-### 5. Dữ liệu sử dụng
-* **Dạng dữ liệu phù hợp:** Dữ liệu số liên tục dạng bảng có cụm mật độ đồng đều, có chứa nhiễu hoặc có hình dạng cụm phức tạp không thể tách biệt bằng siêu cầu của K-Means.
-* **Yêu cầu tiền xử lý:**
-  * **Cực kỳ nhạy cảm với thang đo:** Bắt buộc chuẩn hóa dữ liệu bằng `StandardScaler` để các trục tọa độ có cùng phương sai đơn vị $\sigma = 1$, giúp bán kính cầu $\varepsilon$ có ý nghĩa đồng nhất trên mọi chiều đặc trưng.
-  * Cần tinh chỉnh bộ đôi tham số $(\varepsilon, \text{min\_samples})$ phù hợp: $\varepsilon$ quá nhỏ dẫn tới hầu hết dữ liệu bị coi là nhiễu; $\varepsilon$ quá lớn sẽ gom toàn bộ dữ liệu vào một cụm duy nhất.
+## 5. Cách chọn tham số, kết quả và lưu ý dữ liệu
+- **Chọn tham số:** Quét 24 cấu hình lưới (`eps ∈ [0,25..0,50]`, `min_samples ∈ [3..6]`) theo đủ 3 độ đo với giới hạn tỷ lệ nhiễu $\le 25\%$; cặp **`eps = 0,35, min_samples = 5`** đạt kết quả cao nhất.
+- **Kết quả thực tế (2D):** Phát hiện **`6` cụm mật độ** và cô lập **`23` điểm nhiễu (`11,5%`)**. Trên `177/200` mẫu thuộc cụm đạt `Silhouette = 0,5577`, `Davies–Bouldin = 0,5106`, `Calinski–Harabasz = 245,36`.
+- **Lưu ý dữ liệu:** Rất nhạy với thang đo và số chiều (nên bắt buộc dùng `StandardScaler`, ở không gian 4D mật độ bị loãng vỡ thành `18` cụm nhỏ); ngoài ra DBSCAN không có hàm `predict()` cho khách hàng mới nên đóng vai trò phân tích mật độ và phát hiện ngoại lai bổ trợ cho K-Means.

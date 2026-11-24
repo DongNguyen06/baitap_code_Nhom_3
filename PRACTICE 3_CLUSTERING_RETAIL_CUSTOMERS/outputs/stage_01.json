@@ -1,16 +1,65 @@
 {
   "stage_name": "Stage 01: Exploratory Data Analysis (EDA)",
   "status": "SUCCESS",
-  "elapsed_seconds": 1.86,
+  "elapsed_seconds": 2.25,
   "data_path": "data/raw/Mall_Customers.csv",
   "n_samples": 200,
   "n_columns": 5,
+  "total_missing": 0,
+  "duplicate_rows": 0,
   "columns": [
     "CustomerID",
     "Gender",
     "Age",
     "Annual Income (k$)",
     "Spending Score (1-100)"
+  ],
+  "column_audit": [
+    {
+      "column": "CustomerID",
+      "dtype": "int64",
+      "missing": 0,
+      "missing_pct": 0.0,
+      "nunique": 200,
+      "decision": "Loại bỏ ở bước đặc trưng",
+      "reason": "Mã định danh duy nhất từ 1 đến 200, không phản ánh hành vi mua sắm"
+    },
+    {
+      "column": "Gender",
+      "dtype": "object",
+      "missing": 0,
+      "missing_pct": 0.0,
+      "nunique": 2,
+      "decision": "Giữ & mã hóa nhị phân",
+      "reason": "Phân loại Nam/Nữ đầy đủ 100%, chuyển sang 0/1 để khảo sát đa chiều"
+    },
+    {
+      "column": "Age",
+      "dtype": "int64",
+      "missing": 0,
+      "missing_pct": 0.0,
+      "nunique": 51,
+      "decision": "Giữ & chuẩn hóa thang đo",
+      "reason": "Độ tuổi khách hàng (18-70), có xu hướng tương quan âm nhẹ với chi tiêu"
+    },
+    {
+      "column": "Annual Income (k$)",
+      "dtype": "int64",
+      "missing": 0,
+      "missing_pct": 0.0,
+      "nunique": 64,
+      "decision": "Giữ & chuẩn hóa thang đo",
+      "reason": "Thu nhập năm (15-137 k$); giữ nguyên 2 giá trị 137 k$ vì là khách thật"
+    },
+    {
+      "column": "Spending Score (1-100)",
+      "dtype": "int64",
+      "missing": 0,
+      "missing_pct": 0.0,
+      "nunique": 84,
+      "decision": "Giữ & chuẩn hóa thang đo",
+      "reason": "Điểm chi tiêu thang 1-100 do trung tâm thương mại chấm, phân bố rộng"
+    }
   ],
   "gender_counts": {
     "Female": 112,
@@ -20,6 +69,26 @@
     "Female": 56.0,
     "Male": 44.0
   },
+  "gender_stats": {
+    "Female": {
+      "count": 112,
+      "pct": 56.0,
+      "age_mean": 38.1,
+      "income_mean": 59.25,
+      "income_median": 60.0,
+      "spending_mean": 51.53,
+      "spending_median": 50.0
+    },
+    "Male": {
+      "count": 88,
+      "pct": 44.0,
+      "age_mean": 39.81,
+      "income_mean": 62.23,
+      "income_median": 62.5,
+      "spending_mean": 48.51,
+      "spending_median": 50.0
+    }
+  },
   "numeric_stats": {
     "Age": {
       "mean": 38.85,
@@ -27,6 +96,8 @@
       "median": 36.0,
       "min": 18.0,
       "max": 70.0,
+      "q25": 28.75,
+      "q75": 49.0,
       "skewness": 0.486,
       "kurtosis": -0.672,
       "iqr": 20.25,
@@ -39,6 +110,8 @@
       "median": 61.5,
       "min": 15.0,
       "max": 137.0,
+      "q25": 41.5,
+      "q75": 78.0,
       "skewness": 0.322,
       "kurtosis": -0.098,
       "iqr": 36.5,
@@ -51,6 +124,8 @@
       "median": 50.0,
       "min": 1.0,
       "max": 99.0,
+      "q25": 34.75,
+      "q75": 73.0,
       "skewness": -0.047,
       "kurtosis": -0.827,
       "iqr": 38.25,
@@ -58,11 +133,41 @@
       "outliers_values": []
     }
   },
+  "income_outliers_detail": [
+    {
+      "CustomerID": 199,
+      "Gender": "Male",
+      "Age": 32,
+      "income_k": 137.0,
+      "spending_score": 18.0
+    },
+    {
+      "CustomerID": 200,
+      "Gender": "Male",
+      "Age": 30,
+      "income_k": 137.0,
+      "spending_score": 83.0
+    }
+  ],
   "age_distribution": {
     "31-45 (Trưởng thành)": 72,
     "18-30 (Trẻ)": 62,
     "46-60 (Trung niên)": 49,
     ">60 (Cao niên)": 17
+  },
+  "age_40_stats": {
+    "under_40_count": 116,
+    "under_40_mean_spending": 59.91,
+    "over_or_40_count": 84,
+    "over_or_40_mean_spending": 36.8
+  },
+  "correlations": {
+    "income_spending": 0.0099,
+    "age_spending": -0.3272,
+    "age_income": -0.0124,
+    "gender_spending": -0.0581,
+    "gender_income": 0.0564,
+    "gender_age": 0.0609
   },
   "figures": [
     "docs/images/eda_01_univariate_distributions.png",
@@ -72,5 +177,5 @@
     "docs/images/eda_05_correlation_heatmap.png"
   ],
   "stage_id": 1,
-  "timestamp": "2026-11-22T09:16:58.026836"
+  "timestamp": "2026-11-24T11:52:52.365359"
 }

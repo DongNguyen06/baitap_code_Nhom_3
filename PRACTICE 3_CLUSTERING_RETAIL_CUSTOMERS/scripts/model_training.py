@@ -1,26 +1,20 @@
 """
 Module: model_training.py
-Dự án: Practice 3: Clustering Retail Customers — Group 3
-Mục tiêu: Huấn luyện các mô hình gom cụm (K-Means, DBSCAN, Hierarchical Clustering),
-tìm số cụm K tối ưu qua phương pháp Khuỷu tay (Elbow) và Silhouette Score,
-lưu trữ các mô hình và siêu dữ liệu (metadata.json) vào models/saved_models/.
+Dự án: Practice 3 — Phân cụm khách hàng bán lẻ (Nhóm 3)
+Mục tiêu: Huấn luyện 3 mô hình gom cụm Scratch (K-Means, Hierarchical, DBSCAN),
+thử nghiệm siêu tham số với đủ 3 độ đo nội tại (Silhouette, DBI, CH) cho mọi bước quét
+(K=2..10 kèm Elbow, 3 phép liên kết Hierarchical, lưới DBSCAN, khảo sát 2D/3D/4D cho cả 3 mô hình)
+và lưu trữ mô hình + metadata.json vào models/saved_models/.
 """
 
 from pathlib import Path
-from typing import Dict, Any, Tuple, Optional, Union, List
+from typing import Dict, Any, Optional, List, Sequence
 import json
 import sys
 import joblib
 import numpy as np
-import pandas as pd
 from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
-from sklearn.cluster import (
-    KMeans as SklearnKMeans,
-    DBSCAN as SklearnDBSCAN,
-    AgglomerativeClustering as SklearnAgglomerative
-)
 
-# Thiết lập đường dẫn thư mục gốc
 BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
@@ -33,56 +27,109 @@ from scripts.feature_engineering import prepare_clustering_features
 SAVED_MODELS_DIR = BASE_DIR / "models" / "saved_models"
 
 
+def _compute_three_metrics(X: np.ndarray, labels: np.ndarray) -> Dict[str, float]:
+    """Tính đồng thời 3 độ đo nội tại (Silhouette, Davies-Bouldin, Calinski-Harabasz) trên các mẫu hợp lệ."""
+    valid_mask = labels != -1
+    valid_labels = labels[valid_mask]
+    n_clusters = len(set(int(x) for x in valid_labels))
+    if n_clusters >= 2 and int(np.sum(valid_mask)) > n_clusters:
+        return {
+            "silhouette": round(float(silhouette_score(X[valid_mask], valid_labels)), 4),
+            "davies_bouldin": round(float(davies_bouldin_score(X[valid_mask], valid_labels)), 4),
+            "calinski_harabasz": round(float(calinski_harabasz_score(X[valid_mask], valid_labels)), 4),
+        }
+    return {"silhouette": -1.0, "davies_bouldin": 0.0, "calinski_harabasz": 0.0}
+
+
+def scan_kmeans_k(
+    X: np.ndarray,
+    k_range: range = range(2, 11),
+    n_init: int = 10,
+    random_state: int = 42,
+) -> List[Dict[str, Any]]:
+    """Quét K từ 2 đến 10 cho K-Means, trả về WCSS (Elbow) cùng đủ 3 độ đo nội tại (Sil, DBI, CH)."""
+    rows: List[Dict[str, Any]] = []
+    for k in k_range:
+        km = KMeansClustering(n_clusters=k, n_init=n_init, random_state=random_state)
+        labels = km.fit_predict(X)
+        m3 = _compute_three_metrics(X, labels)
+        rows.append({
+            "k": int(k),
+            "wcss": round(float(km.inertia_), 4),
+            "silhouette": m3["silhouette"],
+            "davies_bouldin": m3["davies_bouldin"],
+            "calinski_harabasz": m3["calinski_harabasz"],
+        })
+    return rows
+
+
 def find_optimal_k_elbow(
     X: np.ndarray,
     k_range: range = range(2, 11),
-    random_state: int = 42
+    n_init: int = 10,
+    random_state: int = 42,
 ) -> Dict[int, float]:
-    """
-    Tính toán tổng bình phương sai số nội cụm WCSS (Inertia) cho từng giá trị K để vẽ đường cong Khuỷu tay.
-    """
-    elbow_scores: Dict[int, float] = {}
-    for k in k_range:
-        km = KMeansClustering(n_clusters=k, random_state=random_state)
-        km.fit(X)
-        elbow_scores[k] = round(km.inertia_, 4)
-    return elbow_scores
+    """Tính WCSS (Inertia) cho từng giá trị K để vẽ đường cong Elbow."""
+    return {row["k"]: row["wcss"] for row in scan_kmeans_k(X, k_range=k_range, n_init=n_init, random_state=random_state)}
 
 
 def find_optimal_k_silhouette(
     X: np.ndarray,
     k_range: range = range(2, 11),
     algorithm: str = "kmeans",
-    random_state: int = 42
+    n_init: int = 10,
+    random_state: int = 42,
 ) -> Dict[int, float]:
-    """
-    Tính hệ số Silhouette Score trung bình cho từng giá trị K để xác định số cụm tối ưu toán học.
-    """
-    sil_scores: Dict[int, float] = {}
-    for k in k_range:
-        if algorithm == "kmeans":
-            model = KMeansClustering(n_clusters=k, random_state=random_state)
-        elif algorithm == "hierarchical":
-            model = HierarchicalClustering(n_clusters=k, linkage="ward")
-        else:
-            raise ValueError(f"Thuật toán '{algorithm}' không hỗ trợ quét K (chỉ dùng 'kmeans' hoặc 'hierarchical').")
+    """Tính Silhouette Score trung bình cho từng giá trị K."""
+    if algorithm == "kmeans":
+        return {row["k"]: row["silhouette"] for row in scan_kmeans_k(X, k_range=k_range, n_init=n_init, random_state=random_state)}
+    if algorithm == "hierarchical":
+        sil_scores: Dict[int, float] = {}
+        for k in k_range:
+            labels = HierarchicalClustering(n_clusters=k, linkage="ward").fit_predict(X)
+            sil_scores[k] = round(float(silhouette_score(X, labels)), 4)
+        return sil_scores
+    raise ValueError(f"Thuật toán '{algorithm}' không hỗ trợ quét K (chỉ dùng 'kmeans' hoặc 'hierarchical').")
 
-        labels = model.fit_predict(X)
-        score = silhouette_score(X, labels)
-        sil_scores[k] = round(float(score), 4)
 
-    return sil_scores
+def tune_hierarchical_linkage(
+    X: np.ndarray,
+    n_clusters: int = 5,
+    linkages: Sequence[str] = ("ward", "complete", "average"),
+) -> Dict[str, Any]:
+    """Thử nghiệm 3 phép liên kết (ward, complete, average) với đủ 3 độ đo và chọn phép tối ưu."""
+    results: List[Dict[str, Any]] = []
+    fitted_models: Dict[str, HierarchicalClustering] = {}
+
+    for lk in linkages:
+        hc = HierarchicalClustering(n_clusters=n_clusters, linkage=lk)
+        labels = hc.fit_predict(X)
+        fitted_models[lk] = hc
+        m3 = _compute_three_metrics(X, labels)
+        results.append({
+            "linkage": lk,
+            "n_clusters": n_clusters,
+            "silhouette": m3["silhouette"],
+            "davies_bouldin": m3["davies_bouldin"],
+            "calinski_harabasz": m3["calinski_harabasz"],
+        })
+
+    results.sort(key=lambda r: (-r["silhouette"], r["davies_bouldin"]))
+    best_linkage = results[0]["linkage"]
+    return {
+        "best_linkage": best_linkage,
+        "best_model": fitted_models[best_linkage],
+        "results": results,
+    }
 
 
 def tune_dbscan_params(
     X: np.ndarray,
     eps_values: Optional[List[float]] = None,
-    min_samples_values: Optional[List[int]] = None
+    min_samples_values: Optional[List[int]] = None,
+    max_noise_ratio: float = 0.25,
 ) -> Dict[str, Any]:
-    """
-    Tìm kiếm lưới (Grid Search) bộ tham số (eps, min_samples) tốt nhất cho DBSCAN
-    dựa trên Silhouette Score của các mẫu phân cụm hợp lệ (loại bỏ nhãn nhiễu -1).
-    """
+    """Quét lưới (eps, min_samples) cho DBSCAN kèm đủ 3 độ đo nội tại (giới hạn nhiễu <= max_noise_ratio)."""
     if eps_values is None:
         eps_values = [0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
     if min_samples_values is None:
@@ -91,52 +138,114 @@ def tune_dbscan_params(
     best_score = -1.0
     best_params: Dict[str, Any] = {"eps": 0.35, "min_samples": 5}
     grid_results: List[Dict[str, Any]] = []
+    max_noise = len(X) * max_noise_ratio
 
     for eps in eps_values:
         for ms in min_samples_values:
             db = DBSCANClustering(eps=eps, min_samples=ms)
             labels = db.fit_predict(X)
-            unique_labels = set(labels)
-            n_clusters = len(unique_labels) - (1 if -1 in unique_labels else 0)
-            n_noise = int(np.sum(labels == -1))
+            m3 = _compute_three_metrics(X, labels)
+            n_valid = int(np.sum(labels != -1))
 
-            # Chỉ tính Silhouette khi có từ 2 cụm hợp lệ trở lên và số mẫu cụm > n_clusters
-            valid_mask = labels != -1
-            if n_clusters >= 2 and np.sum(valid_mask) > n_clusters:
-                score = float(silhouette_score(X[valid_mask], labels[valid_mask]))
-            else:
-                score = -1.0
-
-            grid_results.append({
+            row = {
                 "eps": eps,
                 "min_samples": ms,
-                "n_clusters": n_clusters,
-                "n_noise": n_noise,
-                "silhouette": round(score, 4)
-            })
+                "n_clusters": db.n_clusters_,
+                "n_noise": db.n_noise_,
+                "n_valid_samples": n_valid,
+                "noise_pct": round(db.n_noise_ / len(X) * 100, 1),
+                "silhouette": m3["silhouette"],
+                "davies_bouldin": m3["davies_bouldin"],
+                "calinski_harabasz": m3["calinski_harabasz"],
+            }
+            grid_results.append(row)
 
-            if score > best_score and n_noise <= len(X) * 0.25:  # Không quá 25% nhiễu
-                best_score = score
-                best_params = {"eps": eps, "min_samples": ms, "n_clusters": n_clusters, "silhouette": score}
+            if m3["silhouette"] > best_score and db.n_noise_ <= max_noise:
+                best_score = m3["silhouette"]
+                best_params = dict(row)
 
-    return {"best_params": best_params, "grid_results": grid_results}
+    valid_candidates = [r for r in grid_results if r["silhouette"] > 0 and r["n_noise"] <= max_noise]
+    top_results = sorted(valid_candidates, key=lambda r: (-r["silhouette"], r["davies_bouldin"]))[:5]
+
+    return {
+        "best_params": best_params,
+        "top_results": top_results,
+        "grid_results": grid_results,
+    }
+
+
+def evaluate_feature_spaces(
+    k: int = 5,
+    n_init: int = 10,
+    random_state: int = 42,
+    precomputed_2d: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Khảo sát 3 không gian đặc trưng (2D, 3D, 4D) trên cả 3 thuật toán Scratch
+    (K-Means, Hierarchical Ward, DBSCAN) với đủ 3 độ đo nội tại (Silhouette, DBI, CH).
+    """
+    space_results: Dict[str, Any] = {}
+    feature_sets = [
+        ("2d", "Không gian 2D (Income + Spending)", [0.25, 0.30, 0.35, 0.40, 0.45, 0.50]),
+        ("3d", "Không gian 3D (Age + Income + Spending)", [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2]),
+        ("4d", "Không gian 4D (Age + Gender + Income + Spend)", [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2]),
+    ]
+
+    for f_code, label, eps_grid in feature_sets:
+        X_s, _, f_names = prepare_clustering_features(feature_set=f_code)
+
+        if f_code == "2d" and precomputed_2d is not None:
+            km_m = precomputed_2d["kmeans"]
+            hc_m = precomputed_2d["hierarchical"]
+            db_m = precomputed_2d["dbscan"]
+        else:
+            km_lbls = KMeansClustering(n_clusters=k, n_init=n_init, random_state=random_state).fit_predict(X_s)
+            km_m = {"n_clusters": k, **_compute_three_metrics(X_s, km_lbls)}
+
+            hc_lbls = HierarchicalClustering(n_clusters=k, linkage="ward").fit_predict(X_s)
+            hc_m = {"n_clusters": k, **_compute_three_metrics(X_s, hc_lbls)}
+
+            db_best = tune_dbscan_params(X_s, eps_values=eps_grid)["best_params"]
+            db_m = {
+                "eps": db_best.get("eps", 0.35),
+                "min_samples": db_best.get("min_samples", 5),
+                "n_clusters": db_best.get("n_clusters", 0),
+                "n_noise": db_best.get("n_noise", 0),
+                "n_valid_samples": db_best.get("n_valid_samples", 0),
+                "silhouette": db_best.get("silhouette", 0.0),
+                "davies_bouldin": db_best.get("davies_bouldin", 0.0),
+                "calinski_harabasz": db_best.get("calinski_harabasz", 0.0),
+            }
+
+        space_results[f_code] = {
+            "label": label,
+            "features": f_names,
+            "n_features": len(f_names),
+            "silhouette": km_m["silhouette"],
+            "kmeans": km_m,
+            "hierarchical": hc_m,
+            "dbscan": db_m,
+            "is_best": False,
+        }
+
+    # Tự động chọn không gian tốt nhất theo trung bình Silhouette của 2 mô hình phủ đủ 200 mẫu
+    best_space = max(
+        space_results,
+        key=lambda c: (space_results[c]["kmeans"]["silhouette"] + space_results[c]["hierarchical"]["silhouette"]) / 2.0,
+    )
+    space_results[best_space]["is_best"] = True
+    return space_results
 
 
 def train_all_models(
     X: Optional[np.ndarray] = None,
     feature_set: str = "2d",
     scale_method: str = "standard",
-    save_models: bool = True
+    save_models: bool = True,
+    n_init: int = 10,
+    random_state: int = 42,
 ) -> Dict[str, Any]:
-    """
-    Huấn luyện đồng thời 3 mô hình Gom cụm Scratch và các mô hình đối chuẩn Scikit-Learn:
-    1. K-Means Clustering (K=5)
-    2. DBSCAN Clustering (eps=0.35, min_samples=5)
-    3. Hierarchical Agglomerative Clustering (K=5, linkage='ward')
-    
-    Lưu trữ các mô hình (.joblib) và metadata.json vào models/saved_models/.
-    """
-    # 1. Chuẩn bị dữ liệu nếu chưa truyền vào
+    """Huấn luyện 3 mô hình gom cụm Scratch, thử nghiệm tham số đủ 3 độ đo và lưu vào models/saved_models/."""
     scaler_obj = None
     feature_names = ["Annual_Income_k$", "Spending_Score"]
     if X is None:
@@ -144,22 +253,25 @@ def train_all_models(
             feature_set=feature_set, scale_method=scale_method
         )
 
-    # 2. Quét K tối ưu cho K-Means
-    elbow_dict = find_optimal_k_elbow(X)
-    sil_kmeans_dict = find_optimal_k_silhouette(X, algorithm="kmeans")
-    optimal_k = max(sil_kmeans_dict, key=lambda k: sil_kmeans_dict[k])
+    # 1. Quét tìm K tối ưu cho K-Means (WCSS + đủ 3 độ đo Sil, DBI, CH)
+    k_scan = scan_kmeans_k(X, n_init=n_init, random_state=random_state)
+    elbow_dict = {row["k"]: row["wcss"] for row in k_scan}
+    sil_kmeans_dict = {row["k"]: row["silhouette"] for row in k_scan}
+    optimal_k = int(max(k_scan, key=lambda r: (r["silhouette"], -r["davies_bouldin"]))["k"])
 
-    # 3. Huấn luyện Mô hình 1: K-Means (Scratch & Sklearn)
-    km_scratch = KMeansClustering(n_clusters=optimal_k, random_state=42)
+    # 2. Huấn luyện K-Means Scratch
+    km_scratch = KMeansClustering(n_clusters=optimal_k, n_init=n_init, random_state=random_state)
     km_labels = km_scratch.fit_predict(X)
-    km_sil = float(silhouette_score(X, km_labels))
-    km_db = float(davies_bouldin_score(X, km_labels))
-    km_ch = float(calinski_harabasz_score(X, km_labels))
+    km_m3 = _compute_three_metrics(X, km_labels)
 
-    km_sklearn = SklearnKMeans(n_clusters=optimal_k, random_state=42, n_init=10)
-    km_sklearn.fit(X)
+    # 3. Thử nghiệm 3 phép liên kết & chọn mô hình Hierarchical Scratch tốt nhất
+    hc_tuning = tune_hierarchical_linkage(X, n_clusters=optimal_k)
+    best_linkage = hc_tuning["best_linkage"]
+    hc_scratch = hc_tuning["best_model"]
+    hc_labels = hc_scratch.labels_
+    hc_m3 = _compute_three_metrics(X, hc_labels)
 
-    # 4. Huấn luyện Mô hình 2: DBSCAN (Scratch & Sklearn)
+    # 4. Quét lưới & huấn luyện DBSCAN Scratch
     db_tuning = tune_dbscan_params(X)
     best_eps = db_tuning["best_params"].get("eps", 0.35)
     best_ms = db_tuning["best_params"].get("min_samples", 5)
@@ -167,73 +279,75 @@ def train_all_models(
     db_scratch = DBSCANClustering(eps=best_eps, min_samples=best_ms)
     db_labels = db_scratch.fit_predict(X)
     db_valid_mask = db_labels != -1
-    if db_scratch.n_clusters_ >= 2 and np.sum(db_valid_mask) > db_scratch.n_clusters_:
-        db_sil = float(silhouette_score(X[db_valid_mask], db_labels[db_valid_mask]))
-        db_db = float(davies_bouldin_score(X[db_valid_mask], db_labels[db_valid_mask]))
-        db_ch = float(calinski_harabasz_score(X[db_valid_mask], db_labels[db_valid_mask]))
-    else:
-        db_sil, db_db, db_ch = 0.0, 0.0, 0.0
+    db_m3 = _compute_three_metrics(X, db_labels)
 
-    db_sklearn = SklearnDBSCAN(eps=best_eps, min_samples=best_ms)
-    db_sklearn.fit(X)
-
-    # 5. Huấn luyện Mô hình 3: Hierarchical Agglomerative (Scratch & Sklearn)
-    hc_scratch = HierarchicalClustering(n_clusters=optimal_k, linkage="ward")
-    hc_labels = hc_scratch.fit_predict(X)
-    hc_sil = float(silhouette_score(X, hc_labels))
-    hc_db = float(davies_bouldin_score(X, hc_labels))
-    hc_ch = float(calinski_harabasz_score(X, hc_labels))
-
-    hc_sklearn = SklearnAgglomerative(n_clusters=optimal_k, linkage="ward")
-    hc_sklearn.fit(X)
-
-    # 6. Đánh giá chọn mô hình tốt nhất (Best Model) dựa trên Silhouette Score
+    # 5. Tổng hợp kết quả so sánh 3 mô hình trên 2D
     model_comparison = {
         "kmeans": {
             "name": "K-Means Clustering (Scratch)",
             "n_clusters": optimal_k,
-            "silhouette_score": round(km_sil, 4),
-            "davies_bouldin_index": round(km_db, 4),
-            "calinski_harabasz_score": round(km_ch, 4),
-            "inertia": round(km_scratch.inertia_, 4),
-            "hyperparameters": {"n_clusters": optimal_k},
-            "labels": km_labels.tolist()
+            "n_valid_samples": int(len(X)),
+            "silhouette_score": km_m3["silhouette"],
+            "davies_bouldin_index": km_m3["davies_bouldin"],
+            "calinski_harabasz_score": km_m3["calinski_harabasz"],
+            "inertia": round(float(km_scratch.inertia_), 4),
+            "hyperparameters": {"n_clusters": optimal_k, "init": "k-means++", "n_init": n_init},
+            "labels": km_labels.tolist(),
+        },
+        "hierarchical": {
+            "name": "Hierarchical Clustering (Scratch)",
+            "n_clusters": optimal_k,
+            "n_valid_samples": int(len(X)),
+            "linkage": best_linkage,
+            "silhouette_score": hc_m3["silhouette"],
+            "davies_bouldin_index": hc_m3["davies_bouldin"],
+            "calinski_harabasz_score": hc_m3["calinski_harabasz"],
+            "hyperparameters": {"n_clusters": optimal_k, "linkage": best_linkage},
+            "labels": hc_labels.tolist(),
         },
         "dbscan": {
             "name": "DBSCAN Clustering (Scratch)",
             "n_clusters": db_scratch.n_clusters_,
             "n_noise": db_scratch.n_noise_,
+            "n_valid_samples": int(np.sum(db_valid_mask)),
             "eps": best_eps,
             "min_samples": best_ms,
-            "silhouette_score": round(db_sil, 4),
-            "davies_bouldin_index": round(db_db, 4),
-            "calinski_harabasz_score": round(db_ch, 4),
+            "silhouette_score": db_m3["silhouette"],
+            "davies_bouldin_index": db_m3["davies_bouldin"],
+            "calinski_harabasz_score": db_m3["calinski_harabasz"],
             "hyperparameters": {"eps": best_eps, "min_samples": best_ms},
-            "labels": db_labels.tolist()
+            "labels": db_labels.tolist(),
         },
-        "hierarchical": {
-            "name": "Hierarchical Clustering (Scratch)",
-            "n_clusters": optimal_k,
-            "linkage": "ward",
-            "silhouette_score": round(hc_sil, 4),
-            "davies_bouldin_index": round(hc_db, 4),
-            "calinski_harabasz_score": round(hc_ch, 4),
-            "hyperparameters": {"n_clusters": optimal_k, "linkage": "ward"},
-            "labels": hc_labels.tolist()
-        }
     }
 
-    # Chọn mô hình tốt nhất (so sánh giữa K-Means và Hierarchical)
-    if km_sil >= hc_sil:
+    # Tự động chọn mô hình quán quân trong nhóm phân cụm đủ 100% mẫu
+    if (km_m3["silhouette"], -km_m3["davies_bouldin"]) >= (hc_m3["silhouette"], -hc_m3["davies_bouldin"]):
         best_name = "kmeans"
         best_model_obj = km_scratch
     else:
         best_name = "hierarchical"
         best_model_obj = hc_scratch
 
-    # 7. Lưu trữ mô hình vào models/saved_models/
-    feature_ablation = evaluate_feature_spaces(k=optimal_k)
+    # 6. Khảo sát 2D / 3D / 4D trên cả 3 mô hình x 3 độ đo (tái dùng kết quả 2D đã khớp)
+    precomputed_2d = None
+    if feature_set == "2d":
+        precomputed_2d = {
+            "kmeans": {"n_clusters": optimal_k, **km_m3},
+            "hierarchical": {"n_clusters": optimal_k, **hc_m3},
+            "dbscan": {
+                "eps": best_eps,
+                "min_samples": best_ms,
+                "n_clusters": db_scratch.n_clusters_,
+                "n_noise": db_scratch.n_noise_,
+                "n_valid_samples": int(np.sum(db_valid_mask)),
+                **db_m3,
+            },
+        }
+    feature_ablation = evaluate_feature_spaces(
+        k=optimal_k, n_init=n_init, random_state=random_state, precomputed_2d=precomputed_2d
+    )
 
+    # 7. Lưu mô hình & metadata.json
     if save_models:
         SAVED_MODELS_DIR.mkdir(parents=True, exist_ok=True)
         joblib.dump(best_model_obj, SAVED_MODELS_DIR / "best_model.joblib")
@@ -255,8 +369,11 @@ def train_all_models(
                 for k, info in model_comparison.items()
             },
             "feature_ablation": feature_ablation,
-            "elbow_wcss": elbow_dict,
-            "silhouette_by_k": sil_kmeans_dict
+            "kmeans_k_search": k_scan,
+            "hierarchical_linkage_search": hc_tuning["results"],
+            "dbscan_tuning_top": db_tuning["top_results"],
+            "elbow_wcss": {str(k): v for k, v in elbow_dict.items()},
+            "silhouette_by_k": {str(k): v for k, v in sil_kmeans_dict.items()},
         }
         with open(SAVED_MODELS_DIR / "metadata.json", "w", encoding="utf-8") as f:
             json.dump(metadata, f, indent=2, ensure_ascii=False)
@@ -265,41 +382,13 @@ def train_all_models(
         "kmeans": km_scratch,
         "dbscan": db_scratch,
         "hierarchical": hc_scratch,
+        "optimal_k": optimal_k,
         "best_model_name": best_name,
         "comparison": model_comparison,
         "feature_ablation": feature_ablation,
+        "kmeans_k_search": k_scan,
+        "hierarchical_linkage_search": hc_tuning["results"],
+        "dbscan_tuning_top": db_tuning["top_results"],
         "elbow": elbow_dict,
-        "silhouette_by_k": sil_kmeans_dict
+        "silhouette_by_k": sil_kmeans_dict,
     }
-
-
-def evaluate_feature_spaces(
-    k: int = 5,
-    random_state: int = 42
-) -> Dict[str, Any]:
-    """
-    Khảo sát định lượng Silhouette Score trên các không gian đặc trưng (2D, 3D, 4D) với K-Means
-    để minh chứng khoa học cho việc lựa chọn không gian 2D tối ưu.
-    """
-    space_results = {}
-    feature_sets = [
-        ("2d", "Không gian 2D (Income + Spending)"),
-        ("3d", "Không gian 3D (Age + Income + Spending)"),
-        ("4d", "Không gian 4D (Age + Gender + Income + Spend)")
-    ]
-
-    for f_code, label in feature_sets:
-        X_s, _, f_names = prepare_clustering_features(feature_set=f_code)
-        km = KMeansClustering(n_clusters=k, random_state=random_state)
-        lbls = km.fit_predict(X_s)
-        sil = round(float(silhouette_score(X_s, lbls)), 4)
-        space_results[f_code] = {
-            "label": label,
-            "features": f_names,
-            "n_features": len(f_names),
-            "silhouette": sil,
-            "is_best": (f_code == "2d")
-        }
-
-    return space_results
-

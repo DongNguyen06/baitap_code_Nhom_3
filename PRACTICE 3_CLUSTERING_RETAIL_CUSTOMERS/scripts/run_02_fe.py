@@ -69,6 +69,15 @@ def main(extra_handler=None, logger=None) -> Dict[str, Any]:
     logger.info(f"  • Không gian 4D (Toàn diện): [Age, Gender, Income, Spending]        -> {list(X_4d.shape)}")
 
     # 5. Lưu hiện vật kết quả chặng vào outputs/stage_02.json
+    raw_feature_stats = {
+        col: {
+            "mean": round(float(df_proc[col].mean()), 2),
+            "std": round(float(df_proc[col].std()), 2),
+            "min": round(float(df_proc[col].min()), 2),
+            "max": round(float(df_proc[col].max()), 2),
+        }
+        for col in ["Age", "Annual_Income_k$", "Spending_Score"]
+    }
     stage_data = {
         "stage_name": "Stage 02: Preprocessing & Feature Engineering",
         "status": "SUCCESS",
@@ -78,6 +87,7 @@ def main(extra_handler=None, logger=None) -> Dict[str, Any]:
         "n_samples": len(df_proc),
         "n_features_processed": len(df_proc.columns),
         "processed_columns": list(df_proc.columns),
+        "raw_feature_stats": raw_feature_stats,
         "feature_sets": {
             "2d": {"features": names_2d, "shape": list(X_2d.shape)},
             "3d": {"features": names_3d, "shape": list(X_3d.shape)},
@@ -85,8 +95,8 @@ def main(extra_handler=None, logger=None) -> Dict[str, Any]:
         },
         "scaling_summary": {
             "method": "StandardScaler",
-            "features_2d_mean": np.mean(X_2d, axis=0).round(4).tolist(),
-            "features_2d_std": np.std(X_2d, axis=0).round(4).tolist()
+            "features_2d_mean": (np.mean(X_2d, axis=0).round(4) + 0.0).tolist(),
+            "features_2d_std": (np.std(X_2d, axis=0).round(4) + 0.0).tolist()
         }
     }
     stage_file = save_stage_result(2, stage_data)
