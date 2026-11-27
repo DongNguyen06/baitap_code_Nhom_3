@@ -1,86 +1,64 @@
 {
   "stage": "02",
   "status": "success",
-  "updated_at": "2026-11-24 12:34:11",
-  "duration_sec": 2.81,
-  "log_file": "run_02_fe_20261124_123408.log",
+  "updated_at": "2026-11-27 10:29:35",
+  "duration_sec": 2.64,
+  "log_file": "run_02_fe_20261127_102933.log",
   "metrics": {
     "raw_rows": 128975,
     "cancelled_removed": 18332,
     "invalid_amount_qty_removed": 2572,
-    "duplicates_removed": 5219,
-    "clean_rows": 102852,
-    "train_size": 82281,
-    "test_size": 20571,
-    "train_amount_mean": 665.2,
-    "test_amount_mean": 666.94,
-    "train_amount_std": 270.28,
-    "test_amount_std": 274.16,
+    "duplicates_removed": 5223,
+    "clean_rows": 102848,
+    "train_size": 82278,
+    "test_size": 20570,
+    "train_amount_mean": 664.75,
+    "test_amount_mean": 668.82,
+    "train_amount_std": 270.76,
+    "test_amount_std": 272.23,
     "data_leakage_overlap": 0,
-    "total_features_dim": 42,
-    "num_features_dim": 5,
-    "cat_encoded_dim": 37
+    "total_features_dim": 35,
+    "num_features_dim": 4,
+    "cat_encoded_dim": 31
   },
   "tables": {
     "domain_features_summary": [
       {
         "feature": "log_qty",
         "type": "Biến số",
-        "description": "Log của số lượng sản phẩm log(1 + Qty), giúp tuyến tính với log(Amount)"
+        "description": "Log của số lượng đặt mua log(1 + Qty), đồng bộ thang đo tuyến tính với log(Amount)"
       },
       {
         "feature": "month",
         "type": "Biến số",
-        "description": "Tháng đặt hàng (tháng 3, 4, 5, 6)"
-      },
-      {
-        "feature": "day_of_week",
-        "type": "Biến số",
-        "description": "Thứ trong tuần (0: Thứ Hai đến 6: Chủ Nhật)"
+        "description": "Tháng đặt hàng (3, 4, 5, 6) tách từ cột Date (không tách thứ vì 7 thứ phẳng lì)"
       },
       {
         "feature": "is_promoted",
         "type": "Nhị phân (0/1)",
-        "description": "1 nếu đơn có mã khuyến mãi, 0 nếu không"
+        "description": "1 nếu đơn có mã khuyến mãi (promotion-ids), 0 nếu không"
       },
       {
         "feature": "is_b2b",
         "type": "Nhị phân (0/1)",
-        "description": "1 nếu là khách doanh nghiệp mua sỉ, 0 nếu khách lẻ"
+        "description": "1 nếu là đơn doanh nghiệp mua sỉ (B2B), 0 nếu khách lẻ"
       },
       {
         "feature": "Category",
         "type": "Phân loại",
-        "description": "Ngành hàng thời trang (Set, kurta, Western Dress, Top...)"
+        "description": "Ngành hàng thời trang (9 nhóm: Set, kurta, Western Dress, Top...)"
       },
       {
         "feature": "Size",
         "type": "Phân loại",
-        "description": "Kích cỡ sản phẩm (XS, S, M, L, XL, XXL, 3XL...)"
-      },
-      {
-        "feature": "Fulfilment",
-        "type": "Phân loại",
-        "description": "Bên xử lý đơn (Amazon hay Merchant tự giao)"
-      },
-      {
-        "feature": "ship-service-level",
-        "type": "Phân loại",
-        "description": "Gói giao hàng (Standard hay Expedited)"
-      },
-      {
-        "feature": "Courier Status",
-        "type": "Phân loại",
-        "description": "Trạng thái bàn giao bưu tá (Shipped hay Unshipped)"
+        "description": "Kích cỡ sản phẩm (11 nhóm: XS, S, M, L, XL, 4XL–6XL, Free...)"
       },
       {
         "feature": "state_grouped",
         "type": "Phân loại",
-        "description": "Top 10 bang có doanh thu cao nhất hoặc nhóm 'Other'"
+        "description": "Top 10 bang có doanh thu cao nhất (chuẩn hóa chữ hoa) hoặc nhóm 'Other'"
       }
     ],
-    "collinear_features": [
-      "day_of_week - is_weekend (|r|=0.80)"
-    ]
+    "collinear_features": []
   }
 }

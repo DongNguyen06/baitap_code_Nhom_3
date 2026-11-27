@@ -100,7 +100,7 @@
         <h1>Báo Cáo Huấn Luyện 3 Thuật Toán Hồi Quy Tự Viết</h1>
         <p style="color:var(--text-muted); font-size:14px;">
             Kiểm định chéo 5-Fold CV (đủ 5 độ đo trên đơn vị tiền INR) và tối ưu siêu tham số qua GridSearchCV trên tập huấn luyện.
-            <br><em>Cập nhật: 2026-11-24 12:40:12 (360.63s).</em>
+            <br><em>Cập nhật: 2026-11-27 10:33:58 (262.06s).</em>
         </p>
     </div>
 
@@ -113,7 +113,7 @@
         <div class="stat-card">
             <div class="title">Kiểm định chéo (CV)</div>
             <div class="value">5-Fold CV</div>
-            <div class="desc">Trên 82,281 mẫu Train (thang tiền INR)</div>
+            <div class="desc">Trên 82,278 mẫu Train (thang tiền INR)</div>
         </div>
         <div class="stat-card">
             <div class="title">Dò siêu tham số</div>
@@ -122,7 +122,7 @@
         </div>
         <div class="stat-card">
             <div class="title">Cao nhất ở bước CV</div>
-            <div class="value" style="color:var(--success);">0.4836</div>
+            <div class="value" style="color:var(--success);">0.4859</div>
             <div class="desc">Random Forest Regressor</div>
         </div>
     </div>
@@ -131,7 +131,7 @@
         <h2>1. Kết Quả Kiểm Định Chéo 5-Fold CV — Tham Số Mặc Định (5 Độ Đo Tiền INR)</h2>
         <table>
             <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE (INR &darr;)</th><th>CV MAE (INR &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
-            <tbody><tr><td><strong>Linear Regression</strong></td><td>0.4811</td><td>194.68</td><td>140.01</td><td>37,902.26</td><td>20.89%</td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td>0.4779</td><td>195.27</td><td>139.92</td><td>38,136.10</td><td>20.87%</td></tr><tr><td><strong>Random Forest Regressor</strong></td><td>0.4518</td><td>200.11</td><td>142.52</td><td>40,048.01</td><td>21.24%</td></tr></tbody>
+            <tbody><tr><td><strong>Linear Regression</strong></td><td>0.4840</td><td>194.48</td><td>139.89</td><td>37,823.27</td><td>20.91%</td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td>0.4807</td><td>195.12</td><td>139.74</td><td>38,070.33</td><td>20.88%</td></tr><tr><td><strong>Random Forest Regressor</strong></td><td>0.4417</td><td>202.30</td><td>144.06</td><td>40,926.83</td><td>21.54%</td></tr></tbody>
         </table>
         <div class="note-box">
             <strong>Đồng bộ thang đo với tập Test:</strong> Trong mỗi lượt chia fold, dự đoán được đổi ngược <code>expm1</code> về tiền thật (INR) rồi chấm đủ 5 độ đo giống hệt Chặng 4, giúp so sánh trực tiếp kết quả Train (CV) và Test để kiểm tra hiện tượng học vẹt (overfitting).
@@ -143,20 +143,20 @@
         <p style="font-size:13.8px;">Hệ thống dò lưới tổng cộng <strong>48 tổ hợp siêu tham số</strong> bằng <code>GridSearchCV</code> (3-Fold CV trên 10,000 mẫu đại diện, tiêu chí chọn theo <strong>R&sup2; trên thang tiền thật INR</strong>) để tìm bộ siêu tham số tốt nhất cho từng mô hình:</p>
         <table>
             <thead><tr><th>Mô hình</th><th>Lưới siêu tham số đem dò</th><th>Bộ siêu tham số tối ưu tìm được</th></tr></thead>
-            <tbody><tr><td><strong>Linear Regression</strong></td><td><code>l2: [0.001, 0.01, 0.1, 1.0]</code></td><td><code>l2 = 0.001</code></td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td><code>max_depth: [6, 8, 10]</code><br><code>min_samples_split: [5, 10]</code><br><code>min_samples_leaf: [3, 5]</code></td><td><code>max_depth = 8</code><br><code>min_samples_leaf = 5</code><br><code>min_samples_split = 5</code></td></tr><tr><td><strong>Random Forest Regressor</strong></td><td><code>n_estimators: [15, 25]</code><br><code>max_depth: [8, 12]</code><br><code>max_features: [0.5, 0.7]</code><br><code>min_samples_split: [5, 10]</code><br><code>min_samples_leaf: [3, 5]</code></td><td><code>max_depth = 8</code><br><code>max_features = 0.7</code><br><code>min_samples_leaf = 3</code><br><code>min_samples_split = 10</code><br><code>n_estimators = 25</code></td></tr></tbody>
+            <tbody><tr><td><strong>Linear Regression</strong></td><td><code>l2: [0.001, 0.01, 0.1, 1.0]</code></td><td><code>l2 = 0.001</code></td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td><code>max_depth: [6, 8, 10]</code><br><code>min_samples_split: [5, 10]</code><br><code>min_samples_leaf: [3, 5]</code></td><td><code>max_depth = 6</code><br><code>min_samples_leaf = 5</code><br><code>min_samples_split = 5</code></td></tr><tr><td><strong>Random Forest Regressor</strong></td><td><code>n_estimators: [15, 25]</code><br><code>max_depth: [8, 12]</code><br><code>max_features: [0.5, 0.7]</code><br><code>min_samples_split: [5, 10]</code><br><code>min_samples_leaf: [3, 5]</code></td><td><code>max_depth = 8</code><br><code>max_features = 0.7</code><br><code>min_samples_leaf = 3</code><br><code>min_samples_split = 10</code><br><code>n_estimators = 25</code></td></tr></tbody>
         </table>
     </div>
 
     <div class="card">
         <h2>3. Kết Quả 5-Fold CV Sau Khi Áp Dụng Siêu Tham Số Tối Ưu (5 Độ Đo Tiền INR)</h2>
-        <p style="font-size:13.8px;">Áp dụng đúng 3 bộ siêu tham số tối ưu vừa tìm ở Mục 2, đánh giá lại bằng <strong>5-Fold CV trên toàn bộ 82,281 mẫu Train</strong> (cùng mặt bằng so sánh trực tiếp 1-1 với Mục 1), sau đó huấn luyện chính thức trên 100% tập Train và lưu vào <code>models/saved_models/</code>:</p>
+        <p style="font-size:13.8px;">Áp dụng đúng 3 bộ siêu tham số tối ưu vừa tìm ở Mục 2, đánh giá lại bằng <strong>5-Fold CV trên toàn bộ 82,278 mẫu Train</strong> (cùng mặt bằng so sánh trực tiếp 1-1 với Mục 1), sau đó huấn luyện chính thức trên 100% tập Train và lưu vào <code>models/saved_models/</code>:</p>
         <table>
             <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE (INR &darr;)</th><th>CV MAE (INR &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
-            <tbody><tr><td><strong>Linear Regression</strong></td><td><strong>0.4811</strong></td><td>194.68</td><td>140.01</td><td>37,902.26</td><td>20.89%</td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td><strong>0.4806</strong></td><td>194.78</td><td>139.73</td><td>37,944.43</td><td>20.81%</td></tr><tr><td><strong>Random Forest Regressor</strong></td><td><strong>0.4836</strong></td><td>194.21</td><td>139.17</td><td>37,723.08</td><td>20.74%</td></tr></tbody>
+            <tbody><tr><td><strong>Linear Regression</strong></td><td><strong>0.4840</strong></td><td>194.48</td><td>139.89</td><td>37,823.27</td><td>20.91%</td></tr><tr><td><strong>Decision Tree Regressor</strong></td><td><strong>0.4807</strong></td><td>195.12</td><td>139.74</td><td>38,070.33</td><td>20.88%</td></tr><tr><td><strong>Random Forest Regressor</strong></td><td><strong>0.4859</strong></td><td>194.13</td><td>139.21</td><td>37,685.22</td><td>20.78%</td></tr></tbody>
         </table>
         <div class="highlight-box">
             <div class="highlight-title">So Sánh Trước Và Sau Tinh Chỉnh Siêu Tham Số (Mục 1 &rarr; Mục 3)</div>
-            <ul><li><strong>Linear Regression:</strong> R&sup2; từ 0.4811 &rarr; <strong>0.4811</strong> (+0.0000), RMSE từ 194.68 &rarr; <strong>194.68 INR</strong> (+0.00 INR).</li><li><strong>Decision Tree Regressor:</strong> R&sup2; từ 0.4779 &rarr; <strong>0.4806</strong> (+0.0027), RMSE từ 195.27 &rarr; <strong>194.78 INR</strong> (-0.49 INR).</li><li><strong>Random Forest Regressor:</strong> R&sup2; từ 0.4518 &rarr; <strong>0.4836</strong> (+0.0318), RMSE từ 200.11 &rarr; <strong>194.21 INR</strong> (-5.90 INR).</li></ul>
+            <ul><li><strong>Linear Regression:</strong> R&sup2; từ 0.4840 &rarr; <strong>0.4840</strong> (+0.0000), RMSE từ 194.48 &rarr; <strong>194.48 INR</strong> (+0.00 INR).</li><li><strong>Decision Tree Regressor:</strong> R&sup2; từ 0.4807 &rarr; <strong>0.4807</strong> (+0.0000), RMSE từ 195.12 &rarr; <strong>195.12 INR</strong> (+0.00 INR).</li><li><strong>Random Forest Regressor:</strong> R&sup2; từ 0.4417 &rarr; <strong>0.4859</strong> (+0.0442), RMSE từ 202.30 &rarr; <strong>194.13 INR</strong> (-8.17 INR).</li></ul>
         </div>
     </div>
 </div>

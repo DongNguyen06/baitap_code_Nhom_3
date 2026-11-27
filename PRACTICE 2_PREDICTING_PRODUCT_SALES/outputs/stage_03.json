@@ -1,77 +1,77 @@
 {
   "stage": "03",
   "status": "success",
-  "updated_at": "2026-11-24 12:40:12",
-  "duration_sec": 360.63,
-  "log_file": "run_03_train_20261124_123411.log",
+  "updated_at": "2026-11-27 10:33:58",
+  "duration_sec": 262.06,
+  "log_file": "run_03_train_20261127_102935.log",
   "metrics": {
     "models_count": 3,
     "cv_splits": 5,
     "cv_target_scale": "INR (đổi ngược expm1)",
-    "train_samples_used": 82281,
+    "train_samples_used": 82278,
     "grid_search_samples": 10000,
     "best_cv_model": "Random Forest Regressor",
-    "best_cv_r2": 0.4836
+    "best_cv_r2": 0.4859
   },
   "tables": {
     "cv_summary": [
       {
         "Mô hình": "Linear Regression",
-        "CV R2": 0.4811,
-        "CV RMSE (INR)": 194.68,
-        "CV MAE (INR)": 140.01,
-        "CV MSE": 37902.26,
-        "CV MAPE (%)": 20.89
+        "CV R2": 0.484,
+        "CV RMSE (INR)": 194.48,
+        "CV MAE (INR)": 139.89,
+        "CV MSE": 37823.27,
+        "CV MAPE (%)": 20.91
       },
       {
         "Mô hình": "Decision Tree Regressor",
-        "CV R2": 0.4779,
-        "CV RMSE (INR)": 195.27,
-        "CV MAE (INR)": 139.92,
-        "CV MSE": 38136.1,
-        "CV MAPE (%)": 20.87
+        "CV R2": 0.4807,
+        "CV RMSE (INR)": 195.12,
+        "CV MAE (INR)": 139.74,
+        "CV MSE": 38070.33,
+        "CV MAPE (%)": 20.88
       },
       {
         "Mô hình": "Random Forest Regressor",
-        "CV R2": 0.4518,
-        "CV RMSE (INR)": 200.11,
-        "CV MAE (INR)": 142.52,
-        "CV MSE": 40048.01,
-        "CV MAPE (%)": 21.24
+        "CV R2": 0.4417,
+        "CV RMSE (INR)": 202.3,
+        "CV MAE (INR)": 144.06,
+        "CV MSE": 40926.83,
+        "CV MAPE (%)": 21.54
       }
     ],
     "grid_search_summary": [
       {
         "Mô hình": "Linear Regression",
-        "Best CV R2": 0.4811,
-        "Best CV RMSE (INR)": 194.68,
-        "Best CV MAE (INR)": 140.01,
-        "Best CV MSE": 37902.26,
-        "Best CV MAPE (%)": 20.89,
+        "Best CV R2": 0.484,
+        "Best CV RMSE (INR)": 194.48,
+        "Best CV MAE (INR)": 139.89,
+        "Best CV MSE": 37823.27,
+        "Best CV MAPE (%)": 20.91,
         "Siêu tham số tối ưu": {
           "l2": 0.001
         }
       },
       {
         "Mô hình": "Decision Tree Regressor",
-        "Best CV R2": 0.4806,
-        "Best CV RMSE (INR)": 194.78,
-        "Best CV MAE (INR)": 139.73,
-        "Best CV MSE": 37944.43,
-        "Best CV MAPE (%)": 20.81,
+        "Best CV R2": 0.4807,
+        "Best CV RMSE (INR)": 195.12,
+        "Best CV MAE (INR)": 139.74,
+        "Best CV MSE": 38070.33,
+        "Best CV MAPE (%)": 20.88,
         "Siêu tham số tối ưu": {
-          "max_depth": 8,
+          "max_depth": 6,
           "min_samples_leaf": 5,
           "min_samples_split": 5
         }
       },
       {
         "Mô hình": "Random Forest Regressor",
-        "Best CV R2": 0.4836,
-        "Best CV RMSE (INR)": 194.21,
-        "Best CV MAE (INR)": 139.17,
-        "Best CV MSE": 37723.08,
-        "Best CV MAPE (%)": 20.74,
+        "Best CV R2": 0.4859,
+        "Best CV RMSE (INR)": 194.13,
+        "Best CV MAE (INR)": 139.21,
+        "Best CV MSE": 37685.22,
+        "Best CV MAPE (%)": 20.78,
         "Siêu tham số tối ưu": {
           "max_depth": 8,
           "max_features": 0.7,

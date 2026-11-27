@@ -1,9 +1,9 @@
 """
 Module làm sạch dữ liệu thô Amazon Sale Report (nguồn duy nhất cho cả script và notebook).
-Quy tắc làm sạch:
+Quy tắc làm sạch dựa trên bằng chứng EDA ở Chặng 1:
 1. Loại đơn hủy (Status chứa 'Cancelled').
 2. Loại đơn lỗi / tặng 0 đồng (Amount <= 0, Qty <= 0 hoặc khuyết).
-3. Giữ 12 cột nghiệp vụ có ích (bỏ 12 cột rác/hằng số/mã định danh/địa chỉ quá vụn).
+3. Chỉ giữ 9 cột nghiệp vụ có ích (cắt bỏ 15 cột thuộc 5 nhóm: hằng số/rác, mã ID, mã SP vụn, địa chỉ vụn và 3 cột không tạo chênh lệch giá trị đơn là Fulfilment, ship-service-level, Courier Status).
 4. Khử bản ghi trùng lặp trước khi chia Train/Test.
 5. Điền khuyết theo quy tắc từng dòng (không tính thống kê toàn tập -> không rò rỉ dữ liệu).
 """
@@ -19,11 +19,10 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-# 12 cột nghiệp vụ giữ lại sau khi sàng lọc từ 24 cột gốc ở bước EDA
+# 9 cột nghiệp vụ giữ lại sau khi sàng lọc từ 24 cột gốc theo bằng chứng EDA ở Chặng 1
 CORE_COLUMNS = [
-    "Date", "Status", "Fulfilment", "ship-service-level", "Category",
-    "Size", "Courier Status", "Qty", "Amount", "ship-state",
-    "promotion-ids", "B2B"
+    "Date", "Status", "Category", "Size", "Qty",
+    "Amount", "ship-state", "promotion-ids", "B2B"
 ]
 
 
@@ -32,10 +31,7 @@ def handle_missing_and_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     df_clean = df.drop_duplicates().copy()
 
     if "promotion-ids" in df_clean.columns:
-        df_clean["promotion-ids"] = df_clean["promotion-ids"].fillna("No_Promotion") # Không có mã giảm giá
-
-    if "Courier Status" in df_clean.columns:
-        df_clean["Courier Status"] = df_clean["Courier Status"].fillna("Unshipped")   # Chưa bàn giao bưu tá
+        df_clean["promotion-ids"] = df_clean["promotion-ids"].fillna("No_Promotion")  # Không có mã giảm giá
 
     if "ship-state" in df_clean.columns:
         df_clean["ship-state"] = df_clean["ship-state"].fillna("Other")               # Không tính mode toàn tập -> tránh rò rỉ
@@ -66,7 +62,7 @@ def clean_sales_dataframe(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str,
     n_invalid = int((~cond_valid).sum())
     df_clean = df_clean[cond_valid].copy()
 
-    # 3. Chỉ giữ 12 cột nghiệp vụ cốt lõi
+    # 3. Chỉ giữ 9 cột nghiệp vụ có tác dụng dự đoán (bỏ 15 cột thừa/trùng/không tín hiệu)
     cols_present = [c for c in CORE_COLUMNS if c in df_clean.columns]
     if cols_present:
         df_clean = df_clean[cols_present]
@@ -108,4 +104,4 @@ if __name__ == "__main__":
     out_file = base_dir / "data" / "processed" / "clean_amazon_sales.csv"
     print("Bắt đầu tiền xử lý dữ liệu Amazon Sale Report...")
     df_result = clean_amazon_sales_data(raw_file, out_file)
-    print(f"Hoàn thành làm sạch: {len(df_result):,} dòng sạch lưu tại: {out_file}")
+    print(f"Hoàn thành làm sạch: {len(df_result):,} dòng sạch ({df_result.shape[1]} cột) lưu tại: {out_file}")

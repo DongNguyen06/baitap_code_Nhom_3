@@ -79,7 +79,8 @@ def run_stage_03(quick_mode: bool = False, extra_handler=None):
             y_train=y_train,
             cv=cv_splits,
             sample_size=cv_sample,
-            random_state=RANDOM_SEED
+            random_state=RANDOM_SEED,
+            logger=logger
         )
 
     logger.info("\n--- BẢNG KẾT QUẢ CROSS VALIDATION (5 ĐỘ ĐO THEO ĐƠN VỊ INR) ---")
@@ -102,7 +103,8 @@ def run_stage_03(quick_mode: bool = False, extra_handler=None):
             models_dir=SAVED_MODELS_DIR,
             return_summary=True,
             eval_cv=cv_splits,
-            eval_sample_size=cv_sample
+            eval_sample_size=cv_sample,
+            logger=logger
         )
 
     logger.info("\n--- BẢNG KẾT QUẢ TINH CHỈNH SIÊU THAM SỐ (GRIDSEARCHCV) ---")

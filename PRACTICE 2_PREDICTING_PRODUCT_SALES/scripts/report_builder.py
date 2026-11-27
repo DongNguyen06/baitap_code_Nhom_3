@@ -8,6 +8,7 @@ import html
 import base64
 from pathlib import Path
 from datetime import datetime
+import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -15,10 +16,39 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.common import (
     load_stage_result,
+    RAW_CSV,
     REPORT_DIR,
     IMAGES_DIR,
     LOGS_DIR,
 )
+
+# Ý nghĩa tiếng Việt khách quan của 24 cột gốc (chỉ mô tả dữ liệu, chưa đưa quyết định ở Chặng 1)
+P2_COLUMN_MEANINGS = {
+    "index": "Số thứ tự dòng tự tăng trong tệp gốc",
+    "Order ID": "Mã định danh duy nhất của đơn hàng",
+    "Date": "Ngày khách đặt đơn hàng",
+    "Status": "Trạng thái đơn hàng (đã giao, đang giao, bị hủy...)",
+    "Fulfilment": "Bên chịu trách nhiệm xử lý và giao hàng (Amazon hoặc Merchant)",
+    "Sales Channel ": "Kênh bán hàng phát sinh đơn (Amazon.in hoặc Non-Amazon)",
+    "ship-service-level": "Gói dịch vụ vận chuyển (Standard hoặc Expedited)",
+    "Style": "Mã kiểu dáng chi tiết của sản phẩm",
+    "SKU": "Mã quản lý tồn kho chi tiết từng mặt hàng",
+    "Category": "Nhóm ngành hàng sản phẩm (Set, kurta, Western Dress...)",
+    "Size": "Kích cỡ trang phục (S, M, L, XL...)",
+    "ASIN": "Mã định danh sản phẩm chuẩn của sàn Amazon",
+    "Courier Status": "Trạng thái chuyển phát của đơn vị vận chuyển",
+    "Qty": "Số lượng sản phẩm đặt mua trong đơn",
+    "currency": "Đơn vị tiền tệ thanh toán của đơn hàng",
+    "Amount": "Tổng giá trị tiền hàng của đơn (biến mục tiêu, đơn vị INR)",
+    "ship-city": "Thành phố nhận hàng",
+    "ship-state": "Bang / khu vực nhận hàng tại Ấn Độ",
+    "ship-postal-code": "Mã bưu chính khu vực nhận hàng",
+    "ship-country": "Quốc gia nhận hàng",
+    "promotion-ids": "Chuỗi mã khuyến mãi áp dụng cho đơn (nếu có)",
+    "B2B": "Cờ đánh dấu đơn mua sỉ doanh nghiệp (True/False)",
+    "fulfilled-by": "Đơn vị phụ trách giao hàng hộ (Easy Ship)",
+    "Unnamed: 22": "Cột dư không có tiêu đề phát sinh từ tệp gốc",
+}
 
 
 def escape_html(val) -> str:
@@ -150,18 +180,23 @@ def build_report_01() -> Path:
     m = s1.get("metrics", {})
     t = s1.get("tables", {})
 
-    # Bảng 24 cột (Giữ 12 / Loại 12)
+    # Đọc kiểu dữ liệu gốc từ CSV (chỉ đọc) để hiển thị đầy đủ 5 cột khách quan ở EDA
+    raw_dtypes = {}
+    if RAW_CSV.exists():
+        raw_dtypes = {c: str(dt) for c, dt in pd.read_csv(RAW_CSV, low_memory=False).dtypes.items()}
+
+    # Bảng 24 cột gốc thuần túy khảo sát (không ghi trước Quyết định/Lý do ở EDA)
     audit_rows = ""
     for r in t.get("column_audit", []):
-        dec = r.get("decision", "")
-        badge_cls = "badge-success" if dec.startswith("Giữ") else "badge-danger"
+        col_name = r.get("column", "")
+        dtype_txt = raw_dtypes.get(col_name, r.get("dtype", "object"))
+        meaning_txt = P2_COLUMN_MEANINGS.get(col_name, r.get("group", ""))
         audit_rows += (
-            f"<tr><td><code>{escape_html(r.get('column'))}</code></td>"
+            f"<tr><td><code>{escape_html(col_name)}</code></td>"
+            f"<td><code>{escape_html(dtype_txt)}</code></td>"
             f"<td>{r.get('missing_pct', 0):.2f}%</td>"
             f"<td>{r.get('nunique', 0):,}</td>"
-            f"<td><span class='badge {badge_cls}'>{escape_html(dec)}</span></td>"
-            f"<td>{escape_html(r.get('group'))}</td>"
-            f"<td>{escape_html(r.get('reason'))}</td></tr>"
+            f"<td>{escape_html(meaning_txt)}</td></tr>"
         )
 
     # Bảng ngắn các cột bị trống
@@ -169,14 +204,24 @@ def build_report_01() -> Path:
     for r in t.get("missing_summary", []):
         miss_rows += f"<tr><td><code>{escape_html(r.get('column'))}</code></td><td>{r.get('missing_count', 0):,}</td><td>{r.get('missing_pct', 0):.2f}%</td></tr>"
 
+    # Bảng tổng hợp đủ 8 cột phân loại gốc
+    cat_overview = t.get("categorical_overview", [])
+    cat_overview_rows = "".join(
+        f"<tr><td><code>{escape_html(r.get('column'))}</code></td>"
+        f"<td>{escape_html(r.get('nunique'))}</td>"
+        f"<td><strong>{r.get('eta_squared', 0):.4f}</strong> ({r.get('eta_pct', 0):.2f}%)</td>"
+        f"<td>{escape_html(r.get('highlight'))}</td>"
+        f"<td>{escape_html(r.get('guidance'))}</td></tr>"
+        for r in cat_overview
+    )
+
     # Bảng Category & Top 10 Bang
     cat_stats = t.get("category_stats", [])
     cat_rows = "".join(
         f"<tr><td><strong>{escape_html(r.get('Category'))}</strong></td><td>{r.get('count', 0):,}</td>"
-        f"<td>{r.get('mean', 0):.2f}</td><td>{r.get('total', 0):,.2f}</td><td>{r.get('share_pct', 0):.2f}%</td></tr>"
+        f"<td>{r.get('mean', 0):.2f}</td><td>{r.get('median', 0):.2f}</td><td>{r.get('total', 0):,.2f}</td><td>{r.get('share_pct', 0):.2f}%</td></tr>"
         for r in cat_stats
     )
-    ful_stats = t.get("fulfilment_stats", [])
     state_stats = t.get("state_stats", [])
     state_rows = "".join(
         f"<tr><td><strong>{escape_html(r.get('ship-state'))}</strong></td><td>{r.get('count', 0):,}</td>"
@@ -185,19 +230,15 @@ def build_report_01() -> Path:
     )
 
     # Trích số động từ bảng để phần lời văn khớp 100%
-    top_cat_1 = cat_stats[0] if len(cat_stats) > 0 else {"Category": "Set", "share_pct": 0}
-    top_cat_2 = cat_stats[1] if len(cat_stats) > 1 else {"Category": "kurta", "share_pct": 0}
+    top_cat_1 = cat_stats[0] if len(cat_stats) > 0 else {"Category": "Set", "mean": 0, "share_pct": 0}
+    top_cat_2 = cat_stats[1] if len(cat_stats) > 1 else {"Category": "kurta", "mean": 0, "share_pct": 0}
     top_2_share = round(float(top_cat_1.get("share_pct", 0)) + float(top_cat_2.get("share_pct", 0)), 2)
 
-    amazon_share = next((r.get("share_pct", 0) for r in ful_stats if r.get("Fulfilment") == "Amazon"), 0)
     top3_states_txt = ", ".join(
         f"<strong>{escape_html(r.get('ship-state'))}</strong> ({r.get('total', 0) / 1e6:.2f} triệu INR)"
         for r in state_stats[:3]
     )
     top10_share = round(sum(float(r.get("share_pct", 0)) for r in state_stats[:10]), 2)
-
-    eta = t.get("eta_squared", {})
-    eta_txt = ", ".join(f"<strong>{escape_html(k)}</strong> ({v:.4f})" for k, v in list(eta.items())[:4])
 
     html_content = f"""<!DOCTYPE html>
 <html lang="vi">
@@ -214,10 +255,10 @@ def build_report_01() -> Path:
     </div>
 
     <div class="header">
-        <span class="badge badge-success">CHẶNG 01: KHÁM PHÁ DỮ LIỆU (EDA — CHỈ ĐỌC 100%)</span>
+        <span class="badge badge-success">CHẶNG 01: KHÁM PHÁ DỮ LIỆU THUẦN NGUYÊN BẢN (EDA — CHỈ ĐỌC 100%)</span>
         <h1>Báo Cáo Khám Phá Dữ Liệu Bán Hàng (Amazon Sale Report)</h1>
         <p style="color:var(--text-muted); font-size:14px;">
-            Mục tiêu: hiểu rõ cấu trúc dữ liệu thô, tìm lỗi và quy luật thực tế để <strong>định hướng chính xác cho bước Làm sạch &amp; Tạo đặc trưng ở Chặng 2</strong>.
+            Mục tiêu: soi nguyên trạng <strong>24 cột dữ liệu thô</strong> (chưa lọc dòng, chưa biến đổi log, chưa tạo cột mới) để rút ra bằng chứng rõ ràng cho bước Làm sạch &amp; Tạo đặc trưng ở Chặng 2.
             <br><em>Cập nhật: {escape_html(s1.get('updated_at'))} ({s1.get('duration_sec', 0):.2f}s).</em>
         </p>
     </div>
@@ -226,139 +267,148 @@ def build_report_01() -> Path:
         <div class="stat-card">
             <div class="title">Dữ liệu thô ban đầu</div>
             <div class="value">{m.get('raw_rows', 0):,}</div>
-            <div class="desc">{m.get('raw_cols', 24)} cột gốc (giữ {m.get('kept_cols', 12)}, bỏ {m.get('dropped_cols', 12)})</div>
+            <div class="desc">{m.get('raw_cols', 24)} cột gốc (4 số, 1 bool, 19 chữ)</div>
         </div>
         <div class="stat-card">
             <div class="title">Đơn bị hủy (Cancelled)</div>
             <div class="value">{m.get('cancelled_count', 0):,}</div>
-            <div class="desc">Cần lọc bỏ vì không tạo doanh thu thật</div>
+            <div class="desc">Chiếm {m.get('cancelled_pct', 0):.2f}% — không tạo doanh thu thật</div>
         </div>
         <div class="stat-card">
-            <div class="title">Doanh số TB / Trung vị</div>
+            <div class="title">Amount gốc TB / Trung vị</div>
             <div class="value">{m.get('amount_mean', 0):.1f} / {m.get('amount_median', 0):.1f}</div>
-            <div class="desc">Đơn vị INR (lệch phải: {m.get('amount_skewness', 0):.2f})</div>
+            <div class="desc">INR ({m.get('amount_null_count', 0):,} trống, {m.get('amount_zero_count', 0):,} đơn = 0)</div>
         </div>
         <div class="stat-card">
-            <div class="title">Đơn giá trị cao (IQR)</div>
+            <div class="title">Đơn vượt ngưỡng IQR</div>
             <div class="value">{m.get('amount_outliers_count', 0):,}</div>
             <div class="desc">Chiếm {m.get('amount_outliers_ratio', 0):.2f}% (&gt; {m.get('iqr_upper_bound', 0):,.1f} INR)</div>
         </div>
     </div>
 
-    <!-- MỤC 1: KHẢO SÁT 24 CỘT -->
+    <!-- MỤC 1: KHẢO SÁT 24 CỘT GỐC & CHẤT LƯỢNG DỮ LIỆU -->
     <div class="card">
-        <h2>1. Khảo Sát 24 Cột Gốc — Vì Sao Chỉ Giữ 12 Cột Và Loại 12 Cột?</h2>
-        <p style="font-size:14px; margin-bottom:8px;">Dựa trên tỷ lệ trống, số lượng giá trị khác nhau và ý nghĩa thực tế của từng cột, nhóm loại <strong>12 cột thuộc 4 nhóm</strong>:</p>
-        <ul>
-            <li><strong>Hằng số / rác / trùng thông tin (5 cột):</strong> <code>currency</code> (100% INR), <code>ship-country</code> (100% IN), <code>Unnamed: 22</code> (rác), <code>fulfilled-by</code> (trùng 1-1 với <code>Fulfilment=Merchant</code>), <code>Sales Channel </code> (sau khi lọc đơn hủy chỉ còn 100% Amazon.in).</li>
-            <li><strong>Mã định danh thuần túy (2 cột):</strong> <code>index</code> (số thứ tự) và <code>Order ID</code> (mã đơn riêng lẻ).</li>
-            <li><strong>Mã sản phẩm quá chi tiết (3 cột):</strong> <code>SKU</code>, <code>ASIN</code>, <code>Style</code> (hàng nghìn mã lẻ — đã có <code>Category</code> và <code>Size</code> đại diện gọn hơn).</li>
-            <li><strong>Địa chỉ quá vụn (2 cột):</strong> <code>ship-city</code> và <code>ship-postal-code</code> (gần 9.000–9.500 giá trị — đã có <code>ship-state</code> đại diện khu vực).</li>
-        </ul>
+        <h2>1. Khảo Sát 24 Cột Dữ Liệu Gốc &amp; Phát Hiện Lỗi Chất Lượng</h2>
+        <p style="font-size:14px; margin-bottom:8px;">Bảng mô tả nguyên trạng toàn bộ <strong>24 cột gốc</strong> trong tệp <code>Amazon Sale Report.csv</code> (kiểu dữ liệu, tỷ lệ khuyết thiếu, số giá trị khác nhau và ý nghĩa nghiệp vụ). Việc cắt bỏ các cột vô ích sẽ được thực thi ở Chặng 2 dựa trên kết quả khảo sát bên dưới:</p>
         <table>
             <thead>
-                <tr><th>Tên cột</th><th>Trống (%)</th><th>Số giá trị khác nhau</th><th>Quyết định</th><th>Nhóm / Vai trò</th><th>Lý do ngắn gọn</th></tr>
+                <tr><th>Tên cột gốc</th><th>Kiểu dữ liệu</th><th>Khuyết thiếu (%)</th><th>Giá trị khác nhau</th><th>Ý nghĩa</th></tr>
             </thead>
             <tbody>{audit_rows}</tbody>
         </table>
-        <p style="font-size:13.5px; margin-top:12px;"><strong>Các cột thực sự bị trống dữ liệu cần lưu ý:</strong></p>
+        <p style="font-size:13.5px; margin-top:12px;"><strong>Các cột bị trống dữ liệu trong tệp gốc:</strong></p>
         <table>
             <thead><tr><th>Tên cột</th><th>Số dòng trống</th><th>Tỷ lệ (%)</th></tr></thead>
             <tbody>{miss_rows}</tbody>
         </table>
-    </div>
-
-    <!-- MỤC 2: PHÂN PHỐI & NGOẠI LAI -->
-    <div class="card">
-        <h2>2. Phân Phối Doanh Số (Amount) &amp; Kiểm Tra Giá Trị Ngoại Lai</h2>
-        <div class="img-box">
-            {get_image_tag("eda_01_amount_distribution.png", "Phân phối doanh số trước và sau biến đổi log1p")}
-            <div class="img-caption">Hình 1: Phân phối doanh số gốc bị lệch phải và phân phối cân đối hơn sau khi lấy log1p.</div>
-        </div>
-        <ul>
-            <li><strong>Xem gì:</strong> Hình dạng phân phối của doanh số đơn hàng <code>Amount</code>.</li>
-            <li><strong>Phát hiện chính:</strong> Trung bình ({m.get('amount_mean', 0):.2f} INR) cao hơn trung vị ({m.get('amount_median', 0):.2f} INR), độ lệch phải là <strong>{m.get('amount_skewness', 0):.2f}</strong> do có các đơn giá trị cao kéo đuôi sang phải. Khi thử nén bằng <code>log1p(Amount)</code>, phân phối cân đối hơn (độ lệch về <strong>{m.get('amount_log_skewness', 0):.2f}</strong>).</li>
-            <li><strong>Định hướng Chặng 2:</strong> Áp dụng biến đổi <code>log1p</code> cho biến mục tiêu <code>Amount</code> (và <code>log1p</code> cho số lượng <code>Qty</code> để đồng bộ thang đo).</li>
-        </ul>
-
-        <div class="img-box">
-            {get_image_tag("eda_03_outliers_boxplot.png", "Biểu đồ hộp kiểm tra ngoại lai doanh số")}
-            <div class="img-caption">Hình 2: Biểu đồ hộp xác định ngưỡng ngoại lai trên theo khoảng tứ phân vị IQR.</div>
-        </div>
-        <ul>
-            <li><strong>Xem gì:</strong> Các đơn hàng có doanh số vượt ngưỡng thông thường theo quy tắc IQR (Q1 = {m.get('iqr_q1', 0):.1f}, Q3 = {m.get('iqr_q3', 0):.1f}, IQR = {m.get('iqr_value', 0):.1f} INR).</li>
-            <li><strong>Phát hiện chính:</strong> Có <strong>{m.get('amount_outliers_count', 0):,} đơn</strong> ({m.get('amount_outliers_ratio', 0):.2f}%) vượt ngưỡng <strong>{m.get('iqr_upper_bound', 0):,.1f} INR</strong>. Đây là các đơn mua thật (đồ bộ đắt tiền hoặc mua nhiều sản phẩm cùng lúc), không phải lỗi nhập liệu.</li>
-            <li><strong>Định hướng Chặng 2:</strong> <strong>Không xóa</strong> các đơn giá trị cao này để giữ đúng thực tế bán hàng; chỉ dùng phép nén <code>log1p</code> để thu hẹp biên độ chênh lệch.</li>
-        </ul>
-    </div>
-
-    <!-- MỤC 3: NGÀNH HÀNG & KÊNH -->
-    <div class="card">
-        <h2>3. Doanh Số Theo Ngành Hàng &amp; Kênh Giao Hàng</h2>
         <div class="note-box">
-            <strong>Mức độ liên hệ giữa từng cột phân loại với doanh số (hệ số giải thích phương sai &eta;&sup2;):</strong> {eta_txt}. Ngành hàng <code>Category</code> là yếu tố tạo chênh lệch giá trị đơn hàng mạnh nhất.
+            <strong>Các bất thường chất lượng phát hiện ngay trên dữ liệu gốc:</strong>
+            <ul>
+                <li><strong>Đơn hủy &amp; đơn 0 đồng:</strong> <code>{m.get('cancelled_count', 0):,}</code> đơn <code>Cancelled</code> ({m.get('cancelled_pct', 0):.2f}%), <code>{m.get('amount_null_count', 0):,}</code> ô <code>Amount</code> trống, <code>{m.get('amount_zero_count', 0):,}</code> đơn <code>Amount = 0</code> và <code>{m.get('qty_zero_count', 0):,}</code> đơn <code>Qty = 0</code>.</li>
+                <li><strong>Cột hằng số / rác / trùng thông tin:</strong> <code>currency</code> (100% <code>INR</code>), <code>ship-country</code> (100% <code>IN</code>), <code>Unnamed: 22</code> (chỉ có <code>False</code>/trống), <code>fulfilled-by</code> trùng khớp <strong>{m.get('fulfilled_by_merchant_match_pct', 100):.2f}%</strong> với <code>Fulfilment = Merchant</code>, còn <code>Fulfilment</code> và <code>ship-service-level</code> trùng khớp tới <strong>{m.get('fulfilment_service_match_pct', 0):.2f}%</strong> (<code>Amazon &harr; Expedited</code>, <code>Merchant &harr; Standard</code>).</li>
+                <li><strong>Cột quá vụn / mã định danh:</strong> <code>index</code>, <code>Order ID</code>, <code>SKU</code> (7,195), <code>ASIN</code> (7,190), <code>Style</code> (1,377), <code>ship-city</code> (8,955), <code>ship-postal-code</code> (9,459) — quá rời rạc để tổng quát hóa.</li>
+            </ul>
         </div>
+    </div>
+
+    <!-- MỤC 2: PHÂN PHỐI AMOUNT GỐC & NGOẠI LAI IQR -->
+    <div class="card">
+        <h2>2. Phân Phối Biến Mục Tiêu Gốc (Amount) &amp; Quét Ngoại Lai IQR</h2>
         <div class="img-box">
-            {get_image_tag("eda_02_bivariate_category_fulfilment.png", "Doanh số theo ngành hàng và kênh hoàn tất")}
-            <div class="img-caption">Hình 3: Tổng doanh thu theo nhóm ngành hàng và theo kênh xử lý đơn.</div>
+            {get_image_tag("eda_01_amount_distribution.png", "Phân phối doanh số gốc Amount")}
+            <div class="img-caption">Hình 1: Phân phối nguyên bản của doanh số gốc Amount (N = {m.get('amount_valid_count', 0):,} đơn có giá trị, chưa biến đổi).</div>
+        </div>
+        <ul>
+            <li><strong>Xem gì:</strong> Hình dạng phân phối nguyên bản của biến mục tiêu <code>Amount</code> (đơn vị INR).</li>
+            <li><strong>Phát hiện chính:</strong> Trung bình (<strong>{m.get('amount_mean', 0):.2f} INR</strong>) cao hơn trung vị (<strong>{m.get('amount_median', 0):.2f} INR</strong>), phân phối <strong>lệch phải</strong> rõ rệt với đuôi dài kéo tới <strong>{m.get('amount_max', 0):,.0f} INR</strong>; đồng thời ở đầu trái có cụm <strong>{m.get('amount_zero_count', 0):,} đơn bằng 0 INR</strong>.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Lọc bỏ các đơn có <code>Amount &le; 0</code> hoặc trống; sau đó áp dụng phép nén thang đo (<code>log1p</code>) cho biến mục tiêu ở Chặng 2 để thu hẹp đuôi lệch phải.</li>
+        </ul>
+
+        <div class="img-box">
+            {get_image_tag("eda_03_outliers_boxplot.png", "Biểu đồ hộp kiểm tra ngoại lai doanh số gốc")}
+            <div class="img-caption">Hình 2: Biểu đồ hộp IQR trên doanh số gốc Amount (Q1 = {m.get('iqr_q1', 0):.0f}, Q3 = {m.get('iqr_q3', 0):.0f}, IQR = {m.get('iqr_value', 0):.0f} INR).</div>
+        </div>
+        <ul>
+            <li><strong>Phát hiện chính:</strong> Có <strong>{m.get('amount_outliers_count', 0):,} đơn</strong> ({m.get('amount_outliers_ratio', 0):.2f}%) vượt ngưỡng trên <strong>{m.get('iqr_upper_bound', 0):,.1f} INR</strong>. Đây là đơn hàng thực (đồ bộ đắt tiền hoặc đặt nhiều sản phẩm), không phải lỗi nhập liệu.</li>
+            <li><strong>Định hướng Chặng 2:</strong> <strong>Không xóa</strong> các đơn giá trị cao hợp lệ để bảo toàn thực tế kinh doanh; chỉ thu hẹp biên độ chênh lệch bằng phép biến đổi log ở Chặng 2.</li>
+        </ul>
+    </div>
+
+    <!-- MỤC 3: KHẢO SÁT ĐẦY ĐỦ 8 CỘT PHÂN LOẠI GỐC -->
+    <div class="card">
+        <h2>3. Khảo Sát Đầy Đủ Toàn Bộ 8 Cột Phân Loại Gốc Với Doanh Số (Amount)</h2>
+        <p style="font-size:13.8px; margin-bottom:8px;">Để không bỏ sót hay kết luận cảm tính, hệ thống đo mức độ phân tách giá trị đơn hàng (<strong>hệ số giải thích phương sai &eta;&sup2;</strong> và so sánh doanh số trung bình) trên <strong>toàn bộ 8 cột phân loại ứng viên gốc</strong>:</p>
+        <div class="img-box">
+            {get_image_tag("eda_02_bivariate_category_fulfilment.png", "Doanh số trung bình theo ngành hàng và mức phân tách của 8 cột phân loại gốc")}
+            <div class="img-caption">Hình 3: Doanh số trung bình mỗi đơn theo 9 ngành hàng (trái) và tỷ lệ phân tách giá trị đơn &eta;&sup2; của cả 8 cột phân loại gốc (phải).</div>
         </div>
         <table>
-            <thead><tr><th>Ngành hàng</th><th>Số đơn</th><th>Doanh số TB (INR)</th><th>Tổng doanh thu (INR)</th><th>Tỷ trọng (%)</th></tr></thead>
+            <thead><tr><th>Cột phân loại gốc</th><th>Số nhóm gốc</th><th>Hệ số &eta;&sup2;</th><th>Chênh lệch thực tế trên Amount gốc</th><th>Định hướng cho Chặng 2</th></tr></thead>
+            <tbody>{cat_overview_rows}</tbody>
+        </table>
+        <p style="font-size:13.5px; margin-top:12px;"><strong>Chi tiết 9 nhóm ngành hàng (<code>Category</code> — yếu tố mạnh nhất):</strong></p>
+        <table>
+            <thead><tr><th>Ngành hàng</th><th>Số đơn</th><th>TB (INR)</th><th>Trung vị (INR)</th><th>Tổng doanh thu (INR)</th><th>Tỷ trọng (%)</th></tr></thead>
             <tbody>{cat_rows}</tbody>
         </table>
         <ul>
-            <li><strong>Phát hiện chính:</strong> Hai nhóm <strong>{escape_html(top_cat_1.get('Category'))}</strong> ({top_cat_1.get('share_pct', 0):.2f}%) và <strong>{escape_html(top_cat_2.get('Category'))}</strong> ({top_cat_2.get('share_pct', 0):.2f}%) chiếm tới <strong>{top_2_share:.2f}%</strong> tổng doanh thu và có mức giá trung bình chênh nhau rất rõ; kênh Amazon xử lý <strong>{amazon_share:.2f}%</strong> doanh thu.</li>
-            <li><strong>Định hướng Chặng 2:</strong> Giữ các cột phân loại <code>Category</code>, <code>Size</code>, <code>Fulfilment</code>, <code>ship-service-level</code>, <code>Courier Status</code> và chuyển sang dạng số (mã hóa One-Hot).</li>
+            <li><strong>Phát hiện chính:</strong> Hai ngành hàng <strong>{escape_html(top_cat_1.get('Category'))}</strong> (TB {top_cat_1.get('mean', 0):.1f} INR, {top_cat_1.get('share_pct', 0):.2f}%) và <strong>{escape_html(top_cat_2.get('Category'))}</strong> (TB {top_cat_2.get('mean', 0):.1f} INR, {top_cat_2.get('share_pct', 0):.2f}%) chiếm <strong>{top_2_share:.2f}%</strong> tổng doanh thu với mức giá trung bình chênh nhau gần gấp đôi. Các cột <code>promotion-ids</code> (có/trống), <code>ship-state</code>, <code>Size</code> và <code>B2B</code> đều cho thấy sự chênh lệch giá trị đơn có ý nghĩa. Ngược lại, <code>Fulfilment</code> (&eta;&sup2; &approx; 0), <code>ship-service-level</code> (trùng {m.get('fulfilment_service_match_pct', 0):.2f}% với <code>Fulfilment</code>) và <code>Courier Status</code> (trạng thái sau đặt hàng, &eta;&sup2; &approx; 0) gần như <strong>không phân biệt được giá trị đơn hàng</strong>.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Chỉ giữ các cột phân loại có bằng chứng rõ ràng gồm <code>Category</code>, <code>Size</code>, <code>ship-state</code> (gom Top 10 + <code>Other</code>), <code>promotion-ids</code> (rút thành cờ 0/1) và <code>B2B</code> (đổi 0/1); <strong>loại bỏ</strong> <code>Fulfilment</code>, <code>ship-service-level</code> và <code>Courier Status</code> ở Chặng 2.</li>
         </ul>
     </div>
 
     <!-- MỤC 4: THỜI GIAN & ĐỊA LÝ -->
     <div class="card">
-        <h2>4. Xu Hướng Theo Thời Gian &amp; Khu Vực Địa Lý</h2>
+        <h2>4. Khảo Sát Thời Gian (Date Gốc) &amp; Khu Vực Địa Lý (ship-state Gốc)</h2>
         <div class="img-box">
-            {get_image_tag("eda_04_temporal_sales_trend.png", "Xu hướng doanh số theo tháng và ngày trong tuần")}
-            <div class="img-caption">Hình 4: Doanh thu theo tháng và giá trị đơn trung bình theo từng ngày trong tuần.</div>
+            {get_image_tag("eda_04_temporal_sales_trend.png", "Xu hướng doanh số gốc theo tháng và 7 ngày trong tuần")}
+            <div class="img-caption">Hình 4: Xu hướng doanh số gốc theo 3 tháng đủ ngày (trái) và doanh số trung bình theo 7 ngày trong tuần (phải).</div>
         </div>
         <ul>
-            <li><strong>Phạm vi thời gian của bộ dữ liệu:</strong> Dữ liệu gốc chỉ thu thập trong Quý 2/2022 từ <strong>{escape_html(m.get('date_min', '31/03/2022'))}</strong> đến <strong>{escape_html(m.get('date_max', '29/06/2022'))}</strong>. Biểu đồ chỉ vẽ <strong>3 tháng đủ ngày</strong> (Tháng 4, 5, 6), không vẽ 1 ngày lẻ 31/03 ({m.get('march_rows_count', 171)} đơn) để tránh làm tụt đường xu hướng gây hiểu nhầm.</li>
-            <li><strong>Phát hiện chính:</strong> Doanh thu cao nhất vào tháng 4 ({m.get('month_april_m', 0):.2f} triệu INR), giảm dần sang tháng 5 ({m.get('month_may_m', 0):.2f} triệu INR) và tháng 6 ({m.get('month_june_m', 0):.2f} triệu INR). Doanh số trung bình cuối tuần ({m.get('weekend_mean_inr', 0):.1f} INR) nhỉnh hơn ngày thường ({m.get('weekday_mean_inr', 0):.1f} INR).</li>
-            <li><strong>Định hướng Chặng 2:</strong> Từ cột <code>Date</code>, tách thêm 2 cột số là tháng (<code>month</code>) và thứ trong tuần (<code>day_of_week</code>).</li>
+            <li><strong>Phạm vi thời gian gốc:</strong> Dữ liệu thu thập từ <strong>{escape_html(m.get('date_min', '31/03/2022'))}</strong> đến <strong>{escape_html(m.get('date_max', '29/06/2022'))}</strong>. Đường xu hướng tháng chỉ vẽ 3 tháng đủ ngày (Tháng 4, 5, 6), không vẽ 1 ngày lẻ 31/03 ({m.get('march_rows_count', 171)} đơn).</li>
+            <li><strong>Phát hiện theo Tháng:</strong> Tổng doanh thu giảm dần từ Tháng 4 ({m.get('month_april_m', 0):.2f}M) &rarr; Tháng 5 ({m.get('month_may_m', 0):.2f}M) &rarr; Tháng 6 ({m.get('month_june_m', 0):.2f}M), đồng thời <strong>giá trị trung bình mỗi đơn tăng rõ</strong> từ <strong>{m.get('month_april_mean', 0):.1f} INR</strong> (Tháng 4) lên <strong>{m.get('month_may_mean', 0):.1f}–{m.get('month_june_mean', 0):.1f} INR</strong> (Tháng 5–6).</li>
+            <li><strong>Phát hiện theo Ngày trong tuần:</strong> Cả 7 thứ gần như <strong>phẳng lì</strong> (dao động hẹp trong khoảng <strong>{m.get('dow_min_mean_inr', 0):.1f}–{m.get('dow_max_mean_inr', 0):.1f} INR</strong>; ngày thường {m.get('weekday_mean_inr', 0):.1f} vs cuối tuần {m.get('weekend_mean_inr', 0):.1f} INR — chênh chưa tới 0.4%).</li>
+            <li><strong>Định hướng Chặng 2:</strong> Từ cột <code>Date</code>, <strong>chỉ tách đặc trưng tháng (<code>month</code>)</strong>; <strong>không tách</strong> thứ trong tuần hay cờ cuối tuần vì không tạo khác biệt giá trị đơn hàng.</li>
         </ul>
 
         <div class="img-box">
             {get_image_tag("eda_05_geographic_sales_distribution.png", "Top 10 bang có doanh thu cao nhất")}
-            <div class="img-caption">Hình 5: Top 10 bang đóng góp doanh thu cao nhất tại Ấn Độ.</div>
+            <div class="img-caption">Hình 5: Top 10 bang đóng góp tổng doanh thu cao nhất trên cột ship-state gốc.</div>
         </div>
         <table>
             <thead><tr><th>Bang nhận hàng</th><th>Số đơn</th><th>Doanh số TB (INR)</th><th>Tổng doanh thu (INR)</th><th>Tỷ trọng (%)</th></tr></thead>
             <tbody>{state_rows}</tbody>
         </table>
         <ul>
-            <li><strong>Phát hiện chính:</strong> Cột <code>ship-state</code> gốc có {m.get('n_raw_states', 69)} cách ghi hoa/thường khác nhau (chuẩn hóa chữ hoa còn {m.get('n_clean_states', 48)} bang/vùng). Riêng 3 bang đầu gồm {top3_states_txt}; Top 10 bang đã chiếm <strong>{top10_share:.2f}%</strong> tổng doanh thu.</li>
-            <li><strong>Định hướng Chặng 2:</strong> Chuẩn hóa chữ hoa cột <code>ship-state</code>, giữ Top 10 bang lớn và gộp các bang nhỏ còn lại thành nhóm <code>'Other'</code> để tránh sinh quá nhiều cột thừa.</li>
+            <li><strong>Phát hiện chính:</strong> Cột <code>ship-state</code> gốc có <strong>{m.get('n_raw_states', 69)}</strong> cách viết hoa/thường khác nhau (quy về chữ hoa còn <strong>{m.get('n_clean_states', 47)}</strong> bang/vùng). Riêng 3 bang đầu gồm {top3_states_txt}; Top 10 bang đã chiếm <strong>{top10_share:.2f}%</strong> tổng doanh thu.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Chuẩn hóa chữ hoa <code>ship-state</code>, giữ Top 10 bang lớn và gộp phần còn lại thành nhóm <code>'Other'</code>.</li>
         </ul>
     </div>
 
-    <!-- MỤC 5: TƯƠNG QUAN -->
+    <!-- MỤC 5: TƯƠNG QUAN 3 BIẾN SỐ GỐC & PHÂN BỐ QTY GỐC -->
     <div class="card">
-        <h2>5. Kiểm Tra Tương Quan Giữa Các Biến Số</h2>
+        <h2>5. Tương Quan Các Biến Số Gốc &amp; Phân Bố Số Lượng (Qty)</h2>
+        <div class="note-box">
+            <strong>Vì sao trong 24 cột gốc chỉ có đúng 3 cột xuất hiện ở ma trận tương quan này?</strong>
+            Trong 24 cột gốc có <strong>19 cột dạng chữ</strong> (đã khảo sát bằng &eta;&sup2; ở Mục 3–4, không tính được tương quan Pearson trực tiếp) và <strong>2 cột số dạng mã định danh</strong> (<code>index</code>, <code>ship-postal-code</code>) không mang ý nghĩa đại lượng số học. Vì vậy đúng nguyên tắc EDA (chưa chế thêm cột phái sinh), chỉ có <strong>3 cột số / nhị phân gốc mang ý nghĩa định lượng</strong> là <code>Qty</code>, <code>B2B</code> và <code>Amount</code>.
+        </div>
         <div class="img-box">
-            {get_image_tag("eda_06_correlation_heatmap.png", "Ma trận tương quan các biến số và doanh số gốc Amount")}
-            <div class="img-caption">Hình 6: Hệ số tương quan Pearson giữa các biến số và doanh số gốc Amount (tính trên các đơn có Amount &gt; 0).</div>
+            {get_image_tag("eda_06_correlation_heatmap.png", "Ma trận tương quan 3 biến số gốc và phân bố Qty gốc")}
+            <div class="img-caption">Hình 6: Ma trận tương quan Pearson của 3 biến số/nhị phân gốc (trái) và phân bố cột số lượng Qty gốc (phải).</div>
         </div>
         <ul>
-            <li><strong>Phát hiện chính:</strong> Số lượng <code>Qty</code> có tương quan thuận với doanh số gốc <code>Amount</code> (r = {m.get('corr_qty_amount', 0):.2f}). Đặc biệt, cặp <code>day_of_week</code> và <code>is_weekend</code> có tương quan rất cao (<strong>r = {m.get('corr_dow_weekend', 0):.2f} &gt; 0.6</strong>) vì hai cột này phản ánh trùng thông tin ngày trong tuần.</li>
-            <li><strong>Định hướng Chặng 2:</strong> Loại bỏ cột <code>is_weekend</code> sau khi kiểm tra tương quan, chỉ giữ <code>day_of_week</code> để tránh trùng lặp thông tin.</li>
+            <li><strong>Phát hiện chính:</strong> Trên bảng thô, <code>Qty</code> tương quan dương nhẹ với <code>Amount</code> (<strong>r = {m.get('corr_qty_amount', 0):.4f}</strong>) và <code>B2B</code> tương quan nhẹ (<strong>r = {m.get('corr_b2b_amount', 0):.4f}</strong>). Lý do <code>r(Qty, Amount)</code> trên dữ liệu thô còn thấp là vì có tới <strong>{m.get('qty_zero_count', 0):,} đơn <code>Qty = 0</code></strong> (chủ yếu đơn hủy) và <strong>{m.get('qty_one_count', 0):,} đơn <code>Qty = 1</code> ({m.get('qty_one_pct', 0):.2f}%)</strong>; các đơn <code>Qty &ge; 2</code> sẽ kéo doanh số tăng mạnh theo bội số.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Lọc bỏ toàn bộ đơn <code>Qty &le; 0</code> và áp dụng nén <code>log1p(Qty)</code> đồng bộ thang đo với <code>log1p(Amount)</code>.</li>
         </ul>
 
         <div class="highlight-box">
             <div class="highlight-title">Tóm Tắt 5 Hành Động Bàn Giao Sang Chặng 2 (Làm Sạch &amp; Tạo Đặc Trưng)</div>
             <ul>
-                <li>Loại {m.get('cancelled_count', 0):,} đơn hủy và các đơn thiếu / không hợp lệ (<code>Amount &le; 0</code> hoặc <code>Qty &le; 0</code>), giữ đúng 12 cột có ích.</li>
-                <li>Xóa dòng trùng lặp và điền dữ liệu trống theo quy tắc từng dòng (<code>No_Promotion</code>, <code>Unshipped</code>, <code>Other</code>).</li>
-                <li>Tạo đặc trưng mới từ ngày tháng, khuyến mãi, B2B và gom nhóm Top 10 bang + <code>Other</code>.</li>
-                <li>Nén phân phối bằng <code>log1p(Amount)</code> và <code>log1p(Qty)</code> thay vì xóa đơn giá trị cao.</li>
-                <li>Loại cột <code>is_weekend</code> do tương quan cao (r = {m.get('corr_dow_weekend', 0):.2f}) với <code>day_of_week</code>.</li>
+                <li><strong>Lọc dữ liệu lỗi:</strong> Loại {m.get('cancelled_count', 0):,} đơn <code>Cancelled</code>, các đơn thiếu / <code>Amount &le; 0</code> hoặc <code>Qty &le; 0</code> và xóa bản ghi trùng lặp.</li>
+                <li><strong>Cắt bỏ 15 cột không có tác dụng (5 nhóm):</strong> 5 cột hằng số/rác/trùng, 2 mã định danh, 3 mã sản phẩm vụn, 2 địa chỉ vụn và <strong>3 cột không tạo chênh lệch giá trị đơn</strong> (<code>Fulfilment</code>, <code>ship-service-level</code>, <code>Courier Status</code>) &rarr; chỉ giữ <strong>{m.get('kept_cols', 9)} cột gốc có ích</strong>.</li>
+                <li><strong>Rút gọn &amp; chuẩn hóa thông tin:</strong> Từ <code>Date</code> <strong>chỉ tách <code>month</code></strong> (bỏ thứ trong tuần); chuyển <code>promotion-ids</code> &rarr; <code>is_promoted</code> (0/1), <code>B2B</code> &rarr; <code>is_b2b</code> (0/1); chuẩn hóa <code>ship-state</code> &rarr; Top 10 + <code>'Other'</code>.</li>
+                <li><strong>Xử lý phân phối lệch phải:</strong> Giữ nguyên các đơn giá trị cao hợp lệ và nén thang đo bằng <code>log1p(Amount)</code> cùng <code>log1p(Qty)</code> ở Chặng 2.</li>
+                <li><strong>Chốt đầu vào sạch:</strong> Chuyển giao đúng <strong>7 đặc trưng đầu vào</strong> (4 biến số + 3 biến phân loại) cùng 1 biến mục tiêu sang Chặng 2 để chia Train/Test 80/20 không rò rỉ.</li>
             </ul>
         </div>
     </div>
@@ -388,12 +438,37 @@ def build_report_02() -> Path:
     t = s2.get("tables", {})
     raw_rows = max(1, m.get("raw_rows", 1))
 
+    s1 = load_stage_result("01") or {}
+    fe_audit_rows = ""
+    for r in s1.get("tables", {}).get("column_audit", []):
+        dec = r.get("decision", "")
+        badge_cls = "badge-success" if dec.startswith("Giữ") else "badge-danger"
+        fe_audit_rows += (
+            f"<tr><td><code>{escape_html(r.get('column'))}</code></td>"
+            f"<td><span class='badge {badge_cls}' style='margin:0;'>{escape_html(dec)}</span></td>"
+            f"<td>{escape_html(r.get('group'))}</td>"
+            f"<td>{escape_html(r.get('reason'))}</td></tr>"
+        )
+
+    feat_list = t.get("domain_features_summary", [])
+    n_feats = len(feat_list)
+    n_kept = s1.get("metrics", {}).get("kept_cols", 9)
+    n_dropped = s1.get("metrics", {}).get("dropped_cols", 15)
     feat_rows = "".join(
         f"<tr><td><code>{escape_html(r.get('feature'))}</code></td><td>{escape_html(r.get('type'))}</td><td>{escape_html(r.get('description'))}</td></tr>"
-        for r in t.get("domain_features_summary", [])
+        for r in feat_list
     )
     collinear_items = t.get("collinear_features", [])
-    collinear_html = "".join(f"<li><code>{escape_html(item)}</code></li>" for item in collinear_items) or "<li>Không có cặp biến nào vượt ngưỡng 0.6.</li>"
+    collinear_html = (
+        "".join(f"<li><code>{escape_html(item)}</code></li>" for item in collinear_items)
+        if collinear_items
+        else "<li>Không có cặp đặc trưng số nào vượt ngưỡng tương quan <code>|r| &gt; 0.6</code> — toàn bộ các đặc trưng số giữ lại đều độc lập thông tin.</li>"
+    )
+    collinear_note = (
+        "Đã chủ động loại biến trùng lặp thông tin trước khi chia tập."
+        if collinear_items
+        else "Vì Chặng 1 đã loại bỏ các yếu tố phẳng lì/trùng lặp ngay từ đầu (không tạo <code>day_of_week</code> hay <code>is_weekend</code>), không phát sinh đa cộng tuyến."
+    )
 
     html_content = f"""<!DOCTYPE html>
 <html lang="vi">
@@ -414,7 +489,7 @@ def build_report_02() -> Path:
         <span class="badge badge-success">CHẶNG 02: LÀM SẠCH DỮ LIỆU &amp; TẠO ĐẶC TRƯNG</span>
         <h1>Báo Cáo Tiền Xử Lý &amp; Dây Chuyền Tạo Đặc Trưng</h1>
         <p style="color:var(--text-muted); font-size:14px;">
-            Biến dữ liệu thô thành bảng đầu vào sạch ({m.get('total_features_dim', 42)} cột số) và chia tập Train/Test 80/20 không rò rỉ dữ liệu.
+            Thực thi lọc bỏ {n_dropped} cột vô ích theo bằng chứng EDA, tạo {n_feats} đặc trưng sạch ({m.get('total_features_dim', 35)} cột số sau mã hóa) và chia Train/Test 80/20 không rò rỉ.
             <br><em>Cập nhật: {escape_html(s2.get('updated_at'))} ({s2.get('duration_sec', 0):.2f}s).</em>
         </p>
     </div>
@@ -437,8 +512,8 @@ def build_report_02() -> Path:
         </div>
         <div class="stat-card">
             <div class="title">Đầu vào sau biến đổi</div>
-            <div class="value">{m.get('total_features_dim', 42)} cột</div>
-            <div class="desc">{m.get('num_features_dim', 5)} số + {m.get('cat_encoded_dim', 37)} cột nhị phân One-Hot</div>
+            <div class="value">{m.get('total_features_dim', 35)} cột</div>
+            <div class="desc">{m.get('num_features_dim', 4)} số + {m.get('cat_encoded_dim', 31)} cột nhị phân One-Hot</div>
         </div>
     </div>
 
@@ -451,40 +526,56 @@ def build_report_02() -> Path:
                 <tr><td>Loại đơn bị hủy (Cancelled)</td><td>-{m.get('cancelled_removed', 0):,}</td><td>{m.get('cancelled_removed', 0)/raw_rows*100:.2f}%</td><td>Đơn hủy không tạo doanh thu thật</td></tr>
                 <tr><td>Loại đơn thiếu / &le; 0 (Amount, Qty)</td><td>-{m.get('invalid_amount_qty_removed', 0):,}</td><td>{m.get('invalid_amount_qty_removed', 0)/raw_rows*100:.2f}%</td><td>Đơn lỗi hoặc hàng tặng 0 đồng</td></tr>
                 <tr><td>Loại bản ghi trùng lặp</td><td>-{m.get('duplicates_removed', 0):,}</td><td>{m.get('duplicates_removed', 0)/raw_rows*100:.2f}%</td><td>Khử trùng lặp trước khi chia tập để tránh lặp mẫu giữa Train và Test</td></tr>
-                <tr style="background:#f0fdf4; font-weight:600;"><td>Dữ liệu sạch còn lại</td><td>{m.get('clean_rows', 0):,}</td><td>{m.get('clean_rows', 0)/raw_rows*100:.2f}%</td><td>Điền khuyết theo từng dòng (<code>No_Promotion</code>, <code>Unshipped</code>, <code>Other</code>) — không rò rỉ</td></tr>
+                <tr style="background:#f0fdf4; font-weight:600;"><td>Dữ liệu sạch còn lại</td><td>{m.get('clean_rows', 0):,}</td><td>{m.get('clean_rows', 0)/raw_rows*100:.2f}%</td><td>Điền khuyết theo từng dòng (<code>No_Promotion</code>, <code>Other</code>) — không rò rỉ</td></tr>
             </tbody>
         </table>
     </div>
 
     <div class="card">
-        <h2>2. Danh Sách 11 Đặc Trưng Đầu Vào &amp; Biến Đầu Ra</h2>
-        <p style="font-size:13.8px;">Từ 12 cột sạch, bỏ <code>Status</code> (đã lọc xong), lấy <code>Amount</code> làm biến đầu ra (nén <code>log1p(Amount)</code> lúc học), và trích xuất đúng <strong>11 cột đầu vào</strong>:</p>
+        <h2>2. Quyết Định Lọc Bỏ Cột Không Có Tác Dụng (Giữ {n_kept} &amp; Loại {n_dropped} Cột)</h2>
+        <p style="font-size:13.8px; margin-bottom:8px;">Dựa trực tiếp trên bằng chứng khám phá nguyên bản ở Chặng 1, hệ thống loại bỏ <strong>{n_dropped} cột thuộc 5 nhóm</strong> và giữ lại đúng <strong>{n_kept} cột có ích</strong>:</p>
+        <ul>
+            <li><strong>Hằng số / rác / trùng thông tin (5 cột):</strong> <code>currency</code>, <code>ship-country</code>, <code>Unnamed: 22</code>, <code>fulfilled-by</code>, <code>Sales Channel </code>.</li>
+            <li><strong>Mã định danh thuần túy (2 cột):</strong> <code>index</code> và <code>Order ID</code>.</li>
+            <li><strong>Mã sản phẩm quá chi tiết (3 cột):</strong> <code>SKU</code>, <code>ASIN</code>, <code>Style</code> (đã có <code>Category</code> và <code>Size</code> đại diện).</li>
+            <li><strong>Địa chỉ quá vụn (2 cột):</strong> <code>ship-city</code> và <code>ship-postal-code</code> (đã có <code>ship-state</code> đại diện).</li>
+            <li><strong>Không tạo chênh lệch giá trị đơn / trùng lặp / sau đặt hàng (3 cột):</strong> <code>Fulfilment</code> (&eta;&sup2; &approx; 0), <code>ship-service-level</code> (trùng &gt;99% với <code>Fulfilment</code>), <code>Courier Status</code> (trạng thái sau đặt hàng, &eta;&sup2; &approx; 0).</li>
+        </ul>
+        <table>
+            <thead><tr><th>Tên cột gốc</th><th>Quyết định</th><th>Nhóm / Vai trò</th><th>Lý do &amp; Cách xử lý</th></tr></thead>
+            <tbody>{fe_audit_rows}</tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Danh Sách {n_feats} Đặc Trưng Đầu Vào &amp; Biến Đầu Ra</h2>
+        <p style="font-size:13.8px;">Từ {n_kept} cột sạch, bỏ <code>Status</code> (đã lọc đơn hủy xong), lấy <code>Amount</code> làm biến đầu ra (nén <code>log1p(Amount)</code> lúc học), và trích xuất đúng <strong>{n_feats} đặc trưng đầu vào</strong> (từ <code>Date</code> chỉ tách <code>month</code>, không tách thứ trong tuần):</p>
         <table>
             <thead><tr><th>Tên đặc trưng</th><th>Loại</th><th>Ý nghĩa ngắn gọn</th></tr></thead>
             <tbody>{feat_rows}</tbody>
         </table>
         <div class="highlight-box">
             <div class="highlight-title">Vì sao biến đổi đồng thời log1p(Amount) và log1p(Qty)?</div>
-            Vì <strong>Doanh số = Số lượng &times; Đơn giá</strong>. Khi lấy log cho doanh số thì cũng nên lấy log cho số lượng (<code>log_qty = log(1 + Qty)</code>) để quan hệ giữa số lượng và doanh số trở thành đường thẳng, tránh sai số tăng vọt khi đơn đặt nhiều sản phẩm.
+            Vì <strong>Doanh số = Số lượng &times; Đơn giá</strong>. Khi nén doanh số bằng <code>log1p(Amount)</code> để thu hẹp đuôi lệch phải thì nén đồng bộ số lượng bằng <code>log_qty = log(1 + Qty)</code> giúp quan hệ giữa số lượng và doanh số trở thành tuyến tính, tránh sai số tăng vọt khi đơn đặt nhiều sản phẩm.
         </div>
         <div class="note-box">
-            <strong>Kiểm tra trùng lặp thông tin (tương quan |r| &gt; 0.6):</strong>
+            <strong>Kiểm tra đa cộng tuyến giữa các đặc trưng số (|r| &gt; 0.6):</strong>
             <ul>{collinear_html}</ul>
-            Đã chủ động bỏ <code>is_weekend</code> và chỉ giữ <code>day_of_week</code>.
+            {collinear_note}
         </div>
     </div>
 
     <div class="card">
-        <h2>3. Chia Tập 80/20 &amp; Bộ Tiền Xử Lý (Chống Rò Rỉ Dữ Liệu)</h2>
+        <h2>4. Chia Tập 80/20 &amp; Bộ Tiền Xử Lý (Chống Rò Rỉ Dữ Liệu)</h2>
         <ul>
             <li><strong>Chia tập độc lập:</strong> 80% Train ({m.get('train_size', 0):,} đơn) và 20% Test ({m.get('test_size', 0):,} đơn), số mẫu giao nhau = <strong>{m.get('data_leakage_overlap', 0)}</strong>.</li>
-            <li><strong>Chỉ học tham số chuẩn hóa trên Train:</strong> <code>StandardScaler</code> (cho 5 biến số) và <code>OneHotEncoder</code> (cho 6 biến phân loại) chỉ gọi <code>.fit()</code> trên <code>X_train</code>, sau đó áp dụng <code>.transform()</code> lên <code>X_test</code>, tạo ra ma trận đầu vào <strong>{m.get('total_features_dim', 42)} cột số</strong>.</li>
+            <li><strong>Chỉ học tham số chuẩn hóa trên Train:</strong> <code>StandardScaler</code> (cho {m.get('num_features_dim', 4)} biến số) và <code>OneHotEncoder</code> (cho {n_feats - m.get('num_features_dim', 4)} biến phân loại) chỉ gọi <code>.fit()</code> trên <code>X_train</code>, sau đó áp dụng <code>.transform()</code> lên <code>X_test</code>, tạo ra ma trận đầu vào <strong>{m.get('total_features_dim', 35)} cột số</strong>.</li>
         </ul>
         <table>
             <thead><tr><th>Tệp bàn giao</th><th>Đường dẫn thực tế</th><th>Công dụng</th></tr></thead>
             <tbody>
-                <tr><td><code>clean_amazon_sales.csv</code></td><td><code>data/processed/clean_amazon_sales.csv</code></td><td>Bảng dữ liệu sạch ({m.get('clean_rows', 0):,} dòng x 12 cột)</td></tr>
-                <tr><td><code>train.csv</code> &amp; <code>test.csv</code></td><td><code>data/processed/train.csv</code>, <code>test.csv</code></td><td>Bảng 11 cột đầu vào + cột doanh số <code>Amount</code> để xem trực tiếp</td></tr>
+                <tr><td><code>clean_amazon_sales.csv</code></td><td><code>data/processed/clean_amazon_sales.csv</code></td><td>Bảng dữ liệu sạch ({m.get('clean_rows', 0):,} dòng x {n_kept} cột)</td></tr>
+                <tr><td><code>train.csv</code> &amp; <code>test.csv</code></td><td><code>data/processed/train.csv</code>, <code>test.csv</code></td><td>Bảng {n_feats} cột đầu vào + cột doanh số <code>Amount</code> để xem trực tiếp</td></tr>
                 <tr><td><code>train_test_data.joblib</code></td><td><code>data/processed/train_test_data.joblib</code></td><td>Gói dữ liệu Train/Test nạp nhanh cho Chặng 3 và Chặng 4</td></tr>
                 <tr><td><code>preprocessor.joblib</code></td><td><code>models/saved_models/preprocessor.joblib</code></td><td>Bộ chuẩn hóa &amp; mã hóa đã khớp trên Train dùng cho dự đoán mới</td></tr>
             </tbody>
@@ -883,9 +974,10 @@ def build_index() -> Path:
     else:
         champ_name, r2_champ, mae_str, infer_speed = "—", "—", "—", "—"
 
+    n_feats_idx = len(s2.get("tables", {}).get("domain_features_summary", [])) if s2 else 7
     stages_info = [
-        ("Chặng 01: Khám Phá Dữ Liệu (EDA)", s1, "01_data_report.html", "Khảo sát 24 cột, phân phối, ngoại lai và định hướng cho Chặng 2."),
-        ("Chặng 02: Làm Sạch & Tạo Đặc Trưng", s2, "02_feature_pipeline_report.html", "Lọc đơn hủy, tạo 11 đặc trưng (có log_qty), chia Train/Test 80/20."),
+        ("Chặng 01: Khám Phá Dữ Liệu (EDA)", s1, "01_data_report.html", "Khảo sát nguyên bản 24 cột gốc, phân phối Amount, 8 cột phân loại và định hướng Chặng 2."),
+        ("Chặng 02: Làm Sạch & Tạo Đặc Trưng", s2, "02_feature_pipeline_report.html", f"Lọc đơn hủy, loại 15 cột thừa, tạo {n_feats_idx} đặc trưng (có log_qty), chia Train/Test 80/20."),
         ("Chặng 03: Huấn Luyện & Tinh Chỉnh", s3, "03_model_training_report.html", "Huấn luyện 3 thuật toán tự viết, 5-Fold CV và GridSearchCV."),
         ("Chặng 04: Đánh Giá & Chọn Mô Hình", s4, "04_model_evaluation_report.html", "Chấm 5 độ đo trên tập Test (INR), chọn mô hình tốt nhất tự động."),
     ]

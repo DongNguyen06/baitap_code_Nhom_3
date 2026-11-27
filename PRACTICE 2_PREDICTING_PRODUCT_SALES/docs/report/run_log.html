@@ -100,109 +100,126 @@
         <span class="badge">NHẬT KÝ THỰC THI HỆ THỐNG</span>
         <h1>Nhật Ký Chạy 4 Chặng — Practice 2</h1>
     </div>
-    <div class='card'><h2>Chặng 01: Khám Phá Dữ Liệu (EDA)</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_01_eda_20261124_123400.log</code> | Cập nhật: 2026-11-24 12:34:08 | 7.89s</p><pre>12:34:00 | INFO  | ================================================================================
-12:34:00 | INFO  | BẮT ĐẦU CHẶNG 01: KHÁM PHÁ DỮ LIỆU THÔ (EDA - CHỈ ĐỌC 100%)
-12:34:00 | INFO  | ================================================================================
-12:34:00 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
-12:34:00 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô từ Amazon Sale Report.csv
-12:34:01 | INFO  | ✔ XONG: Nạp dữ liệu thô từ Amazon Sale Report.csv (0.72s)
-12:34:01 | INFO  |   • Dữ liệu thô: 128,975 dòng x 24 cột.
-12:34:01 | INFO  | ▶ BẮT ĐẦU: Khảo sát cấu trúc 24 cột, khuyết thiếu và trùng lặp
-12:34:01 | INFO  | ✔ XONG: Khảo sát cấu trúc 24 cột, khuyết thiếu và trùng lặp (0.41s)
-12:34:01 | INFO  | ▶ BẮT ĐẦU: Thống kê đơn biến và quét ngoại lai IQR cho doanh số Amount
-12:34:01 | INFO  | ✔ XONG: Thống kê đơn biến và quét ngoại lai IQR cho doanh số Amount (0.03s)
-12:34:01 | INFO  | ▶ BẮT ĐẦU: Phân tích quan hệ hai biến, mùa vụ và tương quan số
-12:34:03 | INFO  | ✔ XONG: Phân tích quan hệ hai biến, mùa vụ và tương quan số (1.30s)
-12:34:03 | INFO  | ▶ BẮT ĐẦU: Vẽ và lưu 6 biểu đồ EDA vào docs/images/
-12:34:08 | INFO  | ✔ XONG: Vẽ và lưu 6 biểu đồ EDA vào docs/images/ (5.42s)
-12:34:08 | INFO  | HOÀN THÀNH CHẶNG 01 TRONG 7.89s.
-</pre></div><div class='card'><h2>Chặng 02: Làm Sạch &amp; Tạo Đặc Trưng</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_02_fe_20261124_123408.log</code> | Cập nhật: 2026-11-24 12:34:11 | 2.81s</p><pre>12:34:08 | INFO  | ================================================================================
-12:34:08 | INFO  | BẮT ĐẦU CHẶNG 02: LÀM SẠCH DỮ LIỆU &amp; TẠO ĐẶC TRƯNG
-12:34:08 | INFO  | ================================================================================
-12:34:08 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
-12:34:08 | INFO  | --- [BƯỚC 1/5]: LÀM SẠCH DỮ LIỆU THÔ &amp; KHỬ TRÙNG LẶP ---
-12:34:08 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô từ Amazon Sale Report.csv
-12:34:09 | INFO  | ✔ XONG: Nạp dữ liệu thô từ Amazon Sale Report.csv (0.73s)
-12:34:09 | INFO  |   • Dữ liệu thô ban đầu: 128,975 dòng (24 cột).
-12:34:09 | INFO  | ▶ BẮT ĐẦU: Lọc đơn hủy, đơn không hợp lệ, khử trùng lặp và điền khuyết
-12:34:10 | INFO  | ✔ XONG: Lọc đơn hủy, đơn không hợp lệ, khử trùng lặp và điền khuyết (1.16s)
-12:34:10 | INFO  |   • Loại đơn hủy (Cancelled): 18,332 dòng.
-12:34:10 | INFO  |   • Loại đơn thiếu/âm Amount hoặc Qty: 2,572 dòng.
-12:34:10 | INFO  |   • Loại dòng trùng lặp: 5,219 dòng.
-12:34:10 | INFO  |   ✓ Dữ liệu sạch còn lại: 102,852 dòng (12 cột).
-12:34:10 | INFO  | --- [BƯỚC 2/5]: TẠO ĐẶC TRƯNG NGHIỆP VỤ ---
-12:34:10 | INFO  | ▶ BẮT ĐẦU: Tạo đặc trưng log_qty, thời gian, khuyến mãi, B2B và nhóm bang
-12:34:10 | INFO  | ✔ XONG: Tạo đặc trưng log_qty, thời gian, khuyến mãi, B2B và nhóm bang (0.20s)
-12:34:10 | INFO  |   • Đã tạo: log_qty, month, day_of_week, is_weekend, is_promoted, is_b2b, state_grouped.
-12:34:10 | INFO  | --- [BƯỚC 3/5]: KIỂM TRA ĐA CỘNG TUYẾN &amp; CHIA TRAIN/TEST 80/20 ---
-12:34:10 | INFO  | ▶ BẮT ĐẦU: Quét các cặp biến số tương quan cao (|r| &gt; 0.6)
-12:34:10 | INFO  | ✔ XONG: Quét các cặp biến số tương quan cao (|r| &gt; 0.6) (0.01s)
-12:34:10 | INFO  |   • Phát hiện 1 cặp tương quan cao: [(&#x27;day_of_week&#x27;, &#x27;is_weekend&#x27;, 0.8006)].
-12:34:10 | INFO  |   • Loại bỏ &#x27;is_weekend&#x27; do trùng lặp thông tin với &#x27;day_of_week&#x27;.
-12:34:10 | INFO  | ▶ BẮT ĐẦU: Chia Train/Test 80/20 và lấy log1p cho biến mục tiêu Amount
-12:34:10 | INFO  | ✔ XONG: Chia Train/Test 80/20 và lấy log1p cho biến mục tiêu Amount (0.04s)
-12:34:10 | INFO  |   • Train: 82,281 mẫu (80%) | Test: 20,571 mẫu (20%) | Số đặc trưng: 11.
-12:34:10 | INFO  |   • Doanh số TB: Train=665.20 INR | Test=666.94 INR | Trùng lặp Train/Test=0.
-12:34:10 | INFO  | --- [BƯỚC 4/5]: CHUẨN HÓA SỐ &amp; MÃ HÓA PHÂN LOẠI (FIT TRÊN TRAIN) ---
-12:34:10 | INFO  | ▶ BẮT ĐẦU: Khớp ColumnTransformer (StandardScaler + OneHotEncoder) trên tập Train
-12:34:11 | INFO  | ✔ XONG: Khớp ColumnTransformer (StandardScaler + OneHotEncoder) trên tập Train (0.23s)
-12:34:11 | INFO  |   • Ma trận đầu vào cho mô hình: 42 cột (5 số + 37 cột nhị phân One-Hot).
-12:34:11 | INFO  | --- [BƯỚC 5/5]: LƯU DỮ LIỆU ĐÃ XỬ LÝ &amp; BỘ TIỀN XỬ LÝ ---
-12:34:11 | INFO  | ▶ BẮT ĐẦU: Xuất train.csv, test.csv, train_test_data.joblib và preprocessor.joblib
-12:34:11 | INFO  | ✔ XONG: Xuất train.csv, test.csv, train_test_data.joblib và preprocessor.joblib (0.38s)
-12:34:11 | INFO  | HOÀN THÀNH CHẶNG 02 TRONG 2.81s.
-</pre></div><div class='card'><h2>Chặng 03: Huấn Luyện 3 Mô Hình Scratch</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_03_train_20261124_123411.log</code> | Cập nhật: 2026-11-24 12:40:12 | 360.63s</p><pre>12:34:11 | INFO  | ================================================================================
-12:34:11 | INFO  | BẮT ĐẦU CHẶNG 03: HUẤN LUYỆN 3 MÔ HÌNH SCRATCH &amp; KIỂM ĐỊNH CHÉO
-12:34:11 | INFO  | Chế độ: Đầy đủ (100% tập Train)
-12:34:11 | INFO  | ================================================================================
-12:34:11 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
-12:34:11 | INFO  | ▶ BẮT ĐẦU: Nạp preprocessor.joblib và train_test_data.joblib
-12:34:11 | INFO  | ✔ XONG: Nạp preprocessor.joblib và train_test_data.joblib (0.03s)
-12:34:11 | INFO  |   ✓ Tập Train: 82,281 mẫu (11 đặc trưng đầu vào).
-12:34:11 | INFO  | ▶ BẮT ĐẦU: Khởi tạo 3 mô hình Scratch và đóng gói Pipeline
-12:34:11 | INFO  | ✔ XONG: Khởi tạo 3 mô hình Scratch và đóng gói Pipeline (0.00s)
-12:34:11 | INFO  | ▶ BẮT ĐẦU: Đánh giá 5-Fold CV trên 82,281 mẫu Train (5 độ đo INR)
-12:34:38 | INFO  | ✔ XONG: Đánh giá 5-Fold CV trên 82,281 mẫu Train (5 độ đo INR) (27.24s)
-12:34:38 | INFO  | 
+    <div class='card'><h2>Chặng 01: Khám Phá Dữ Liệu (EDA)</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_01_eda_20261127_102925.log</code> | Cập nhật: 2026-11-27 10:29:32 | 7.17s</p><pre>10:29:25 | INFO  | ================================================================================
+10:29:25 | INFO  | BẮT ĐẦU CHẶNG 01: KHÁM PHÁ DỮ LIỆU THÔ (EDA THUẦN NGUYÊN BẢN — CHỈ ĐỌC 100%)
+10:29:25 | INFO  | ================================================================================
+10:29:25 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+10:29:25 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô từ Amazon Sale Report.csv
+10:29:25 | INFO  | ✔ XONG: Nạp dữ liệu thô từ Amazon Sale Report.csv (0.69s)
+10:29:25 | INFO  |   • Dữ liệu thô: 128,975 dòng x 24 cột.
+10:29:25 | INFO  | ▶ BẮT ĐẦU: Khảo sát cấu trúc 24 cột gốc, khuyết thiếu và độ trùng lặp giữa các cột
+10:29:26 | INFO  | ✔ XONG: Khảo sát cấu trúc 24 cột gốc, khuyết thiếu và độ trùng lặp giữa các cột (0.42s)
+10:29:26 | INFO  | ▶ BẮT ĐẦU: Thống kê đơn biến và quét ngoại lai IQR cho doanh số gốc Amount
+10:29:26 | INFO  | ✔ XONG: Thống kê đơn biến và quét ngoại lai IQR cho doanh số gốc Amount (0.01s)
+10:29:26 | INFO  | ▶ BẮT ĐẦU: Phân tích đầy đủ 8 cột phân loại gốc, thời gian và tương quan 3 biến số gốc
+10:29:27 | INFO  | ✔ XONG: Phân tích đầy đủ 8 cột phân loại gốc, thời gian và tương quan 3 biến số gốc (0.84s)
+10:29:27 | INFO  | ▶ BẮT ĐẦU: Vẽ và lưu 6 biểu đồ EDA thuần nguyên bản vào docs/images/
+10:29:32 | INFO  | ✔ XONG: Vẽ và lưu 6 biểu đồ EDA thuần nguyên bản vào docs/images/ (5.19s)
+10:29:33 | INFO  | HOÀN THÀNH CHẶNG 01 TRONG 7.17s.
+</pre></div><div class='card'><h2>Chặng 02: Làm Sạch &amp; Tạo Đặc Trưng</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_02_fe_20261127_102933.log</code> | Cập nhật: 2026-11-27 10:29:35 | 2.64s</p><pre>10:29:33 | INFO  | ================================================================================
+10:29:33 | INFO  | BẮT ĐẦU CHẶNG 02: LÀM SẠCH DỮ LIỆU &amp; TẠO 7 ĐẶC TRƯNG CHUẨN EDA
+10:29:33 | INFO  | ================================================================================
+10:29:33 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+10:29:33 | INFO  | --- [BƯỚC 1/5]: LÀM SẠCH DỮ LIỆU THÔ, CẮT 15 CỘT THỪA &amp; KHỬ TRÙNG LẶP ---
+10:29:33 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô từ Amazon Sale Report.csv
+10:29:34 | INFO  | ✔ XONG: Nạp dữ liệu thô từ Amazon Sale Report.csv (0.81s)
+10:29:34 | INFO  |   • Dữ liệu thô ban đầu: 128,975 dòng (24 cột).
+10:29:34 | INFO  | ▶ BẮT ĐẦU: Lọc đơn hủy, đơn lỗi/0 đồng, giữ 9 cột sạch, khử trùng lặp và điền khuyết
+10:29:35 | INFO  | ✔ XONG: Lọc đơn hủy, đơn lỗi/0 đồng, giữ 9 cột sạch, khử trùng lặp và điền khuyết (1.14s)
+10:29:35 | INFO  |   • Loại đơn hủy (Cancelled): 18,332 dòng.
+10:29:35 | INFO  |   • Loại đơn thiếu/&lt;=0 Amount hoặc Qty: 2,572 dòng.
+10:29:35 | INFO  |   • Loại dòng trùng lặp: 5,223 dòng.
+10:29:35 | INFO  |   ✓ Dữ liệu sạch còn lại: 102,848 dòng (9 cột).
+10:29:35 | INFO  | --- [BƯỚC 2/5]: TẠO 7 ĐẶC TRƯNG NGHIỆP VỤ ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Tạo log_qty, month (bỏ thứ trong tuần), is_promoted, is_b2b và state_grouped
+10:29:35 | INFO  | ✔ XONG: Tạo log_qty, month (bỏ thứ trong tuần), is_promoted, is_b2b và state_grouped (0.19s)
+10:29:35 | INFO  |   • Đã trích xuất 7 đặc trưng đầu vào: log_qty, month, is_promoted, is_b2b, Category, Size, state_grouped.
+10:29:35 | INFO  | --- [BƯỚC 3/5]: KIỂM TRA ĐA CỘNG TUYẾN &amp; CHIA TRAIN/TEST 80/20 ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Quét các cặp đặc trưng số tương quan cao (|r| &gt; 0.6)
+10:29:35 | INFO  | ✔ XONG: Quét các cặp đặc trưng số tương quan cao (|r| &gt; 0.6) (0.01s)
+10:29:35 | INFO  |   ✓ Không có cặp đặc trưng số nào vượt ngưỡng |r| &gt; 0.6 (toàn bộ 4 biến số độc lập).
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Chia Train/Test 80/20 và lấy log1p cho biến mục tiêu Amount
+10:29:35 | INFO  | ✔ XONG: Chia Train/Test 80/20 và lấy log1p cho biến mục tiêu Amount (0.02s)
+10:29:35 | INFO  |   • Train: 82,278 mẫu (80%) | Test: 20,570 mẫu (20%) | Số đặc trưng: 7.
+10:29:35 | INFO  |   • Doanh số TB: Train=664.75 INR | Test=668.82 INR | Trùng lặp Train/Test=0.
+10:29:35 | INFO  | --- [BƯỚC 4/5]: CHUẨN HÓA SỐ &amp; MÃ HÓA PHÂN LOẠI (FIT TRÊN TRAIN) ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Khớp ColumnTransformer (StandardScaler + OneHotEncoder) trên tập Train
+10:29:35 | INFO  | ✔ XONG: Khớp ColumnTransformer (StandardScaler + OneHotEncoder) trên tập Train (0.14s)
+10:29:35 | INFO  |   • Ma trận đầu vào cho mô hình: 35 cột (4 số + 31 cột nhị phân One-Hot).
+10:29:35 | INFO  | --- [BƯỚC 5/5]: LƯU DỮ LIỆU ĐÃ XỬ LÝ &amp; BỘ TIỀN XỬ LÝ ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Xuất train.csv, test.csv, train_test_data.joblib và preprocessor.joblib
+10:29:35 | INFO  | ✔ XONG: Xuất train.csv, test.csv, train_test_data.joblib và preprocessor.joblib (0.30s)
+10:29:35 | INFO  | HOÀN THÀNH CHẶNG 02 TRONG 2.64s.
+</pre></div><div class='card'><h2>Chặng 03: Huấn Luyện 3 Mô Hình Scratch</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_03_train_20261127_102935.log</code> | Cập nhật: 2026-11-27 10:33:58 | 262.06s</p><pre>10:29:35 | INFO  | ================================================================================
+10:29:35 | INFO  | BẮT ĐẦU CHẶNG 03: HUẤN LUYỆN 3 MÔ HÌNH SCRATCH &amp; KIỂM ĐỊNH CHÉO
+10:29:35 | INFO  | Chế độ: Đầy đủ (100% tập Train)
+10:29:35 | INFO  | ================================================================================
+10:29:35 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Nạp preprocessor.joblib và train_test_data.joblib
+10:29:35 | INFO  | ✔ XONG: Nạp preprocessor.joblib và train_test_data.joblib (0.02s)
+10:29:35 | INFO  |   ✓ Tập Train: 82,278 mẫu (7 đặc trưng đầu vào).
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Khởi tạo 3 mô hình Scratch và đóng gói Pipeline
+10:29:35 | INFO  | ✔ XONG: Khởi tạo 3 mô hình Scratch và đóng gói Pipeline (0.00s)
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Đánh giá 5-Fold CV trên 82,278 mẫu Train (5 độ đo INR)
+10:29:35 | INFO  |   [1/3] Đang chạy 5-Fold CV mặc định cho Linear Regression (82,278 mẫu)...
+10:29:36 | INFO  |   ✔ [1/3] Linear Regression xong (0.59s) | CV R2=0.4840, RMSE=194.48 INR, MAE=139.89 INR, MAPE=20.91%
+10:29:36 | INFO  |   [2/3] Đang chạy 5-Fold CV mặc định cho Decision Tree Regressor (82,278 mẫu)...
+10:29:39 | INFO  |   ✔ [2/3] Decision Tree Regressor xong (3.03s) | CV R2=0.4807, RMSE=195.12 INR, MAE=139.74 INR, MAPE=20.88%
+10:29:39 | INFO  |   [3/3] Đang chạy 5-Fold CV mặc định cho Random Forest Regressor (82,278 mẫu)...
+10:29:59 | INFO  |   ✔ [3/3] Random Forest Regressor xong (19.39s) | CV R2=0.4417, RMSE=202.30 INR, MAE=144.06 INR, MAPE=21.54%
+10:29:59 | INFO  | ✔ XONG: Đánh giá 5-Fold CV trên 82,278 mẫu Train (5 độ đo INR) (23.01s)
+10:29:59 | INFO  | 
 --- BẢNG KẾT QUẢ CROSS VALIDATION (5 ĐỘ ĐO THEO ĐƠN VỊ INR) ---
-12:34:38 | INFO  |                 Mô hình  CV R2  CV RMSE (INR)  CV MAE (INR)   CV MSE  CV MAPE (%)
-12:34:38 | INFO  |       Linear Regression 0.4811         194.68        140.01 37902.26        20.89
-12:34:38 | INFO  | Decision Tree Regressor 0.4779         195.27        139.92 38136.10        20.87
-12:34:38 | INFO  | Random Forest Regressor 0.4518         200.11        142.52 40048.01        21.24
-12:34:38 | INFO  | ▶ BẮT ĐẦU: Tinh chỉnh GridSearchCV (3-Fold trên 10,000 mẫu), chấm lại 5-Fold CV &amp; huấn luyện 100% Train
-12:40:12 | INFO  | ✔ XONG: Tinh chỉnh GridSearchCV (3-Fold trên 10,000 mẫu), chấm lại 5-Fold CV &amp; huấn luyện 100% Train (333.34s)
-12:40:12 | INFO  | 
+10:29:59 | INFO  |                 Mô hình  CV R2  CV RMSE (INR)  CV MAE (INR)   CV MSE  CV MAPE (%)
+10:29:59 | INFO  |       Linear Regression 0.4840         194.48        139.89 37823.27        20.91
+10:29:59 | INFO  | Decision Tree Regressor 0.4807         195.12        139.74 38070.33        20.88
+10:29:59 | INFO  | Random Forest Regressor 0.4417         202.30        144.06 40926.83        21.54
+10:29:59 | INFO  | ▶ BẮT ĐẦU: Tinh chỉnh GridSearchCV (3-Fold trên 10,000 mẫu), chấm lại 5-Fold CV &amp; huấn luyện 100% Train
+10:29:59 | INFO  |   [1/3] Linear Regression: Bắt đầu GridSearchCV (4 tổ hợp x 3-Fold = 12 lượt trên 10,000 mẫu)...
+10:29:59 | INFO  |     • GridSearchCV xong (0.35s) | Tham số tối ưu: {&#x27;l2&#x27;: 0.001}
+10:29:59 | INFO  |     • 5-Fold CV sau tối ưu (0.59s): R2=0.4840, RMSE=194.48 INR, MAE=139.89 INR, MAPE=20.91%
+10:30:00 | INFO  |   ✔ [1/3] Linear Regression: Huấn luyện 100% Train (82,278 mẫu) &amp; lưu xong (0.11s).
+10:30:00 | INFO  |   [2/3] Decision Tree Regressor: Bắt đầu GridSearchCV (12 tổ hợp x 3-Fold = 36 lượt trên 10,000 mẫu)...
+10:30:03 | INFO  |     • GridSearchCV xong (3.48s) | Tham số tối ưu: {&#x27;max_depth&#x27;: 6, &#x27;min_samples_leaf&#x27;: 5, &#x27;min_samples_split&#x27;: 5}
+10:30:05 | INFO  |     • 5-Fold CV sau tối ưu (2.40s): R2=0.4807, RMSE=195.12 INR, MAE=139.74 INR, MAPE=20.88%
+10:30:06 | INFO  |   ✔ [2/3] Decision Tree Regressor: Huấn luyện 100% Train (82,278 mẫu) &amp; lưu xong (0.58s).
+10:30:06 | INFO  |   [3/3] Random Forest Regressor: Bắt đầu GridSearchCV (32 tổ hợp x 3-Fold = 96 lượt trên 10,000 mẫu)...
+10:32:55 | INFO  |     • GridSearchCV xong (169.39s) | Tham số tối ưu: {&#x27;max_depth&#x27;: 8, &#x27;max_features&#x27;: 0.7, &#x27;min_samples_leaf&#x27;: 3, &#x27;min_samples_split&#x27;: 10, &#x27;n_estimators&#x27;: 25}
+10:33:47 | INFO  |     • 5-Fold CV sau tối ưu (51.71s): R2=0.4859, RMSE=194.13 INR, MAE=139.21 INR, MAPE=20.78%
+10:33:58 | INFO  |   ✔ [3/3] Random Forest Regressor: Huấn luyện 100% Train (82,278 mẫu) &amp; lưu xong (10.40s).
+10:33:58 | INFO  | ✔ XONG: Tinh chỉnh GridSearchCV (3-Fold trên 10,000 mẫu), chấm lại 5-Fold CV &amp; huấn luyện 100% Train (239.02s)
+10:33:58 | INFO  | 
 --- BẢNG KẾT QUẢ TINH CHỈNH SIÊU THAM SỐ (GRIDSEARCHCV) ---
-12:40:12 | INFO  |                 Mô hình  Best CV R2  Best CV RMSE (INR)  Best CV MAE (INR)  Best CV MSE  Best CV MAPE (%)                                                                                       Siêu tham số tối ưu
-12:40:12 | INFO  |       Linear Regression      0.4811              194.68             140.01     37902.26             20.89                                                                                             {&#x27;l2&#x27;: 0.001}
-12:40:12 | INFO  | Decision Tree Regressor      0.4806              194.78             139.73     37944.43             20.81                                           {&#x27;max_depth&#x27;: 8, &#x27;min_samples_leaf&#x27;: 5, &#x27;min_samples_split&#x27;: 5}
-12:40:12 | INFO  | Random Forest Regressor      0.4836              194.21             139.17     37723.08             20.74 {&#x27;max_depth&#x27;: 8, &#x27;max_features&#x27;: 0.7, &#x27;min_samples_leaf&#x27;: 3, &#x27;min_samples_split&#x27;: 10, &#x27;n_estimators&#x27;: 25}
-12:40:12 | INFO  | HOÀN THÀNH CHẶNG 03 TRONG 360.63s.
-</pre></div><div class='card'><h2>Chặng 04: Đánh Giá Tập Test</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_04_eval_20261124_124012.log</code> | Cập nhật: 2026-11-24 12:40:17 | 5.81s</p><pre>12:40:12 | INFO  | ================================================================================
-12:40:12 | INFO  | BẮT ĐẦU CHẶNG 04: ĐÁNH GIÁ ĐỘC LẬP TRÊN TẬP KIỂM TRA (TEST SET)
-12:40:12 | INFO  | ================================================================================
-12:40:12 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
-12:40:12 | INFO  | ▶ BẮT ĐẦU: Nạp tập Test từ train_test_data.joblib
-12:40:12 | INFO  | ✔ XONG: Nạp tập Test từ train_test_data.joblib (0.04s)
-12:40:12 | INFO  |   ✓ Tập Test: 20,571 mẫu (11 đặc trưng đầu vào).
-12:40:12 | INFO  | ▶ BẮT ĐẦU: Nạp 3 mô hình Scratch đã huấn luyện
-12:40:12 | INFO  | ✔ XONG: Nạp 3 mô hình Scratch đã huấn luyện (0.28s)
-12:40:12 | INFO  | ▶ BẮT ĐẦU: Đánh giá 3 mô hình trên 20,571 mẫu Test (đơn vị INR)
-12:40:14 | INFO  | ✔ XONG: Đánh giá 3 mô hình trên 20,571 mẫu Test (đơn vị INR) (1.61s)
-12:40:14 | INFO  | 
+10:33:58 | INFO  |                 Mô hình  Best CV R2  Best CV RMSE (INR)  Best CV MAE (INR)  Best CV MSE  Best CV MAPE (%)                                                                                       Siêu tham số tối ưu
+10:33:58 | INFO  |       Linear Regression      0.4840              194.48             139.89     37823.27             20.91                                                                                             {&#x27;l2&#x27;: 0.001}
+10:33:58 | INFO  | Decision Tree Regressor      0.4807              195.12             139.74     38070.33             20.88                                           {&#x27;max_depth&#x27;: 6, &#x27;min_samples_leaf&#x27;: 5, &#x27;min_samples_split&#x27;: 5}
+10:33:58 | INFO  | Random Forest Regressor      0.4859              194.13             139.21     37685.22             20.78 {&#x27;max_depth&#x27;: 8, &#x27;max_features&#x27;: 0.7, &#x27;min_samples_leaf&#x27;: 3, &#x27;min_samples_split&#x27;: 10, &#x27;n_estimators&#x27;: 25}
+10:33:58 | INFO  | HOÀN THÀNH CHẶNG 03 TRONG 262.06s.
+</pre></div><div class='card'><h2>Chặng 04: Đánh Giá Tập Test</h2><p style='color:var(--text-muted); font-size:13px; margin-bottom:8px;'>Tệp log: <code>run_04_eval_20261127_103358.log</code> | Cập nhật: 2026-11-27 10:34:02 | 4.32s</p><pre>10:33:58 | INFO  | ================================================================================
+10:33:58 | INFO  | BẮT ĐẦU CHẶNG 04: ĐÁNH GIÁ ĐỘC LẬP TRÊN TẬP KIỂM TRA (TEST SET)
+10:33:58 | INFO  | ================================================================================
+10:33:58 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+10:33:58 | INFO  | ▶ BẮT ĐẦU: Nạp tập Test từ train_test_data.joblib
+10:33:58 | INFO  | ✔ XONG: Nạp tập Test từ train_test_data.joblib (0.03s)
+10:33:58 | INFO  |   ✓ Tập Test: 20,570 mẫu (7 đặc trưng đầu vào).
+10:33:58 | INFO  | ▶ BẮT ĐẦU: Nạp 3 mô hình Scratch đã huấn luyện
+10:33:58 | INFO  | ✔ XONG: Nạp 3 mô hình Scratch đã huấn luyện (0.15s)
+10:33:58 | INFO  | ▶ BẮT ĐẦU: Đánh giá 3 mô hình trên 20,570 mẫu Test (đơn vị INR)
+10:33:59 | INFO  | ✔ XONG: Đánh giá 3 mô hình trên 20,570 mẫu Test (đơn vị INR) (1.17s)
+10:33:59 | INFO  | 
 --- BẢNG SO SÁNH 3 MÔ HÌNH TRÊN TẬP TEST (THANG INR) ---
-12:40:14 | INFO  |                 Mô hình     R2  RMSE (INR)  MAE (INR)      MSE  MAPE (%)
-12:40:14 | INFO  |       Linear Regression 0.4898      195.83     139.82 38348.21     20.79
-12:40:14 | INFO  | Decision Tree Regressor 0.4890      195.99     139.54 38411.09     20.71
-12:40:14 | INFO  | Random Forest Regressor 0.4906      195.68     139.17 38290.04     20.66
-12:40:14 | INFO  |   ✓ Mô hình tốt nhất (chọn tự động theo R2): Random Forest Regressor (R2 = 0.4906).
-12:40:14 | INFO  | ▶ BẮT ĐẦU: Đo tốc độ dự đoán của Random Forest Regressor
-12:40:14 | INFO  | ✔ XONG: Đo tốc độ dự đoán của Random Forest Regressor (0.07s)
-12:40:14 | INFO  |   ✓ Tốc độ dự đoán: 0.072 ms / đơn hàng.
-12:40:14 | INFO  |   ✓ Đã lưu best_model.joblib và metadata.json.
-12:40:14 | INFO  | ▶ BẮT ĐẦU: Vẽ và lưu 4 biểu đồ đánh giá vào docs/images/
-12:40:17 | INFO  | ✔ XONG: Vẽ và lưu 4 biểu đồ đánh giá vào docs/images/ (3.42s)
-12:40:17 | INFO  | HOÀN THÀNH CHẶNG 04 TRONG 5.81s.
+10:33:59 | INFO  |                 Mô hình     R2  RMSE (INR)  MAE (INR)      MSE  MAPE (%)
+10:33:59 | INFO  |       Linear Regression 0.4758      197.10     141.46 38846.73     20.92
+10:33:59 | INFO  | Decision Tree Regressor 0.4747      197.30     141.38 38928.98     20.90
+10:33:59 | INFO  | Random Forest Regressor 0.4807      196.18     140.67 38488.48     20.78
+10:33:59 | INFO  |   ✓ Mô hình tốt nhất (chọn tự động theo R2): Random Forest Regressor (R2 = 0.4807).
+10:33:59 | INFO  | ▶ BẮT ĐẦU: Đo tốc độ dự đoán của Random Forest Regressor
+10:33:59 | INFO  | ✔ XONG: Đo tốc độ dự đoán của Random Forest Regressor (0.06s)
+10:33:59 | INFO  |   ✓ Tốc độ dự đoán: 0.057 ms / đơn hàng.
+10:33:59 | INFO  |   ✓ Đã lưu best_model.joblib và metadata.json.
+10:33:59 | INFO  | ▶ BẮT ĐẦU: Vẽ và lưu 4 biểu đồ đánh giá vào docs/images/
+10:34:02 | INFO  | ✔ XONG: Vẽ và lưu 4 biểu đồ đánh giá vào docs/images/ (2.56s)
+10:34:02 | INFO  | HOÀN THÀNH CHẶNG 04 TRONG 4.32s.
 </pre></div>
 </div>
 </body>

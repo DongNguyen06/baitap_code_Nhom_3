@@ -1,8 +1,9 @@
 """
 Module tạo đặc trưng (Feature Engineering) và xây dựng dây chuyền tiền xử lý cho Practice 2.
-- Tái sử dụng hàm làm sạch duy nhất từ data/scripts/data_preprocessing.py.
-- Tạo 11 đặc trưng đầu vào (5 đặc trưng số + 6 đặc trưng phân loại), dùng log_qty = log1p(Qty)
-  để quan hệ giữa số lượng và log1p(Amount) trở thành tuyến tính.
+- Tái sử dụng hàm làm sạch duy nhất từ data/scripts/data_preprocessing.py (9 cột sạch).
+- Tạo đúng 7 đặc trưng đầu vào có căn cứ trực tiếp từ EDA Chặng 1 (4 biến số + 3 biến phân loại):
+  log_qty, month, is_promoted, is_b2b, Category, Size, state_grouped.
+- Không tách day_of_week/is_weekend (vì 7 thứ phẳng lì) và loại bỏ Fulfilment, ship-service-level, Courier Status.
 """
 from pathlib import Path
 import sys
@@ -46,9 +47,9 @@ CATEGORY_LOOKUP = {
     "dupatta": "Dupatta"
 }
 
-# Danh sách cố định 11 đặc trưng đầu vào (5 số + 6 phân loại)
-NUMERIC_COLS = ["log_qty", "month", "day_of_week", "is_promoted", "is_b2b"]
-CATEGORICAL_COLS = ["Category", "Size", "Fulfilment", "ship-service-level", "Courier Status", "state_grouped"]
+# Danh sách cố định 7 đặc trưng đầu vào (4 số + 3 phân loại) khớp 100% bằng chứng EDA
+NUMERIC_COLS = ["log_qty", "month", "is_promoted", "is_b2b"]
+CATEGORICAL_COLS = ["Category", "Size", "state_grouped"]
 FEATURE_COLS = NUMERIC_COLS + CATEGORICAL_COLS
 
 
@@ -61,7 +62,7 @@ def extract_domain_features(
     df: pd.DataFrame,
     top_states: Optional[List[str]] = None
 ) -> pd.DataFrame:
-    """Trích xuất các đặc trưng nghiệp vụ thương mại điện tử (số lượng log, thời gian, khuyến mãi, B2B, địa lý)."""
+    """Trích xuất các đặc trưng nghiệp vụ từ dữ liệu sạch: log_qty, month, is_promoted, is_b2b và state_grouped."""
     df_features = df.copy()
 
     # 1. Biến đổi số lượng bằng log1p: vì Amount = Qty * Đơn giá => log(Amount) tuyến tính theo log(Qty)
@@ -71,25 +72,15 @@ def extract_domain_features(
     elif "log_qty" not in df_features.columns:
         df_features["log_qty"] = float(np.log1p(1.0))
 
-    # 2. Đặc trưng thời gian từ ngày đặt hàng: tháng, thứ trong tuần, cờ cuối tuần
+    # 2. Đặc trưng thời gian từ ngày đặt hàng: chỉ tách tháng (month), không tách thứ vì 7 thứ phẳng lì theo EDA
     if "Date" in df_features.columns and df_features["Date"].notna().any():
         dates = pd.to_datetime(df_features["Date"], format="mixed", errors="coerce")
-        day_of_week = dates.dt.dayofweek
         df_features["month"] = dates.dt.month.fillna(4).astype(int)
-        df_features["day_of_week"] = day_of_week.fillna(5).astype(int)
-        df_features["is_weekend"] = day_of_week.isin([5, 6]).astype(int)
     else:
         if "month" not in df_features.columns or df_features["month"].isna().all():
             df_features["month"] = 4
         else:
-            df_features["month"] = df_features["month"].fillna(4).astype(int)
-
-        if "day_of_week" not in df_features.columns or df_features["day_of_week"].isna().all():
-            df_features["day_of_week"] = 5
-        else:
-            df_features["day_of_week"] = df_features["day_of_week"].fillna(5).astype(int)
-
-        df_features["is_weekend"] = df_features["day_of_week"].isin([5, 6]).astype(int)
+            df_features["month"] = pd.to_numeric(df_features["month"], errors="coerce").fillna(4).astype(int)
 
     # 3. Cờ khuyến mãi (1 = có áp mã giảm giá, 0 = không có)
     if "promotion-ids" in df_features.columns:
@@ -109,7 +100,7 @@ def extract_domain_features(
     elif "is_b2b" not in df_features.columns:
         df_features["is_b2b"] = 0
 
-    # 5. Gom nhóm bang nhận hàng: giữ Top 10 bang lớn, phần còn lại gộp vào 'Other'
+    # 5. Gom nhóm bang nhận hàng: chuẩn hóa chữ hoa, giữ Top 10 bang lớn và gộp phần còn lại vào 'Other'
     states = top_states if top_states is not None else TOP_10_STATES
     normalized_states = {str(state).strip().upper() for state in states}
     if "ship-state" in df_features.columns:
@@ -124,7 +115,7 @@ def extract_domain_features(
 
 
 def transform_target_log(target: Union[pd.Series, np.ndarray]) -> np.ndarray:
-    """Biến đổi biến mục tiêu bằng y_log = log(1 + Amount) để nén độ lệch phải."""
+    """Biến đổi biến mục tiêu bằng y_log = log(1 + Amount) để thu hẹp đuôi lệch phải."""
     return np.log1p(np.asarray(target, dtype=np.float64))
 
 
@@ -132,15 +123,12 @@ def detect_collinear_features(
     df_features: pd.DataFrame,
     threshold: float = 0.6
 ) -> List[Tuple[str, str, float]]:
-    """Quét tương quan Pearson giữa các đặc trưng số ứng viên để tìm cặp đa cộng tuyến (|r| > threshold)."""
-    exclude_cols = {"Amount", "Amount_log"}
-    if "log_qty" in df_features.columns:
-        exclude_cols.add("Qty") # Đã thay thế Qty gốc bằng log_qty
+    """Quét tương quan Pearson giữa các đặc trưng số đầu vào để kiểm chứng không có đa cộng tuyến (|r| > threshold)."""
+    num_candidates = [c for c in NUMERIC_COLS if c in df_features.columns]
+    if len(num_candidates) < 2:
+        return []
 
-    numeric_df = df_features.select_dtypes(include=[np.number]).drop(
-        columns=[c for c in exclude_cols if c in df_features.columns]
-    )
-    corr_matrix = numeric_df.corr(method="pearson")
+    corr_matrix = df_features[num_candidates].corr(method="pearson")
     upper_triangle = corr_matrix.where(
         np.triu(np.ones(corr_matrix.shape), k=1).astype(bool)
     )
@@ -160,7 +148,7 @@ def split_train_test(
     test_size: float = 0.2,
     random_state: int = 42
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series, np.ndarray, np.ndarray]:
-    """Chọn đúng 11 đặc trưng đầu vào (bỏ is_weekend và các cột thô đã xử lý), chia 80/20 và lấy log(Amount)."""
+    """Chọn đúng 7 đặc trưng đầu vào, chia 80/20 và lấy log1p(Amount) cho biến mục tiêu."""
     target_col = "Amount"
     if target_col not in df_features.columns:
         raise KeyError(f"Thiếu cột mục tiêu '{target_col}' trong DataFrame.")
@@ -203,7 +191,7 @@ def export_train_test_csv(
     y_test_raw: np.ndarray,
     output_dir: Union[str, Path]
 ) -> Tuple[Path, Path]:
-    """Xuất tệp train.csv và test.csv gồm 11 đặc trưng đầu vào + cột doanh số thật Amount."""
+    """Xuất tệp train.csv và test.csv gồm 7 đặc trưng đầu vào + cột doanh số thật Amount."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -239,7 +227,7 @@ def load_pipeline_and_splits(
 
 
 def prepare_sample_from_dict(sample_dict: Dict[str, Any]) -> pd.DataFrame:
-    """Chuyển thông tin một đơn hàng mới (dict) thành bảng 11 đặc trưng khớp với mô hình để dự đoán."""
+    """Chuyển thông tin một đơn hàng mới (dict) thành bảng 7 đặc trưng khớp với mô hình để dự đoán."""
     df_raw = pd.DataFrame([sample_dict])
     df_feat = extract_domain_features(df_raw)
 
@@ -247,15 +235,6 @@ def prepare_sample_from_dict(sample_dict: Dict[str, Any]) -> pd.DataFrame:
     if "Category" in df_feat.columns and pd.notna(df_feat["Category"].iloc[0]):
         c_val = str(df_feat["Category"].iloc[0]).strip().lower()
         df_feat["Category"] = CATEGORY_LOOKUP.get(c_val, df_feat["Category"].iloc[0])
-
-    if "Fulfilment" in df_feat.columns and pd.notna(df_feat["Fulfilment"].iloc[0]):
-        df_feat["Fulfilment"] = str(df_feat["Fulfilment"].iloc[0]).strip().title()
-
-    if "ship-service-level" in df_feat.columns and pd.notna(df_feat["ship-service-level"].iloc[0]):
-        df_feat["ship-service-level"] = str(df_feat["ship-service-level"].iloc[0]).strip().title()
-
-    if "Courier Status" in df_feat.columns and pd.notna(df_feat["Courier Status"].iloc[0]):
-        df_feat["Courier Status"] = str(df_feat["Courier Status"].iloc[0]).strip().title()
 
     if "Size" in df_feat.columns and pd.notna(df_feat["Size"].iloc[0]):
         sz_val = str(df_feat["Size"].iloc[0]).strip().upper()

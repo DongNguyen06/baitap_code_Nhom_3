@@ -1,98 +1,98 @@
 {
   "project_name": "Practice 2: Predicting Product Sales — Group 3",
   "team": "Nhóm 3",
-  "created_at": "2026-11-24 12:40:14",
+  "created_at": "2026-11-27 10:33:59",
   "best_model": "Random Forest Regressor",
   "test_metrics": {
     "Mô hình": "Random Forest Regressor",
-    "R2": 0.4906,
-    "RMSE (INR)": 195.68,
-    "MAE (INR)": 139.17,
-    "MSE": 38290.04,
-    "MAPE (%)": 20.66
+    "R2": 0.4807,
+    "RMSE (INR)": 196.18,
+    "MAE (INR)": 140.67,
+    "MSE": 38488.48,
+    "MAPE (%)": 20.78
   },
   "models_comparison": [
     {
       "Mô hình": "Linear Regression",
-      "R2": 0.4898,
-      "RMSE (INR)": 195.83,
-      "MAE (INR)": 139.82,
-      "MSE": 38348.21,
-      "MAPE (%)": 20.79
+      "R2": 0.4758,
+      "RMSE (INR)": 197.1,
+      "MAE (INR)": 141.46,
+      "MSE": 38846.73,
+      "MAPE (%)": 20.92
     },
     {
       "Mô hình": "Decision Tree Regressor",
-      "R2": 0.489,
-      "RMSE (INR)": 195.99,
-      "MAE (INR)": 139.54,
-      "MSE": 38411.09,
-      "MAPE (%)": 20.71
+      "R2": 0.4747,
+      "RMSE (INR)": 197.3,
+      "MAE (INR)": 141.38,
+      "MSE": 38928.98,
+      "MAPE (%)": 20.9
     },
     {
       "Mô hình": "Random Forest Regressor",
-      "R2": 0.4906,
-      "RMSE (INR)": 195.68,
-      "MAE (INR)": 139.17,
-      "MSE": 38290.04,
-      "MAPE (%)": 20.66
+      "R2": 0.4807,
+      "RMSE (INR)": 196.18,
+      "MAE (INR)": 140.67,
+      "MSE": 38488.48,
+      "MAPE (%)": 20.78
     }
   ],
   "top_features": [
     {
       "Đặc trưng": "cat__Category_kurta",
-      "Tầm quan trọng": 0.4251
+      "Tầm quan trọng": 0.5051
     },
     {
       "Đặc trưng": "cat__Category_Set",
-      "Tầm quan trọng": 0.3041
+      "Tầm quan trọng": 0.2131
     },
     {
       "Đặc trưng": "cat__Category_Top",
-      "Tầm quan trọng": 0.0793
+      "Tầm quan trọng": 0.0832
     },
     {
       "Đặc trưng": "cat__Category_Western Dress",
-      "Tầm quan trọng": 0.073
+      "Tầm quan trọng": 0.0788
     },
     {
       "Đặc trưng": "num__log_qty",
-      "Tầm quan trọng": 0.0204
+      "Tầm quan trọng": 0.0215
     },
     {
       "Đặc trưng": "cat__Size_6XL",
-      "Tầm quan trọng": 0.0183
+      "Tầm quan trọng": 0.0187
     },
     {
       "Đặc trưng": "cat__Category_Bottom",
-      "Tầm quan trọng": 0.0155
-    },
-    {
-      "Đặc trưng": "cat__Size_5XL",
-      "Tầm quan trọng": 0.0144
+      "Tầm quan trọng": 0.0179
     },
     {
       "Đặc trưng": "num__month",
-      "Tầm quan trọng": 0.0141
+      "Tầm quan trọng": 0.0146
+    },
+    {
+      "Đặc trưng": "cat__Size_5XL",
+      "Tầm quan trọng": 0.0137
     },
     {
       "Đặc trưng": "cat__Size_4XL",
-      "Tầm quan trọng": 0.0105
+      "Tầm quan trọng": 0.0107
     },
     {
       "Đặc trưng": "cat__Category_Blouse",
-      "Tầm quan trọng": 0.0069
+      "Tầm quan trọng": 0.0077
     },
     {
       "Đặc trưng": "cat__Category_Ethnic Dress",
-      "Tầm quan trọng": 0.0049
+      "Tầm quan trọng": 0.0048
     },
     {
       "Đặc trưng": "num__is_promoted",
-      "Tầm quan trọng": 0.0026
+      "Tầm quan trọng": 0.0025
     },
     {
-      "Đặc trưng": "num__day_of_week",
-      "Tầm quan trọng": 0.0014
+      "Đặc trưng": "cat__Size_Free",
+      "Tầm quan trọng": 0.0012
     },
     {
       "Đặc trưng": "cat__Category_Saree",

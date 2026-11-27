@@ -1,0 +1,34 @@
+10:29:33 | INFO  | ================================================================================
+10:29:33 | INFO  | BẮT ĐẦU CHẶNG 02: LÀM SẠCH DỮ LIỆU & TẠO 7 ĐẶC TRƯNG CHUẨN EDA
+10:29:33 | INFO  | ================================================================================
+10:29:33 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+10:29:33 | INFO  | --- [BƯỚC 1/5]: LÀM SẠCH DỮ LIỆU THÔ, CẮT 15 CỘT THỪA & KHỬ TRÙNG LẶP ---
+10:29:33 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô từ Amazon Sale Report.csv
+10:29:34 | INFO  | ✔ XONG: Nạp dữ liệu thô từ Amazon Sale Report.csv (0.81s)
+10:29:34 | INFO  |   • Dữ liệu thô ban đầu: 128,975 dòng (24 cột).
+10:29:34 | INFO  | ▶ BẮT ĐẦU: Lọc đơn hủy, đơn lỗi/0 đồng, giữ 9 cột sạch, khử trùng lặp và điền khuyết
+10:29:35 | INFO  | ✔ XONG: Lọc đơn hủy, đơn lỗi/0 đồng, giữ 9 cột sạch, khử trùng lặp và điền khuyết (1.14s)
+10:29:35 | INFO  |   • Loại đơn hủy (Cancelled): 18,332 dòng.
+10:29:35 | INFO  |   • Loại đơn thiếu/<=0 Amount hoặc Qty: 2,572 dòng.
+10:29:35 | INFO  |   • Loại dòng trùng lặp: 5,223 dòng.
+10:29:35 | INFO  |   ✓ Dữ liệu sạch còn lại: 102,848 dòng (9 cột).
+10:29:35 | INFO  | --- [BƯỚC 2/5]: TẠO 7 ĐẶC TRƯNG NGHIỆP VỤ ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Tạo log_qty, month (bỏ thứ trong tuần), is_promoted, is_b2b và state_grouped
+10:29:35 | INFO  | ✔ XONG: Tạo log_qty, month (bỏ thứ trong tuần), is_promoted, is_b2b và state_grouped (0.19s)
+10:29:35 | INFO  |   • Đã trích xuất 7 đặc trưng đầu vào: log_qty, month, is_promoted, is_b2b, Category, Size, state_grouped.
+10:29:35 | INFO  | --- [BƯỚC 3/5]: KIỂM TRA ĐA CỘNG TUYẾN & CHIA TRAIN/TEST 80/20 ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Quét các cặp đặc trưng số tương quan cao (|r| > 0.6)
+10:29:35 | INFO  | ✔ XONG: Quét các cặp đặc trưng số tương quan cao (|r| > 0.6) (0.01s)
+10:29:35 | INFO  |   ✓ Không có cặp đặc trưng số nào vượt ngưỡng |r| > 0.6 (toàn bộ 4 biến số độc lập).
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Chia Train/Test 80/20 và lấy log1p cho biến mục tiêu Amount
+10:29:35 | INFO  | ✔ XONG: Chia Train/Test 80/20 và lấy log1p cho biến mục tiêu Amount (0.02s)
+10:29:35 | INFO  |   • Train: 82,278 mẫu (80%) | Test: 20,570 mẫu (20%) | Số đặc trưng: 7.
+10:29:35 | INFO  |   • Doanh số TB: Train=664.75 INR | Test=668.82 INR | Trùng lặp Train/Test=0.
+10:29:35 | INFO  | --- [BƯỚC 4/5]: CHUẨN HÓA SỐ & MÃ HÓA PHÂN LOẠI (FIT TRÊN TRAIN) ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Khớp ColumnTransformer (StandardScaler + OneHotEncoder) trên tập Train
+10:29:35 | INFO  | ✔ XONG: Khớp ColumnTransformer (StandardScaler + OneHotEncoder) trên tập Train (0.14s)
+10:29:35 | INFO  |   • Ma trận đầu vào cho mô hình: 35 cột (4 số + 31 cột nhị phân One-Hot).
+10:29:35 | INFO  | --- [BƯỚC 5/5]: LƯU DỮ LIỆU ĐÃ XỬ LÝ & BỘ TIỀN XỬ LÝ ---
+10:29:35 | INFO  | ▶ BẮT ĐẦU: Xuất train.csv, test.csv, train_test_data.joblib và preprocessor.joblib
+10:29:35 | INFO  | ✔ XONG: Xuất train.csv, test.csv, train_test_data.joblib và preprocessor.joblib (0.30s)
+10:29:35 | INFO  | HOÀN THÀNH CHẶNG 02 TRONG 2.64s.

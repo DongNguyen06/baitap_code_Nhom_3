@@ -99,31 +99,31 @@
         <span class="badge badge-success">CHẶNG 02: LÀM SẠCH DỮ LIỆU &amp; TẠO ĐẶC TRƯNG</span>
         <h1>Báo Cáo Tiền Xử Lý &amp; Dây Chuyền Tạo Đặc Trưng</h1>
         <p style="color:var(--text-muted); font-size:14px;">
-            Biến dữ liệu thô thành bảng đầu vào sạch (42 cột số) và chia tập Train/Test 80/20 không rò rỉ dữ liệu.
-            <br><em>Cập nhật: 2026-11-24 12:34:11 (2.81s).</em>
+            Thực thi lọc bỏ 15 cột vô ích theo bằng chứng EDA, tạo 7 đặc trưng sạch (35 cột số sau mã hóa) và chia Train/Test 80/20 không rò rỉ.
+            <br><em>Cập nhật: 2026-11-27 10:29:35 (2.64s).</em>
         </p>
     </div>
 
     <div class="stats-grid">
         <div class="stat-card">
             <div class="title">Dữ liệu sạch</div>
-            <div class="value">102,852</div>
+            <div class="value">102,848</div>
             <div class="desc">Giữ 79.7% từ 128,975 dòng gốc</div>
         </div>
         <div class="stat-card">
             <div class="title">Tập Train (80%)</div>
-            <div class="value">82,281</div>
-            <div class="desc">Doanh số TB: 665.20 INR</div>
+            <div class="value">82,278</div>
+            <div class="desc">Doanh số TB: 664.75 INR</div>
         </div>
         <div class="stat-card">
             <div class="title">Tập Test (20%)</div>
-            <div class="value">20,571</div>
-            <div class="desc">Doanh số TB: 666.94 INR</div>
+            <div class="value">20,570</div>
+            <div class="desc">Doanh số TB: 668.82 INR</div>
         </div>
         <div class="stat-card">
             <div class="title">Đầu vào sau biến đổi</div>
-            <div class="value">42 cột</div>
-            <div class="desc">5 số + 37 cột nhị phân One-Hot</div>
+            <div class="value">35 cột</div>
+            <div class="desc">4 số + 31 cột nhị phân One-Hot</div>
         </div>
     </div>
 
@@ -135,41 +135,57 @@
                 <tr><td>Dữ liệu thô ban đầu</td><td>128,975</td><td>100.0%</td><td>Tệp gốc <code>Amazon Sale Report.csv</code> (24 cột)</td></tr>
                 <tr><td>Loại đơn bị hủy (Cancelled)</td><td>-18,332</td><td>14.21%</td><td>Đơn hủy không tạo doanh thu thật</td></tr>
                 <tr><td>Loại đơn thiếu / &le; 0 (Amount, Qty)</td><td>-2,572</td><td>1.99%</td><td>Đơn lỗi hoặc hàng tặng 0 đồng</td></tr>
-                <tr><td>Loại bản ghi trùng lặp</td><td>-5,219</td><td>4.05%</td><td>Khử trùng lặp trước khi chia tập để tránh lặp mẫu giữa Train và Test</td></tr>
-                <tr style="background:#f0fdf4; font-weight:600;"><td>Dữ liệu sạch còn lại</td><td>102,852</td><td>79.75%</td><td>Điền khuyết theo từng dòng (<code>No_Promotion</code>, <code>Unshipped</code>, <code>Other</code>) — không rò rỉ</td></tr>
+                <tr><td>Loại bản ghi trùng lặp</td><td>-5,223</td><td>4.05%</td><td>Khử trùng lặp trước khi chia tập để tránh lặp mẫu giữa Train và Test</td></tr>
+                <tr style="background:#f0fdf4; font-weight:600;"><td>Dữ liệu sạch còn lại</td><td>102,848</td><td>79.74%</td><td>Điền khuyết theo từng dòng (<code>No_Promotion</code>, <code>Other</code>) — không rò rỉ</td></tr>
             </tbody>
         </table>
     </div>
 
     <div class="card">
-        <h2>2. Danh Sách 11 Đặc Trưng Đầu Vào &amp; Biến Đầu Ra</h2>
-        <p style="font-size:13.8px;">Từ 12 cột sạch, bỏ <code>Status</code> (đã lọc xong), lấy <code>Amount</code> làm biến đầu ra (nén <code>log1p(Amount)</code> lúc học), và trích xuất đúng <strong>11 cột đầu vào</strong>:</p>
+        <h2>2. Quyết Định Lọc Bỏ Cột Không Có Tác Dụng (Giữ 9 &amp; Loại 15 Cột)</h2>
+        <p style="font-size:13.8px; margin-bottom:8px;">Dựa trực tiếp trên bằng chứng khám phá nguyên bản ở Chặng 1, hệ thống loại bỏ <strong>15 cột thuộc 5 nhóm</strong> và giữ lại đúng <strong>9 cột có ích</strong>:</p>
+        <ul>
+            <li><strong>Hằng số / rác / trùng thông tin (5 cột):</strong> <code>currency</code>, <code>ship-country</code>, <code>Unnamed: 22</code>, <code>fulfilled-by</code>, <code>Sales Channel </code>.</li>
+            <li><strong>Mã định danh thuần túy (2 cột):</strong> <code>index</code> và <code>Order ID</code>.</li>
+            <li><strong>Mã sản phẩm quá chi tiết (3 cột):</strong> <code>SKU</code>, <code>ASIN</code>, <code>Style</code> (đã có <code>Category</code> và <code>Size</code> đại diện).</li>
+            <li><strong>Địa chỉ quá vụn (2 cột):</strong> <code>ship-city</code> và <code>ship-postal-code</code> (đã có <code>ship-state</code> đại diện).</li>
+            <li><strong>Không tạo chênh lệch giá trị đơn / trùng lặp / sau đặt hàng (3 cột):</strong> <code>Fulfilment</code> (&eta;&sup2; &approx; 0), <code>ship-service-level</code> (trùng &gt;99% với <code>Fulfilment</code>), <code>Courier Status</code> (trạng thái sau đặt hàng, &eta;&sup2; &approx; 0).</li>
+        </ul>
+        <table>
+            <thead><tr><th>Tên cột gốc</th><th>Quyết định</th><th>Nhóm / Vai trò</th><th>Lý do &amp; Cách xử lý</th></tr></thead>
+            <tbody><tr><td><code>index</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Mã định danh</td><td>Chỉ là số thứ tự dòng, không mang quy luật dự đoán</td></tr><tr><td><code>Order ID</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Mã định danh</td><td>Mã từng đơn hàng gần như duy nhất, không dùng cho đơn mới</td></tr><tr><td><code>Date</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Đặc trưng đầu vào</td><td>Chỉ tách tháng (month) vì doanh số biến động theo tháng; không tách thứ vì 7 thứ phẳng lì</td></tr><tr><td><code>Status</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ (chỉ để lọc)</span></td><td>Làm sạch</td><td>Dùng để lọc bỏ các đơn bị hủy (Cancelled) rồi bỏ khỏi đầu vào</td></tr><tr><td><code>Fulfilment</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Không tạo chênh lệch giá trị đơn</td><td>Doanh số TB Amazon (649.5) ≈ Merchant (646.5 INR), η² ≈ 0.0000</td></tr><tr><td><code>Sales Channel </code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Hằng số / rác / trùng thông tin</td><td>100% đơn có doanh số đều là &#x27;Amazon.in&#x27;</td></tr><tr><td><code>ship-service-level</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Không tạo chênh lệch giá trị đơn</td><td>Trùng tới &gt;99% với Fulfilment (Amazon↔Expedited, Merchant↔Standard), η² ≈ 0</td></tr><tr><td><code>Style</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Mã sản phẩm quá chi tiết</td><td>Hơn 1.300 mã kiểu dáng lẻ; đã có Category đại diện</td></tr><tr><td><code>SKU</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Mã sản phẩm quá chi tiết</td><td>Hơn 7.000 mã rời rạc; đã có Category và Size đại diện</td></tr><tr><td><code>Category</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Đặc trưng đầu vào</td><td>Ngành hàng thời trang — yếu tố tạo chênh lệch giá trị đơn mạnh nhất (η² cao nhất)</td></tr><tr><td><code>Size</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Đặc trưng đầu vào</td><td>Kích cỡ trang phục (cỡ đại 4XL–6XL có doanh số TB cao hơn rõ rệt)</td></tr><tr><td><code>ASIN</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Mã sản phẩm quá chi tiết</td><td>Hơn 7.000 mã sàn Amazon; trùng cấp với Category và Size</td></tr><tr><td><code>Courier Status</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Không tạo chênh lệch giá trị đơn</td><td>Trạng thái bàn giao sau khi đặt đơn, η² ≈ 0.0005, trên 99% đơn sạch là Shipped</td></tr><tr><td><code>Qty</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Đặc trưng đầu vào</td><td>Số lượng đặt mua (lọc Qty &gt; 0 rồi nén log1p thành log_qty ở Chặng 2)</td></tr><tr><td><code>currency</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Hằng số / rác / trùng thông tin</td><td>Chỉ có 1 giá trị duy nhất là &#x27;INR&#x27;, không giúp phân biệt đơn</td></tr><tr><td><code>Amount</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Biến mục tiêu</td><td>Doanh số thực tế (INR) — lọc &gt; 0 rồi nén log1p khi huấn luyện ở Chặng 2</td></tr><tr><td><code>ship-city</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Địa chỉ quá vụn</td><td>Gần 9.000 tên thành phố viết không đồng nhất; đã có ship-state</td></tr><tr><td><code>ship-state</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Đặc trưng đầu vào</td><td>Bang nhận hàng (chuẩn hóa chữ hoa, điền &#x27;Other&#x27;, gom Top 10 bang + &#x27;Other&#x27;)</td></tr><tr><td><code>ship-postal-code</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Địa chỉ quá vụn</td><td>Hơn 9.400 mã bưu chính quá nhỏ lẻ; đã có ship-state</td></tr><tr><td><code>ship-country</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Hằng số / rác / trùng thông tin</td><td>Chỉ có 1 giá trị duy nhất là &#x27;IN&#x27; (Ấn Độ)</td></tr><tr><td><code>promotion-ids</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Đặc trưng đầu vào</td><td>Đơn có mã KM cao hơn đơn trống ~75 INR → rút thành cờ nhị phân 0/1 (is_promoted)</td></tr><tr><td><code>B2B</code></td><td><span class='badge badge-success' style='margin:0;'>Giữ</span></td><td>Đặc trưng đầu vào</td><td>Phân biệt đơn khách doanh nghiệp sỉ vs khách lẻ → đổi bool sang cờ 0/1 (is_b2b)</td></tr><tr><td><code>fulfilled-by</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Hằng số / rác / trùng thông tin</td><td>Trống gần 70% và trùng 100% với Fulfilment = Merchant</td></tr><tr><td><code>Unnamed: 22</code></td><td><span class='badge badge-danger' style='margin:0;'>Loại</span></td><td>Hằng số / rác / trùng thông tin</td><td>Cột rác từ tệp gốc (chỉ có False hoặc trống)</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Danh Sách 7 Đặc Trưng Đầu Vào &amp; Biến Đầu Ra</h2>
+        <p style="font-size:13.8px;">Từ 9 cột sạch, bỏ <code>Status</code> (đã lọc đơn hủy xong), lấy <code>Amount</code> làm biến đầu ra (nén <code>log1p(Amount)</code> lúc học), và trích xuất đúng <strong>7 đặc trưng đầu vào</strong> (từ <code>Date</code> chỉ tách <code>month</code>, không tách thứ trong tuần):</p>
         <table>
             <thead><tr><th>Tên đặc trưng</th><th>Loại</th><th>Ý nghĩa ngắn gọn</th></tr></thead>
-            <tbody><tr><td><code>log_qty</code></td><td>Biến số</td><td>Log của số lượng sản phẩm log(1 + Qty), giúp tuyến tính với log(Amount)</td></tr><tr><td><code>month</code></td><td>Biến số</td><td>Tháng đặt hàng (tháng 3, 4, 5, 6)</td></tr><tr><td><code>day_of_week</code></td><td>Biến số</td><td>Thứ trong tuần (0: Thứ Hai đến 6: Chủ Nhật)</td></tr><tr><td><code>is_promoted</code></td><td>Nhị phân (0/1)</td><td>1 nếu đơn có mã khuyến mãi, 0 nếu không</td></tr><tr><td><code>is_b2b</code></td><td>Nhị phân (0/1)</td><td>1 nếu là khách doanh nghiệp mua sỉ, 0 nếu khách lẻ</td></tr><tr><td><code>Category</code></td><td>Phân loại</td><td>Ngành hàng thời trang (Set, kurta, Western Dress, Top...)</td></tr><tr><td><code>Size</code></td><td>Phân loại</td><td>Kích cỡ sản phẩm (XS, S, M, L, XL, XXL, 3XL...)</td></tr><tr><td><code>Fulfilment</code></td><td>Phân loại</td><td>Bên xử lý đơn (Amazon hay Merchant tự giao)</td></tr><tr><td><code>ship-service-level</code></td><td>Phân loại</td><td>Gói giao hàng (Standard hay Expedited)</td></tr><tr><td><code>Courier Status</code></td><td>Phân loại</td><td>Trạng thái bàn giao bưu tá (Shipped hay Unshipped)</td></tr><tr><td><code>state_grouped</code></td><td>Phân loại</td><td>Top 10 bang có doanh thu cao nhất hoặc nhóm &#x27;Other&#x27;</td></tr></tbody>
+            <tbody><tr><td><code>log_qty</code></td><td>Biến số</td><td>Log của số lượng đặt mua log(1 + Qty), đồng bộ thang đo tuyến tính với log(Amount)</td></tr><tr><td><code>month</code></td><td>Biến số</td><td>Tháng đặt hàng (3, 4, 5, 6) tách từ cột Date (không tách thứ vì 7 thứ phẳng lì)</td></tr><tr><td><code>is_promoted</code></td><td>Nhị phân (0/1)</td><td>1 nếu đơn có mã khuyến mãi (promotion-ids), 0 nếu không</td></tr><tr><td><code>is_b2b</code></td><td>Nhị phân (0/1)</td><td>1 nếu là đơn doanh nghiệp mua sỉ (B2B), 0 nếu khách lẻ</td></tr><tr><td><code>Category</code></td><td>Phân loại</td><td>Ngành hàng thời trang (9 nhóm: Set, kurta, Western Dress, Top...)</td></tr><tr><td><code>Size</code></td><td>Phân loại</td><td>Kích cỡ sản phẩm (11 nhóm: XS, S, M, L, XL, 4XL–6XL, Free...)</td></tr><tr><td><code>state_grouped</code></td><td>Phân loại</td><td>Top 10 bang có doanh thu cao nhất (chuẩn hóa chữ hoa) hoặc nhóm &#x27;Other&#x27;</td></tr></tbody>
         </table>
         <div class="highlight-box">
             <div class="highlight-title">Vì sao biến đổi đồng thời log1p(Amount) và log1p(Qty)?</div>
-            Vì <strong>Doanh số = Số lượng &times; Đơn giá</strong>. Khi lấy log cho doanh số thì cũng nên lấy log cho số lượng (<code>log_qty = log(1 + Qty)</code>) để quan hệ giữa số lượng và doanh số trở thành đường thẳng, tránh sai số tăng vọt khi đơn đặt nhiều sản phẩm.
+            Vì <strong>Doanh số = Số lượng &times; Đơn giá</strong>. Khi nén doanh số bằng <code>log1p(Amount)</code> để thu hẹp đuôi lệch phải thì nén đồng bộ số lượng bằng <code>log_qty = log(1 + Qty)</code> giúp quan hệ giữa số lượng và doanh số trở thành tuyến tính, tránh sai số tăng vọt khi đơn đặt nhiều sản phẩm.
         </div>
         <div class="note-box">
-            <strong>Kiểm tra trùng lặp thông tin (tương quan |r| &gt; 0.6):</strong>
-            <ul><li><code>day_of_week - is_weekend (|r|=0.80)</code></li></ul>
-            Đã chủ động bỏ <code>is_weekend</code> và chỉ giữ <code>day_of_week</code>.
+            <strong>Kiểm tra đa cộng tuyến giữa các đặc trưng số (|r| &gt; 0.6):</strong>
+            <ul><li>Không có cặp đặc trưng số nào vượt ngưỡng tương quan <code>|r| &gt; 0.6</code> — toàn bộ các đặc trưng số giữ lại đều độc lập thông tin.</li></ul>
+            Vì Chặng 1 đã loại bỏ các yếu tố phẳng lì/trùng lặp ngay từ đầu (không tạo <code>day_of_week</code> hay <code>is_weekend</code>), không phát sinh đa cộng tuyến.
         </div>
     </div>
 
     <div class="card">
-        <h2>3. Chia Tập 80/20 &amp; Bộ Tiền Xử Lý (Chống Rò Rỉ Dữ Liệu)</h2>
+        <h2>4. Chia Tập 80/20 &amp; Bộ Tiền Xử Lý (Chống Rò Rỉ Dữ Liệu)</h2>
         <ul>
-            <li><strong>Chia tập độc lập:</strong> 80% Train (82,281 đơn) và 20% Test (20,571 đơn), số mẫu giao nhau = <strong>0</strong>.</li>
-            <li><strong>Chỉ học tham số chuẩn hóa trên Train:</strong> <code>StandardScaler</code> (cho 5 biến số) và <code>OneHotEncoder</code> (cho 6 biến phân loại) chỉ gọi <code>.fit()</code> trên <code>X_train</code>, sau đó áp dụng <code>.transform()</code> lên <code>X_test</code>, tạo ra ma trận đầu vào <strong>42 cột số</strong>.</li>
+            <li><strong>Chia tập độc lập:</strong> 80% Train (82,278 đơn) và 20% Test (20,570 đơn), số mẫu giao nhau = <strong>0</strong>.</li>
+            <li><strong>Chỉ học tham số chuẩn hóa trên Train:</strong> <code>StandardScaler</code> (cho 4 biến số) và <code>OneHotEncoder</code> (cho 3 biến phân loại) chỉ gọi <code>.fit()</code> trên <code>X_train</code>, sau đó áp dụng <code>.transform()</code> lên <code>X_test</code>, tạo ra ma trận đầu vào <strong>35 cột số</strong>.</li>
         </ul>
         <table>
             <thead><tr><th>Tệp bàn giao</th><th>Đường dẫn thực tế</th><th>Công dụng</th></tr></thead>
             <tbody>
-                <tr><td><code>clean_amazon_sales.csv</code></td><td><code>data/processed/clean_amazon_sales.csv</code></td><td>Bảng dữ liệu sạch (102,852 dòng x 12 cột)</td></tr>
-                <tr><td><code>train.csv</code> &amp; <code>test.csv</code></td><td><code>data/processed/train.csv</code>, <code>test.csv</code></td><td>Bảng 11 cột đầu vào + cột doanh số <code>Amount</code> để xem trực tiếp</td></tr>
+                <tr><td><code>clean_amazon_sales.csv</code></td><td><code>data/processed/clean_amazon_sales.csv</code></td><td>Bảng dữ liệu sạch (102,848 dòng x 9 cột)</td></tr>
+                <tr><td><code>train.csv</code> &amp; <code>test.csv</code></td><td><code>data/processed/train.csv</code>, <code>test.csv</code></td><td>Bảng 7 cột đầu vào + cột doanh số <code>Amount</code> để xem trực tiếp</td></tr>
                 <tr><td><code>train_test_data.joblib</code></td><td><code>data/processed/train_test_data.joblib</code></td><td>Gói dữ liệu Train/Test nạp nhanh cho Chặng 3 và Chặng 4</td></tr>
                 <tr><td><code>preprocessor.joblib</code></td><td><code>models/saved_models/preprocessor.joblib</code></td><td>Bộ chuẩn hóa &amp; mã hóa đã khớp trên Train dùng cho dự đoán mới</td></tr>
             </tbody>

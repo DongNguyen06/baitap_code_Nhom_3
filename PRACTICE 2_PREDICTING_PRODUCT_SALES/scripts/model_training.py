@@ -4,6 +4,7 @@ và tinh chỉnh siêu tham số qua GridSearchCV.
 """
 from pathlib import Path
 import sys
+import time
 from typing import Dict, Any, Optional, Union
 import joblib
 import numpy as np
@@ -82,13 +83,22 @@ def build_training_pipelines(
     return pipelines
 
 
+def _log_progress(logger: Optional[Any], message: str) -> None:
+    """Ghi tiến độ huấn luyện ra logger (nếu chạy script) hoặc stdout (nếu chạy notebook)."""
+    if logger is not None:
+        logger.info(message)
+    else:
+        print(message)
+
+
 def evaluate_cv_models(
     pipelines: Dict[str, Pipeline],
     X_train: pd.DataFrame,
     y_train: pd.Series,
     cv: int = 5,
     sample_size: Optional[int] = None,
-    random_state: int = 42
+    random_state: int = 42,
+    logger: Optional[Any] = None
 ) -> pd.DataFrame:
     """
     Đánh giá kiểm định chéo K-Fold CV với đầy đủ 5 độ đo (R2, RMSE, MAE, MSE, MAPE)
@@ -103,8 +113,13 @@ def evaluate_cv_models(
 
     kf = KFold(n_splits=cv, shuffle=True, random_state=random_state)
     records = []
+    total_models = len(pipelines)
 
-    for name, pipe in pipelines.items():
+    for idx, (name, pipe) in enumerate(pipelines.items(), 1):
+        t_model = time.time()
+        if total_models > 1:
+            _log_progress(logger, f"  [{idx}/{total_models}] Đang chạy {cv}-Fold CV mặc định cho {name} ({len(X_eval):,} mẫu)...")
+
         r2_list, rmse_list, mae_list, mse_list, mape_list = [], [], [], [], []
 
         for tr_idx, va_idx in kf.split(X_eval):
@@ -129,14 +144,22 @@ def evaluate_cv_models(
             )
             mape_list.append(mape_val)
 
-        records.append({
+        row = {
             "Mô hình": name,
             "CV R2": round(float(np.mean(r2_list)), 4),
             "CV RMSE (INR)": round(float(np.mean(rmse_list)), 2),
             "CV MAE (INR)": round(float(np.mean(mae_list)), 2),
             "CV MSE": round(float(np.mean(mse_list)), 2),
             "CV MAPE (%)": round(float(np.mean(mape_list)), 2)
-        })
+        }
+        records.append(row)
+        if total_models > 1:
+            _log_progress(
+                logger,
+                f"  ✔ [{idx}/{total_models}] {name} xong ({time.time() - t_model:.2f}s) | "
+                f"CV R2={row['CV R2']:.4f}, RMSE={row['CV RMSE (INR)']:.2f} INR, "
+                f"MAE={row['CV MAE (INR)']:.2f} INR, MAPE={row['CV MAPE (%)']:.2f}%"
+            )
 
     return pd.DataFrame(records)
 
@@ -173,7 +196,8 @@ def tune_grid_search(
     models_dir: Optional[Union[str, Path]] = None,
     return_summary: bool = False,
     eval_cv: int = 5,
-    eval_sample_size: Optional[int] = None
+    eval_sample_size: Optional[int] = None,
+    logger: Optional[Any] = None
 ):
     """Dò siêu tham số tối ưu qua GridSearchCV (thang INR), chấm lại K-Fold CV đủ 5 độ đo và huấn luyện trên 100% Train."""
     if param_grids is None:
@@ -200,32 +224,54 @@ def tune_grid_search(
         "Random Forest Regressor": "random_forest.joblib"
     }
 
-    for name, pipe in pipelines.items():
+    total_models = len(pipelines)
+    for idx, (name, pipe) in enumerate(pipelines.items(), 1):
         grid = param_grids.get(name, {})
+        n_combos = 1 if grid else 0
+        for vals in grid.values():
+            n_combos *= len(vals)
+
+        t_gs = time.time()
         if grid:
-            gs = GridSearchCV(pipe, param_grid=grid, cv=kf, scoring=inr_scorer, n_jobs=1)
+            _log_progress(
+                logger,
+                f"  [{idx}/{total_models}] {name}: Bắt đầu GridSearchCV "
+                f"({n_combos} tổ hợp x {cv}-Fold = {n_combos * cv} lượt trên {len(X_sub):,} mẫu)..."
+            )
+            gs = GridSearchCV(pipe, param_grid=grid, cv=kf, scoring=inr_scorer, n_jobs=1, verbose=2)
             gs.fit(X_sub, y_sub)
             best_p = gs.best_params_
             pipe.set_params(**best_p)
         else:
             best_p = {}
+        clean_params = {k.replace("regressor__", ""): v for k, v in best_p.items()}
+        _log_progress(logger, f"    • GridSearchCV xong ({time.time() - t_gs:.2f}s) | Tham số tối ưu: {clean_params}")
 
         # Chấm lại K-Fold CV đủ 5 độ đo INR sau khi nạp bộ siêu tham số tối ưu (cùng mặt bằng so với Mục 1)
+        t_cv = time.time()
         post_cv_row = evaluate_cv_models(
             {name: pipe},
             X_train=X_train,
             y_train=y_train,
             cv=eval_cv,
             sample_size=eval_sample_size,
-            random_state=random_state
+            random_state=random_state,
+            logger=None
         ).iloc[0]
+        _log_progress(
+            logger,
+            f"    • {eval_cv}-Fold CV sau tối ưu ({time.time() - t_cv:.2f}s): "
+            f"R2={post_cv_row['CV R2']:.4f}, RMSE={post_cv_row['CV RMSE (INR)']:.2f} INR, "
+            f"MAE={post_cv_row['CV MAE (INR)']:.2f} INR, MAPE={post_cv_row['CV MAPE (%)']:.2f}%"
+        )
 
         # Huấn luyện chính thức trên toàn bộ 100% tập Train với bộ siêu tham số tốt nhất
+        t_fit = time.time()
         pipe.fit(X_train, y_train)
         tuned_models[name] = pipe
+        if name in file_map:
+            joblib.dump(pipe, save_dir / file_map[name])
 
-        # Chỉ hiển thị các siêu tham số đã đem dò tối ưu
-        clean_params = {k.replace("regressor__", ""): v for k, v in best_p.items()}
         summary_records.append({
             "Mô hình": name,
             "Best CV R2": float(post_cv_row["CV R2"]),
@@ -235,15 +281,10 @@ def tune_grid_search(
             "Best CV MAPE (%)": float(post_cv_row["CV MAPE (%)"]),
             "Siêu tham số tối ưu": clean_params
         })
-        print(
-            f"  ✓ [{name}] GridSearch xong | {eval_cv}-Fold CV sau tối ưu (INR): "
-            f"R2={post_cv_row['CV R2']:.4f}, RMSE={post_cv_row['CV RMSE (INR)']:.2f}, "
-            f"MAE={post_cv_row['CV MAE (INR)']:.2f}, MSE={post_cv_row['CV MSE']:.2f}, "
-            f"MAPE={post_cv_row['CV MAPE (%)']:.2f}% | Params: {clean_params}"
+        _log_progress(
+            logger,
+            f"  ✔ [{idx}/{total_models}] {name}: Huấn luyện 100% Train ({len(X_train):,} mẫu) & lưu xong ({time.time() - t_fit:.2f}s)."
         )
-
-        if name in file_map:
-            joblib.dump(pipe, save_dir / file_map[name])
 
     summary_df = pd.DataFrame(summary_records)
     if return_summary:

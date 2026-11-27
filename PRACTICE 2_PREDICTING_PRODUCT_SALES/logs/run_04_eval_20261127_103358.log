@@ -1,0 +1,25 @@
+10:33:58 | INFO  | ================================================================================
+10:33:58 | INFO  | BẮT ĐẦU CHẶNG 04: ĐÁNH GIÁ ĐỘC LẬP TRÊN TẬP KIỂM TRA (TEST SET)
+10:33:58 | INFO  | ================================================================================
+10:33:58 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+10:33:58 | INFO  | ▶ BẮT ĐẦU: Nạp tập Test từ train_test_data.joblib
+10:33:58 | INFO  | ✔ XONG: Nạp tập Test từ train_test_data.joblib (0.03s)
+10:33:58 | INFO  |   ✓ Tập Test: 20,570 mẫu (7 đặc trưng đầu vào).
+10:33:58 | INFO  | ▶ BẮT ĐẦU: Nạp 3 mô hình Scratch đã huấn luyện
+10:33:58 | INFO  | ✔ XONG: Nạp 3 mô hình Scratch đã huấn luyện (0.15s)
+10:33:58 | INFO  | ▶ BẮT ĐẦU: Đánh giá 3 mô hình trên 20,570 mẫu Test (đơn vị INR)
+10:33:59 | INFO  | ✔ XONG: Đánh giá 3 mô hình trên 20,570 mẫu Test (đơn vị INR) (1.17s)
+10:33:59 | INFO  | 
+--- BẢNG SO SÁNH 3 MÔ HÌNH TRÊN TẬP TEST (THANG INR) ---
+10:33:59 | INFO  |                 Mô hình     R2  RMSE (INR)  MAE (INR)      MSE  MAPE (%)
+10:33:59 | INFO  |       Linear Regression 0.4758      197.10     141.46 38846.73     20.92
+10:33:59 | INFO  | Decision Tree Regressor 0.4747      197.30     141.38 38928.98     20.90
+10:33:59 | INFO  | Random Forest Regressor 0.4807      196.18     140.67 38488.48     20.78
+10:33:59 | INFO  |   ✓ Mô hình tốt nhất (chọn tự động theo R2): Random Forest Regressor (R2 = 0.4807).
+10:33:59 | INFO  | ▶ BẮT ĐẦU: Đo tốc độ dự đoán của Random Forest Regressor
+10:33:59 | INFO  | ✔ XONG: Đo tốc độ dự đoán của Random Forest Regressor (0.06s)
+10:33:59 | INFO  |   ✓ Tốc độ dự đoán: 0.057 ms / đơn hàng.
+10:33:59 | INFO  |   ✓ Đã lưu best_model.joblib và metadata.json.
+10:33:59 | INFO  | ▶ BẮT ĐẦU: Vẽ và lưu 4 biểu đồ đánh giá vào docs/images/
+10:34:02 | INFO  | ✔ XONG: Vẽ và lưu 4 biểu đồ đánh giá vào docs/images/ (2.56s)
+10:34:02 | INFO  | HOÀN THÀNH CHẶNG 04 TRONG 4.32s.

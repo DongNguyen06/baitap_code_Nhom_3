@@ -38,8 +38,8 @@ from scripts.report_builder import build_report_02, build_index
 
 def main(raw_csv_path: str = None, clean_csv_path: str = None, extra_handler=None, logger=None) -> dict:
     """
-    Chặng 02: Làm sạch dữ liệu, tạo 11 đặc trưng đầu vào, chia Train/Test 80/20
-    và đóng gói bộ tiền xử lý ColumnTransformer (chỉ fit trên tập Train).
+    Chặng 02: Làm sạch dữ liệu (lọc bỏ 15 cột không có tác dụng, giữ 9 cột sạch), tạo 7 đặc trưng đầu vào,
+    chia Train/Test 80/20 và đóng gói bộ tiền xử lý ColumnTransformer (chỉ fit trên tập Train).
     """
     t_start = time.time()
 
@@ -49,7 +49,7 @@ def main(raw_csv_path: str = None, clean_csv_path: str = None, extra_handler=Non
         log_file = getattr(logger, "log_file", "")
 
     logger.info("=" * 80)
-    logger.info("BẮT ĐẦU CHẶNG 02: LÀM SẠCH DỮ LIỆU & TẠO ĐẶC TRƯNG")
+    logger.info("BẮT ĐẦU CHẶNG 02: LÀM SẠCH DỮ LIỆU & TẠO 7 ĐẶC TRƯNG CHUẨN EDA")
     logger.info("=" * 80)
     log_environment(logger, seed=RANDOM_SEED)
 
@@ -61,33 +61,35 @@ def main(raw_csv_path: str = None, clean_csv_path: str = None, extra_handler=Non
         hint=f"Tệp '{raw_path.name}' chưa có trong '{raw_path.parent}'."
     )
 
-    # 1. Làm sạch và khử trùng lặp
-    logger.info("--- [BƯỚC 1/5]: LÀM SẠCH DỮ LIỆU THÔ & KHỬ TRÙNG LẶP ---")
+    # 1. Làm sạch, cắt bỏ 15 cột thừa và khử trùng lặp
+    logger.info("--- [BƯỚC 1/5]: LÀM SẠCH DỮ LIỆU THÔ, CẮT 15 CỘT THỪA & KHỬ TRÙNG LẶP ---")
     with timed(logger, f"Nạp dữ liệu thô từ {raw_path.name}"):
         df_raw = pd.read_csv(raw_path, low_memory=False)
     logger.info(f"  • Dữ liệu thô ban đầu: {len(df_raw):,} dòng ({df_raw.shape[1]} cột).")
 
-    with timed(logger, "Lọc đơn hủy, đơn không hợp lệ, khử trùng lặp và điền khuyết"):
+    with timed(logger, "Lọc đơn hủy, đơn lỗi/0 đồng, giữ 9 cột sạch, khử trùng lặp và điền khuyết"):
         df_clean, cleaning_stats = clean_raw_sales_data(df_raw)
         clean_out.parent.mkdir(parents=True, exist_ok=True)
         df_clean.to_csv(clean_out, index=False)
     logger.info(f"  • Loại đơn hủy (Cancelled): {cleaning_stats['cancelled_removed']:,} dòng.")
-    logger.info(f"  • Loại đơn thiếu/âm Amount hoặc Qty: {cleaning_stats['invalid_amount_qty_removed']:,} dòng.")
+    logger.info(f"  • Loại đơn thiếu/<=0 Amount hoặc Qty: {cleaning_stats['invalid_amount_qty_removed']:,} dòng.")
     logger.info(f"  • Loại dòng trùng lặp: {cleaning_stats['duplicates_removed']:,} dòng.")
     logger.info(f"  ✓ Dữ liệu sạch còn lại: {cleaning_stats['clean_rows']:,} dòng ({df_clean.shape[1]} cột).")
 
-    # 2. Tạo đặc trưng nghiệp vụ
-    logger.info("--- [BƯỚC 2/5]: TẠO ĐẶC TRƯNG NGHIỆP VỤ ---")
-    with timed(logger, "Tạo đặc trưng log_qty, thời gian, khuyến mãi, B2B và nhóm bang"):
+    # 2. Tạo 7 đặc trưng nghiệp vụ khớp 100% bằng chứng EDA
+    logger.info("--- [BƯỚC 2/5]: TẠO 7 ĐẶC TRƯNG NGHIỆP VỤ ---")
+    with timed(logger, "Tạo log_qty, month (bỏ thứ trong tuần), is_promoted, is_b2b và state_grouped"):
         df_feat = extract_domain_features(df_clean)
-    logger.info("  • Đã tạo: log_qty, month, day_of_week, is_weekend, is_promoted, is_b2b, state_grouped.")
+    logger.info("  • Đã trích xuất 7 đặc trưng đầu vào: log_qty, month, is_promoted, is_b2b, Category, Size, state_grouped.")
 
-    # 3. Quét đa cộng tuyến và chia Train/Test 80/20
+    # 3. Kiểm tra đa cộng tuyến & chia Train/Test 80/20
     logger.info("--- [BƯỚC 3/5]: KIỂM TRA ĐA CỘNG TUYẾN & CHIA TRAIN/TEST 80/20 ---")
-    with timed(logger, "Quét các cặp biến số tương quan cao (|r| > 0.6)"):
+    with timed(logger, "Quét các cặp đặc trưng số tương quan cao (|r| > 0.6)"):
         collinear_pairs = detect_collinear_features(df_feat, threshold=0.6)
-    logger.info(f"  • Phát hiện {len(collinear_pairs)} cặp tương quan cao: {collinear_pairs}.")
-    logger.info("  • Loại bỏ 'is_weekend' do trùng lặp thông tin với 'day_of_week'.")
+    if collinear_pairs:
+        logger.info(f"  • Phát hiện {len(collinear_pairs)} cặp tương quan cao: {collinear_pairs}.")
+    else:
+        logger.info("  ✓ Không có cặp đặc trưng số nào vượt ngưỡng |r| > 0.6 (toàn bộ 4 biến số độc lập).")
 
     with timed(logger, "Chia Train/Test 80/20 và lấy log1p cho biến mục tiêu Amount"):
         X_train, X_test, y_train, y_test, y_train_raw, y_test_raw = split_train_test(
@@ -127,17 +129,13 @@ def main(raw_csv_path: str = None, clean_csv_path: str = None, extra_handler=Non
     total_duration = round(time.time() - t_start, 2)
 
     feature_descriptions = [
-        {"feature": "log_qty", "type": "Biến số", "description": "Log của số lượng sản phẩm log(1 + Qty), giúp tuyến tính với log(Amount)"},
-        {"feature": "month", "type": "Biến số", "description": "Tháng đặt hàng (tháng 3, 4, 5, 6)"},
-        {"feature": "day_of_week", "type": "Biến số", "description": "Thứ trong tuần (0: Thứ Hai đến 6: Chủ Nhật)"},
-        {"feature": "is_promoted", "type": "Nhị phân (0/1)", "description": "1 nếu đơn có mã khuyến mãi, 0 nếu không"},
-        {"feature": "is_b2b", "type": "Nhị phân (0/1)", "description": "1 nếu là khách doanh nghiệp mua sỉ, 0 nếu khách lẻ"},
-        {"feature": "Category", "type": "Phân loại", "description": "Ngành hàng thời trang (Set, kurta, Western Dress, Top...)"},
-        {"feature": "Size", "type": "Phân loại", "description": "Kích cỡ sản phẩm (XS, S, M, L, XL, XXL, 3XL...)"},
-        {"feature": "Fulfilment", "type": "Phân loại", "description": "Bên xử lý đơn (Amazon hay Merchant tự giao)"},
-        {"feature": "ship-service-level", "type": "Phân loại", "description": "Gói giao hàng (Standard hay Expedited)"},
-        {"feature": "Courier Status", "type": "Phân loại", "description": "Trạng thái bàn giao bưu tá (Shipped hay Unshipped)"},
-        {"feature": "state_grouped", "type": "Phân loại", "description": "Top 10 bang có doanh thu cao nhất hoặc nhóm 'Other'"}
+        {"feature": "log_qty", "type": "Biến số", "description": "Log của số lượng đặt mua log(1 + Qty), đồng bộ thang đo tuyến tính với log(Amount)"},
+        {"feature": "month", "type": "Biến số", "description": "Tháng đặt hàng (3, 4, 5, 6) tách từ cột Date (không tách thứ vì 7 thứ phẳng lì)"},
+        {"feature": "is_promoted", "type": "Nhị phân (0/1)", "description": "1 nếu đơn có mã khuyến mãi (promotion-ids), 0 nếu không"},
+        {"feature": "is_b2b", "type": "Nhị phân (0/1)", "description": "1 nếu là đơn doanh nghiệp mua sỉ (B2B), 0 nếu khách lẻ"},
+        {"feature": "Category", "type": "Phân loại", "description": "Ngành hàng thời trang (9 nhóm: Set, kurta, Western Dress, Top...)"},
+        {"feature": "Size", "type": "Phân loại", "description": "Kích cỡ sản phẩm (11 nhóm: XS, S, M, L, XL, 4XL–6XL, Free...)"},
+        {"feature": "state_grouped", "type": "Phân loại", "description": "Top 10 bang có doanh thu cao nhất (chuẩn hóa chữ hoa) hoặc nhóm 'Other'"}
     ]
 
     stage_data = {
@@ -177,7 +175,7 @@ def main(raw_csv_path: str = None, clean_csv_path: str = None, extra_handler=Non
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Chặng 02: Làm sạch dữ liệu & Tạo đặc trưng")
+    parser = argparse.ArgumentParser(description="Chặng 02: Làm sạch dữ liệu & Tạo 7 đặc trưng chuẩn EDA")
     parser.add_argument("--raw-csv", type=str, default=str(RAW_CSV), help="Đường dẫn tệp Amazon Sale Report.csv")
     parser.add_argument("--clean-csv", type=str, default=str(CLEAN_CSV), help="Đường dẫn lưu tệp dữ liệu sạch")
     args = parser.parse_args()
