@@ -257,17 +257,24 @@ def build_report_01() -> Path:
     f_st = gender_stats.get("Female", {})
     m_st = gender_stats.get("Male", {})
 
+    # Ý nghĩa tiếng Việt khách quan của 5 cột gốc (chưa đưa quyết định ở Mục 1 EDA)
+    p3_meanings = {
+        "CustomerID": "Mã định danh duy nhất của từng khách hàng",
+        "Gender": "Giới tính khách hàng (Female / Male)",
+        "Age": "Độ tuổi khách hàng (năm)",
+        "Annual Income (k$)": "Thu nhập hằng năm của khách hàng (đơn vị nghìn USD)",
+        "Spending Score (1-100)": "Điểm đánh giá mức độ chi tiêu tại trung tâm thương mại (thang 1–100)",
+    }
     audit_rows = []
     for item in audit_list:
-        badge_cls = "badge-warning" if "Loại bỏ" in item.get("decision", "") else "badge-success"
+        col_name = item.get("column", "")
         audit_rows.append(f"""
         <tr>
-            <td><code>{escape_html(item.get('column'))}</code></td>
-            <td>{escape_html(item.get('dtype'))}</td>
+            <td><code>{escape_html(col_name)}</code></td>
+            <td><code>{escape_html(item.get('dtype'))}</code></td>
             <td>{item.get('missing', 0)} ({item.get('missing_pct', 0.0)}%)</td>
             <td>{item.get('nunique', 0)}</td>
-            <td><span class="badge {badge_cls}" style="margin:0;">{escape_html(item.get('decision'))}</span></td>
-            <td>{escape_html(item.get('reason'))}</td>
+            <td>{escape_html(p3_meanings.get(col_name, ''))}</td>
         </tr>
         """)
 
@@ -325,17 +332,16 @@ def build_report_01() -> Path:
     </div>
 
     <div class="card">
-        <h2>1. Kiểm Toán Cấu Trúc 5 Cột &amp; Định Hướng Giữ / Bỏ</h2>
-        <p>Toàn bộ {n_samples} bản ghi đều đầy đủ giá trị và không bị trùng lặp. Dưới đây là quyết định xử lý cho từng cột ở bước tiếp theo:</p>
+        <h2>1. Khảo Sát 5 Cột Dữ Liệu Gốc &amp; Ý Nghĩa Từng Cột</h2>
+        <p>Toàn bộ {n_samples} bản ghi đều đầy đủ giá trị và không bị trùng lặp. Bảng dưới mô tả trạng thái khách quan của 5 cột gốc (quyết định giữ/loại và mã hóa từng cột được tổng hợp ở Chặng 2 sau khi phân tích biểu đồ):</p>
         <table>
             <thead>
                 <tr>
                     <th>Tên cột gốc</th>
-                    <th>Kiểu</th>
+                    <th>Kiểu dữ liệu</th>
                     <th>Khuyết thiếu</th>
-                    <th>Giá trị duy nhất</th>
-                    <th>Quyết định</th>
-                    <th>Lý do cụ thể</th>
+                    <th>Giá trị khác nhau</th>
+                    <th>Ý nghĩa</th>
                 </tr>
             </thead>
             <tbody>
@@ -343,9 +349,8 @@ def build_report_01() -> Path:
             </tbody>
         </table>
         <div class="note-box">
-            <strong>Kiểm tra ngoại lai theo quy tắc IQR (1.5 &times; IQR):</strong>
-            Chỉ cột <code>Annual Income (k$)</code> có {inc_st.get('outliers_count', 0)} điểm vượt ngưỡng trên ({outlier_text}).
-            Hai khách hàng này có mức chi tiêu hoàn toàn đối lập (18/100 và 83/100), là hành vi tiêu dùng thật nên <strong>giữ nguyên</strong>.
+            <strong>Quan sát nhanh ngoại lai theo quy tắc hộp IQR (1.5 &times; IQR):</strong>
+            Chỉ cột <code>Annual Income (k$)</code> có {inc_st.get('outliers_count', 0)} điểm vượt ngưỡng trên ({outlier_text}). Mức độ phù hợp của 2 điểm này sẽ được xem xét kỹ cùng biểu đồ phân tán ở bên dưới trước khi xử lý ở Chặng 2.
         </div>
     </div>
 
@@ -465,6 +470,29 @@ def build_report_02() -> Path:
         </tr>
         """)
 
+    # Bảng quyết định xử lý 5 cột gốc (chuyển từ Mục 1 EDA sang Chặng 2 FE cho đúng trình tự logic)
+    s1_fe = load_stage_result(1) or {}
+    p3_after_map = {
+        "CustomerID": "— (bỏ khỏi ma trận đặc trưng)",
+        "Gender": "Gender & Gender_Code (Female=0, Male=1)",
+        "Age": "Age (chuẩn hóa StandardScaler)",
+        "Annual Income (k$)": "Annual_Income (đổi tên gọn + StandardScaler)",
+        "Spending Score (1-100)": "Spending_Score (đổi tên gọn + StandardScaler)",
+    }
+    fe_col_rows = []
+    for item in s1_fe.get("column_audit", []):
+        col_name = item.get("column", "")
+        dec = item.get("decision", "")
+        badge_cls = "badge-warning" if "Loại bỏ" in dec else "badge-success"
+        fe_col_rows.append(f"""
+        <tr>
+            <td><code>{escape_html(col_name)}</code></td>
+            <td><span class="badge {badge_cls}" style="margin:0;">{escape_html(dec)}</span></td>
+            <td><code>{escape_html(p3_after_map.get(col_name, col_name))}</code></td>
+            <td>{escape_html(item.get('reason', ''))}</td>
+        </tr>
+        """)
+
     html_content = f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -553,7 +581,25 @@ def build_report_02() -> Path:
     </div>
 
     <div class="card">
-        <h2>2. Ba Không Gian Đặc Trưng Đưa Vào Khảo Sát</h2>
+        <h2>2. Quyết Định Xử Lý 5 Cột Gốc (Sau Khám Phá Chặng 1)</h2>
+        <p>Tổng hợp rõ thao tác giữ/loại, đổi tên gọn và mã hóa áp dụng lên từng cột ban đầu của tệp <code>Mall_Customers.csv</code>:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tên cột gốc</th>
+                    <th>Quyết định</th>
+                    <th>Tên / Trạng thái sau xử lý</th>
+                    <th>Lý do cụ thể</th>
+                </tr>
+            </thead>
+            <tbody>
+                {''.join(fe_col_rows)}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Ba Không Gian Đặc Trưng Đưa Vào Khảo Sát</h2>
         <p>Đề bài yêu cầu chuẩn hóa các biến tuổi, thu nhập và điểm chi tiêu; hệ thống xây dựng đủ 3 không gian để kiểm chứng định lượng ở Chặng 3:</p>
         <table>
             <thead>
@@ -571,7 +617,7 @@ def build_report_02() -> Path:
     </div>
 
     <div class="card">
-        <h2>3. Kết Quả Chuẩn Hóa Thang Đo (StandardScaler)</h2>
+        <h2>4. Kết Quả Chuẩn Hóa Thang Đo (StandardScaler)</h2>
         <p>Đưa các đặc trưng về trung bình 0 và độ lệch chuẩn 1 để biến có miền giá trị lớn không lấn át biến có miền nhỏ khi đo khoảng cách Euclidean:</p>
         <table>
             <thead>

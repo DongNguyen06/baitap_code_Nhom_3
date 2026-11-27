@@ -248,7 +248,60 @@
     </div>
 
     <div class="card">
-        <h2>2. Ba Không Gian Đặc Trưng Đưa Vào Khảo Sát</h2>
+        <h2>2. Quyết Định Xử Lý 5 Cột Gốc (Sau Khám Phá Chặng 1)</h2>
+        <p>Tổng hợp rõ thao tác giữ/loại, đổi tên gọn và mã hóa áp dụng lên từng cột ban đầu của tệp <code>Mall_Customers.csv</code>:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tên cột gốc</th>
+                    <th>Quyết định</th>
+                    <th>Tên / Trạng thái sau xử lý</th>
+                    <th>Lý do cụ thể</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td><code>CustomerID</code></td>
+            <td><span class="badge badge-warning" style="margin:0;">Loại bỏ ở bước đặc trưng</span></td>
+            <td><code>— (bỏ khỏi ma trận đặc trưng)</code></td>
+            <td>Mã định danh duy nhất từ 1 đến 200, không phản ánh hành vi mua sắm</td>
+        </tr>
+        
+        <tr>
+            <td><code>Gender</code></td>
+            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; mã hóa nhị phân</span></td>
+            <td><code>Gender &amp; Gender_Code (Female=0, Male=1)</code></td>
+            <td>Phân loại Nam/Nữ đầy đủ 100%, chuyển sang 0/1 để khảo sát đa chiều</td>
+        </tr>
+        
+        <tr>
+            <td><code>Age</code></td>
+            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; chuẩn hóa thang đo</span></td>
+            <td><code>Age (chuẩn hóa StandardScaler)</code></td>
+            <td>Độ tuổi khách hàng (18-70), có xu hướng tương quan âm nhẹ với chi tiêu</td>
+        </tr>
+        
+        <tr>
+            <td><code>Annual Income (k$)</code></td>
+            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; chuẩn hóa thang đo</span></td>
+            <td><code>Annual_Income (đổi tên gọn + StandardScaler)</code></td>
+            <td>Thu nhập năm (15-137 k$); giữ nguyên 2 giá trị 137 k$ vì là khách thật</td>
+        </tr>
+        
+        <tr>
+            <td><code>Spending Score (1-100)</code></td>
+            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; chuẩn hóa thang đo</span></td>
+            <td><code>Spending_Score (đổi tên gọn + StandardScaler)</code></td>
+            <td>Điểm chi tiêu thang 1-100 do trung tâm thương mại chấm, phân bố rộng</td>
+        </tr>
+        
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Ba Không Gian Đặc Trưng Đưa Vào Khảo Sát</h2>
         <p>Đề bài yêu cầu chuẩn hóa các biến tuổi, thu nhập và điểm chi tiêu; hệ thống xây dựng đủ 3 không gian để kiểm chứng định lượng ở Chặng 3:</p>
         <table>
             <thead>
@@ -287,7 +340,7 @@
     </div>
 
     <div class="card">
-        <h2>3. Kết Quả Chuẩn Hóa Thang Đo (StandardScaler)</h2>
+        <h2>4. Kết Quả Chuẩn Hóa Thang Đo (StandardScaler)</h2>
         <p>Đưa các đặc trưng về trung bình 0 và độ lệch chuẩn 1 để biến có miền giá trị lớn không lấn át biến có miền nhỏ khi đo khoảng cách Euclidean:</p>
         <table>
             <thead>

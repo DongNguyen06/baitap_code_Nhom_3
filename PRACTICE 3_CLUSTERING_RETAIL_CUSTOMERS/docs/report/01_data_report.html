@@ -208,72 +208,65 @@
     </div>
 
     <div class="card">
-        <h2>1. Kiểm Toán Cấu Trúc 5 Cột &amp; Định Hướng Giữ / Bỏ</h2>
-        <p>Toàn bộ 200 bản ghi đều đầy đủ giá trị và không bị trùng lặp. Dưới đây là quyết định xử lý cho từng cột ở bước tiếp theo:</p>
+        <h2>1. Khảo Sát 5 Cột Dữ Liệu Gốc &amp; Ý Nghĩa Từng Cột</h2>
+        <p>Toàn bộ 200 bản ghi đều đầy đủ giá trị và không bị trùng lặp. Bảng dưới mô tả trạng thái khách quan của 5 cột gốc (quyết định giữ/loại và mã hóa từng cột được tổng hợp ở Chặng 2 sau khi phân tích biểu đồ):</p>
         <table>
             <thead>
                 <tr>
                     <th>Tên cột gốc</th>
-                    <th>Kiểu</th>
+                    <th>Kiểu dữ liệu</th>
                     <th>Khuyết thiếu</th>
-                    <th>Giá trị duy nhất</th>
-                    <th>Quyết định</th>
-                    <th>Lý do cụ thể</th>
+                    <th>Giá trị khác nhau</th>
+                    <th>Ý nghĩa</th>
                 </tr>
             </thead>
             <tbody>
                 
         <tr>
             <td><code>CustomerID</code></td>
-            <td>int64</td>
+            <td><code>int64</code></td>
             <td>0 (0.0%)</td>
             <td>200</td>
-            <td><span class="badge badge-warning" style="margin:0;">Loại bỏ ở bước đặc trưng</span></td>
-            <td>Mã định danh duy nhất từ 1 đến 200, không phản ánh hành vi mua sắm</td>
+            <td>Mã định danh duy nhất của từng khách hàng</td>
         </tr>
         
         <tr>
             <td><code>Gender</code></td>
-            <td>object</td>
+            <td><code>object</code></td>
             <td>0 (0.0%)</td>
             <td>2</td>
-            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; mã hóa nhị phân</span></td>
-            <td>Phân loại Nam/Nữ đầy đủ 100%, chuyển sang 0/1 để khảo sát đa chiều</td>
+            <td>Giới tính khách hàng (Female / Male)</td>
         </tr>
         
         <tr>
             <td><code>Age</code></td>
-            <td>int64</td>
+            <td><code>int64</code></td>
             <td>0 (0.0%)</td>
             <td>51</td>
-            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; chuẩn hóa thang đo</span></td>
-            <td>Độ tuổi khách hàng (18-70), có xu hướng tương quan âm nhẹ với chi tiêu</td>
+            <td>Độ tuổi khách hàng (năm)</td>
         </tr>
         
         <tr>
             <td><code>Annual Income (k$)</code></td>
-            <td>int64</td>
+            <td><code>int64</code></td>
             <td>0 (0.0%)</td>
             <td>64</td>
-            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; chuẩn hóa thang đo</span></td>
-            <td>Thu nhập năm (15-137 k$); giữ nguyên 2 giá trị 137 k$ vì là khách thật</td>
+            <td>Thu nhập hằng năm của khách hàng (đơn vị nghìn USD)</td>
         </tr>
         
         <tr>
             <td><code>Spending Score (1-100)</code></td>
-            <td>int64</td>
+            <td><code>int64</code></td>
             <td>0 (0.0%)</td>
             <td>84</td>
-            <td><span class="badge badge-success" style="margin:0;">Giữ &amp; chuẩn hóa thang đo</span></td>
-            <td>Điểm chi tiêu thang 1-100 do trung tâm thương mại chấm, phân bố rộng</td>
+            <td>Điểm đánh giá mức độ chi tiêu tại trung tâm thương mại (thang 1–100)</td>
         </tr>
         
             </tbody>
         </table>
         <div class="note-box">
-            <strong>Kiểm tra ngoại lai theo quy tắc IQR (1.5 &times; IQR):</strong>
-            Chỉ cột <code>Annual Income (k$)</code> có 2 điểm vượt ngưỡng trên (<code>CustomerID=199</code> (Male, 32 tuổi, thu nhập $137k, điểm chi tiêu 18/100); <code>CustomerID=200</code> (Male, 30 tuổi, thu nhập $137k, điểm chi tiêu 83/100)).
-            Hai khách hàng này có mức chi tiêu hoàn toàn đối lập (18/100 và 83/100), là hành vi tiêu dùng thật nên <strong>giữ nguyên</strong>.
+            <strong>Quan sát nhanh ngoại lai theo quy tắc hộp IQR (1.5 &times; IQR):</strong>
+            Chỉ cột <code>Annual Income (k$)</code> có 2 điểm vượt ngưỡng trên (<code>CustomerID=199</code> (Male, 32 tuổi, thu nhập $137k, điểm chi tiêu 18/100); <code>CustomerID=200</code> (Male, 30 tuổi, thu nhập $137k, điểm chi tiêu 83/100)). Mức độ phù hợp của 2 điểm này sẽ được xem xét kỹ cùng biểu đồ phân tán ở bên dưới trước khi xử lý ở Chặng 2.
         </div>
     </div>
 
