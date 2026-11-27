@@ -1,82 +1,95 @@
+"""
+Chặng 03: Huấn luyện, kiểm định chéo 5-Fold CV (5 độ đo) & tìm siêu tham số cho MLP PyTorch và 3 mô hình Scratch.
+Tuyệt đối không nạp hay chạm tập Test ở Chặng 3 để chống rò rỉ dữ liệu 100%.
+"""
 from datetime import datetime
 import json
 import logging
 from pathlib import Path
 import sys
 import time
-import numpy as np
+import joblib
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from scripts.common import (
-    PROCESSED_DIR, SAVED_MODELS_DIR, LOGS_DIR,
-    save_stage_result, require_files
+    LOGS_DIR,
+    MLP_MODEL_PATH,
+    RANDOM_STATE,
+    TRAIN_TEST_JOBLIB,
+    require_files,
+    save_stage_result,
 )
-from scripts.model_training import train_and_save_all_models
-from scripts.model_evaluation import plot_mlp_learning_curve
 from scripts.logger_utils import setup_logger, timed
+from scripts.model_evaluation import plot_mlp_learning_curve
+from scripts.model_training import (
+    evaluate_cv_models,
+    get_default_models,
+    get_default_param_grids,
+    tune_and_train_all_models,
+)
 
 
-def run_training(epochs: int = 100, batch_size: int = 32, verbose: int = 0, extra_handler: logging.Handler = None):
-    """Chặng 03: Huấn luyện MLP Keras (100 Epochs) + 3 mô hình Scratch Nhóm 3 và vẽ Learning Curve."""
+def run_training(cv_splits: int = 5, extra_handler: logging.Handler = None) -> dict:
+    """Chặng 03: 5-Fold CV mặc định -> GridSearchCV cho cả 4 mô hình -> 5-Fold CV sau tối ưu -> Learning Curve nội bộ -> Fit 100% Train."""
     t_start = time.time()
     started_at = datetime.now().isoformat()
     logger, log_file = setup_logger(log_dir=LOGS_DIR, prefix="run_03_train", extra_handler=extra_handler)
 
-    logger.info("=" * 75)
-    logger.info("STAGE 03: HUẤN LUYỆN MẠNG NƠ-RON MLP (KERAS) & 3 MÔ HÌNH HỒI QUY SCRATCH")
+    logger.info("=" * 80)
+    logger.info("STAGE 03: HUẤN LUYỆN & TÌM SIÊU THAM SỐ (MLP PYTORCH + 3 MÔ HÌNH SCRATCH)")
     logger.info(f"Tệp nhật ký chặng 3: {log_file.name}")
-    logger.info(f"Cấu hình MLP: Epochs = {epochs} | Batch size = {batch_size} | Optimizer = Adam | Loss = MSE")
-    logger.info("=" * 75)
+    logger.info("Nguyên tắc: Chỉ dùng tập Train (StandardScaler fit bên trong từng fold, không chạm Test)")
+    logger.info("=" * 80)
 
-    req = [
-        PROCESSED_DIR / "X_train_scaled.npy",
-        PROCESSED_DIR / "X_test_scaled.npy",
-        PROCESSED_DIR / "y_train.npy",
-        PROCESSED_DIR / "y_test.npy"
-    ]
-    require_files(logger, req, hint="Hãy chạy run_02_fe.py trước.")
+    require_files(logger, [TRAIN_TEST_JOBLIB], hint="Hãy chạy python scripts/run_02_fe.py trước.")
     timings = {}
 
-    with timed(logger, "Nạp mảng dữ liệu đã chuẩn hóa từ data/processed/") as b1:
-        X_train = np.load(PROCESSED_DIR / "X_train_scaled.npy")
-        X_test = np.load(PROCESSED_DIR / "X_test_scaled.npy")
-        y_train = np.load(PROCESSED_DIR / "y_train.npy")
-        y_test = np.load(PROCESSED_DIR / "y_test.npy")
-        logger.info(f"Kích thước tập Train: {X_train.shape} | Tập Test: {X_test.shape}")
+    with timed(logger, "Nạp tập Train (chưa và đã chuẩn hóa) từ data/processed/train_test_data.joblib") as b1:
+        bundle = joblib.load(TRAIN_TEST_JOBLIB)
+        X_train_raw = bundle["X_train_raw"]
+        X_train_scaled = bundle["X_train"]
+        y_train = bundle["y_train"]
+        logger.info(f"Tập Train nạp vào: {X_train_raw.shape[0]} mẫu x {X_train_raw.shape[1]} đặc trưng (KHÔNG nạp tập Test)")
     timings["load_data_sec"] = b1.elapsed
 
-    with timed(logger, f"Huấn luyện MLP Keras ({epochs} Epochs) & 3 mô hình Scratch + 5-Fold CV") as b2:
-        train_out = train_and_save_all_models(
-            X_train, y_train, X_test, y_test,
-            epochs=epochs, batch_size=batch_size, verbose=verbose
+    with timed(logger, f"Mục 1 — Kiểm định chéo {cv_splits}-Fold CV (tham số mặc định, đủ 5 độ đo)") as b2:
+        default_models = get_default_models()
+        cv_default_summary = evaluate_cv_models(
+            default_models, X_train_raw, y_train, cv=cv_splits, random_state=RANDOM_STATE,
+            logger=logger, stage_label="mặc định",
         )
-        history = train_out["history"]
-        records = train_out["training_records"]
-        mlp_model = train_out["mlp_model"]
+    timings["cv_default_sec"] = b2.elapsed
 
-        final_train_mse = float(history["loss"][-1])
-        final_val_mse = float(history["val_loss"][-1])
-        final_train_mae = float(history["mae"][-1])
-        final_val_mae = float(history["val_mae"][-1])
-        logger.info(f"MLP Final Train MSE: {final_train_mse:.4f} | Final Val MSE: {final_val_mse:.4f}")
-        for rec in records:
-            cv_str = f" | 5-Fold CV R²: {rec['cv_r2_mean']:.4f} ± {rec['cv_r2_std']:.4f}" if "cv_r2_mean" in rec else ""
-            logger.info(f"  • {rec['model_name']:<35} -> Train R²: {rec['train_r2']:.4f}{cv_str} ({rec['saved_file']})")
-    timings["training_all_models_sec"] = b2.elapsed
+    with timed(logger, f"Mục 2–5 — GridSearchCV, chấm lại {cv_splits}-Fold CV, Hội tụ MLP & Fit 100% Train") as b3:
+        tune_out = tune_and_train_all_models(
+            X_train_raw=X_train_raw,
+            X_train_scaled=X_train_scaled,
+            y_train=y_train,
+            cv=cv_splits,
+            random_state=RANDOM_STATE,
+            logger=logger,
+        )
+        gs_summary = tune_out["grid_search_summary"]
+        history = tune_out["mlp_history"]
+    timings["tuning_and_fit_sec"] = b3.elapsed
 
-    with timed(logger, "Đánh giá nhanh MLP trên tập kiểm thử") as b3:
-        test_eval = mlp_model.evaluate(X_test, y_test, verbose=0)
-        test_loss, test_mae = float(test_eval[0]), float(test_eval[1])
-        logger.info(f"Kết quả MLP Test Loss (MSE): {test_loss:.4f} | Test MAE: {test_mae:.4f} ($1,000s)")
-    timings["quick_eval_sec"] = b3.elapsed
-
-    with timed(logger, "Trực quan hóa đường cong học tập (model_01_mlp_learning_curve.png)") as b4:
+    with timed(logger, "Vẽ đường cong học tập MLP PyTorch (model_01_mlp_learning_curve.png)") as b4:
         curve_path = plot_mlp_learning_curve(history, "model_01_mlp_learning_curve.png")
         logger.info(f"-> Đã lưu đồ thị quá trình học: {curve_path.name}")
     timings["plot_curve_sec"] = b4.elapsed
+
+    best_cv_row = gs_summary[0]
+    param_grids_clean = {
+        name: {
+            k.replace("regressor__", ""): [list(v) if isinstance(v, tuple) else v for v in vals]
+            for k, vals in grid.items()
+        }
+        for name, grid in get_default_param_grids().items()
+    }
+    total_epochs = len(history["loss"])
 
     duration = round(time.time() - t_start, 2)
     envelope = save_stage_result("03", {
@@ -86,41 +99,58 @@ def run_training(epochs: int = 100, batch_size: int = 32, verbose: int = 0, extr
         "duration_sec": duration,
         "log_file": str(log_file),
         "config": {
-            "epochs": epochs,
-            "batch_size": batch_size,
+            "framework": "PyTorch",
+            "cv_splits": cv_splits,
+            "random_state": RANDOM_STATE,
+            "mlp_architecture": tune_out["mlp_architecture"],
+            "mlp_total_params": tune_out["mlp_total_params"],
+            "mlp_best_params": tune_out["mlp_best_params"],
+            "mlp_learning_curve_mode": tune_out["mlp_learning_curve_mode"],
             "optimizer": "Adam",
-            "loss_function": "MSE",
-            "mlp_architecture": "Dense(32, ReLU) -> Dense(16, ReLU) -> Dense(1, Linear)",
-            "total_params": int(mlp_model.count_params())
+            "loss_function": "MSELoss",
+            "leakage_free_cv": True,
         },
         "metrics": {
-            "final_train_mse": round(final_train_mse, 4),
-            "final_val_mse": round(final_val_mse, 4),
-            "final_train_mae": round(final_train_mae, 4),
-            "final_val_mae": round(final_val_mae, 4),
-            "test_mse": round(test_loss, 4),
-            "test_mae": round(test_mae, 4),
-            "total_models_trained": len(records)
+            "models_count": len(gs_summary),
+            "cv_splits": cv_splits,
+            "train_samples_used": int(len(y_train)),
+            "best_cv_model": best_cv_row["Mô hình"],
+            "best_cv_r2": best_cv_row["Best CV R2"],
+            "best_cv_rmse": best_cv_row["Best CV RMSE ($1000s)"],
+            "best_cv_mae": best_cv_row["Best CV MAE ($1000s)"],
+            "best_cv_mse": best_cv_row["Best CV MSE"],
+            "best_cv_mape": best_cv_row["Best CV MAPE (%)"],
+            "mlp_epochs": total_epochs,
+            "final_train_mse": round(float(history["loss"][-1]), 4),
+            "final_val_mse": round(float(history["val_loss"][-1]), 4),
+            "final_train_mae": round(float(history["mae"][-1]), 4),
+            "final_val_mae": round(float(history["val_mae"][-1]), 4),
         },
         "tables": {
-            "training_records": records,
+            "cv_summary": cv_default_summary,
+            "grid_search_summary": gs_summary,
+            "param_grids": param_grids_clean,
+            "history_milestones": tune_out["mlp_history_milestones"],
             "history_tail": {
-                "epochs": list(range(max(1, epochs - 9), epochs + 1)),
+                "epochs": list(range(max(1, total_epochs - 9), total_epochs + 1)),
                 "loss": [round(float(x), 4) for x in history["loss"][-10:]],
                 "val_loss": [round(float(x), 4) for x in history["val_loss"][-10:]],
                 "mae": [round(float(x), 4) for x in history["mae"][-10:]],
-                "val_mae": [round(float(x), 4) for x in history["val_mae"][-10:]]
-            }
+                "val_mae": [round(float(x), 4) for x in history["val_mae"][-10:]],
+            },
         },
         "figures": [curve_path.name],
         "timings": timings,
-        "epochs": epochs,
-        "batch_size": batch_size,
-        "test_mse": round(test_loss, 4),
-        "test_mae": round(test_mae, 4),
-        "model_file": str(SAVED_MODELS_DIR / "mlp_house_price.h5"),
-        "figure_file": str(curve_path)
+        "model_file": str(MLP_MODEL_PATH),
+        "figure_file": str(curve_path),
     })
+
+    # Nếu chạy lẻ script này thì tự cập nhật báo cáo Chặng 3, nhật ký và trang chủ
+    if extra_handler is None:
+        import scripts.report_builder as report_builder
+        report_builder.build_report_03()
+        report_builder.build_run_log_page()
+        report_builder.build_index()
 
     logger.info(f"✔ Đã lưu phong bì kết quả Chặng 03: {envelope.name} ({duration:.2f}s)\n")
     with open(envelope, "r", encoding="utf-8") as f:

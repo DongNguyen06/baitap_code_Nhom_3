@@ -1,0 +1,197 @@
+18:05:37 | INFO  | =====================================================================================
+18:05:37 | INFO  |    KHỞI ĐỘNG QUY TRÌNH HỌC MÁY TOÀN DIỆN (END-TO-END PIPELINE) — NHÓM 3 (UTH)
+18:05:37 | INFO  |    ĐỀ TÀI: DỰ BÁO GIÁ NHÀ BOSTON — MLP PYTORCH & 3 MÔ HÌNH SCRATCH (PRACTICE 4)
+18:05:37 | INFO  |    Thời điểm khởi động : 2026-11-25 18:05:37
+18:05:37 | INFO  |    Tệp nhật ký tổng hợp: run_pipeline_20261125_180537.log
+18:05:37 | INFO  | =====================================================================================
+18:05:37 | INFO  | 
+>>> [CHẶNG 1/4] KHÁM PHÁ DỮ LIỆU & PHÂN TÍCH TƯƠNG QUAN (EDA)...
+18:05:37 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 01 (EDA Read-Only)
+18:05:37 | INFO  | ================================================================================
+18:05:37 | INFO  | STAGE 01: KHÁM PHÁ DỮ LIỆU BẤT ĐỘNG SẢN BOSTON (EXPLORATORY DATA ANALYSIS — READ-ONLY)
+18:05:37 | INFO  | Tệp nhật ký chặng 1: run_01_eda_20261125_180537.log
+18:05:37 | INFO  | ================================================================================
+18:05:37 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô và kiểm tra chất lượng 14 cột (Read-Only)
+18:05:37 | INFO  | Tổng số mẫu: 506 | Cột gốc: 14 (giữ 12 đặc trưng + 1 mục tiêu, loại 1)
+18:05:37 | INFO  | Giá trị thiếu (Missing): 0 | Bản ghi trùng lặp: 0
+18:05:37 | INFO  | Số khu vực bị chặn trần giá (MEDV = 50.0): 16
+18:05:37 | INFO  | ✔ XONG: Nạp dữ liệu thô và kiểm tra chất lượng 14 cột (Read-Only) (0.03s)
+18:05:37 | INFO  | ▶ BẮT ĐẦU: Tính thống kê mô tả, ngoại lai IQR, tương quan Pearson & đa cộng tuyến
+18:05:37 | INFO  | [Tương quan Pearson với giá nhà MEDV]:
+18:05:37 | INFO  |   - MEDV      : +1.0000
+18:05:37 | INFO  |   - RM        : +0.6954
+18:05:37 | INFO  |   - ZN        : +0.3604
+18:05:37 | INFO  |   - B         : +0.3335
+18:05:37 | INFO  |   - DIS       : +0.2499
+18:05:37 | INFO  |   - CHAS      : +0.1753
+18:05:37 | INFO  |   - AGE       : -0.3770
+18:05:37 | INFO  |   - RAD       : -0.3816
+18:05:37 | INFO  |   - CRIM      : -0.3883
+18:05:37 | INFO  |   - NOX       : -0.4273
+18:05:37 | INFO  |   - TAX       : -0.4685
+18:05:37 | INFO  |   - INDUS     : -0.4837
+18:05:37 | INFO  |   - PTRATIO   : -0.5078
+18:05:37 | INFO  |   - LSTAT     : -0.7377
+18:05:37 | INFO  | [Các cặp đặc trưng đa cộng tuyến mạnh |r| >= 0.7]:
+18:05:37 | INFO  |   - RAD <-> TAX: +0.9102
+18:05:37 | INFO  |   - NOX <-> DIS: -0.7692
+18:05:37 | INFO  |   - INDUS <-> NOX: +0.7637
+18:05:37 | INFO  |   - AGE <-> DIS: -0.7479
+18:05:37 | INFO  |   - NOX <-> AGE: +0.7315
+18:05:37 | INFO  |   - INDUS <-> TAX: +0.7208
+18:05:37 | INFO  |   - INDUS <-> DIS: -0.7080
+18:05:37 | INFO  | ✔ XONG: Tính thống kê mô tả, ngoại lai IQR, tương quan Pearson & đa cộng tuyến (0.04s)
+18:05:37 | INFO  | ▶ BẮT ĐẦU: Trực quan hóa và lưu 4 biểu đồ EDA chuẩn (eda_01..eda_04)
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_01_target_distribution.png
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_02_features_boxplots.png
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_03_top_features_scatter.png
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_04_correlation_heatmap.png
+18:05:41 | INFO  | ✔ XONG: Trực quan hóa và lưu 4 biểu đồ EDA chuẩn (eda_01..eda_04) (3.94s)
+18:05:41 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 01: stage_01.json (4.01s)
+
+18:05:41 | INFO  | ✔ XONG: Thực thi Chặng 01 (EDA Read-Only) (4.01s)
+18:05:41 | INFO  | 
+>>> [CHẶNG 2/4] LÀM SẠCH, ĐỔI TÊN CỘT & CHUẨN HÓA ĐẶC TRƯNG...
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 02 (Lọc chặn trần, bỏ RAD, đổi tên & Anti-Leakage Split)
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | STAGE 02: LÀM SẠCH, ĐỔI TÊN CỘT & CHUẨN HÓA ĐẶC TRƯNG (ANTI-DATA LEAKAGE)
+18:05:41 | INFO  | Tệp nhật ký chặng 2: run_02_fe_20261125_180541.log
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Lọc MEDV < 50.0, bỏ RAD, đổi tên tiếng Anh, chia 80/20 & khớp StandardScaler
+18:05:41 | INFO  | ✔ XONG: Lọc MEDV < 50.0, bỏ RAD, đổi tên tiếng Anh, chia 80/20 & khớp StandardScaler (0.04s)
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Kiểm chứng hiện vật trong data/processed/ và models/saved_models/
+18:05:41 | INFO  | Dữ liệu sạch: 490/506 mẫu (lọc 16 mẫu chặn trần MEDV=50.0, bỏ cột ['RAD'])
+18:05:41 | INFO  | Tập Train (80%): (392, 12) | Giá TB: $22.03k | Overlap Test: 0
+18:05:41 | INFO  | Tập Test  (20%): (98, 12) | Giá TB: $20.06k
+18:05:41 | INFO  | Sau StandardScaler -> Train Mean=0.0000, Std=1.0000 | Test Mean=0.0143, Std=1.0241
+18:05:41 | INFO  | Đã xuất: clean_boston_housing.csv, train.csv, test.csv, train_test_data.joblib, preprocessor.joblib
+18:05:41 | INFO  | ✔ XONG: Kiểm chứng hiện vật trong data/processed/ và models/saved_models/ (0.00s)
+18:05:41 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 02: stage_02.json (0.05s)
+
+18:05:41 | INFO  | ✔ XONG: Thực thi Chặng 02 (Lọc chặn trần, bỏ RAD, đổi tên & Anti-Leakage Split) (0.05s)
+18:05:41 | INFO  | 
+>>> [CHẶNG 3/4] HUẤN LUYỆN, 5-FOLD CV & TÌM SIÊU THAM SỐ (MLP PYTORCH + 3 SCRATCH)...
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 03 (5-Fold CV 5 độ đo + GridSearchCV 4 mô hình)
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | STAGE 03: HUẤN LUYỆN & TÌM SIÊU THAM SỐ (MLP PYTORCH + 3 MÔ HÌNH SCRATCH)
+18:05:41 | INFO  | Tệp nhật ký chặng 3: run_03_train_20261125_180541.log
+18:05:41 | INFO  | Nguyên tắc: Chỉ dùng tập Train (StandardScaler fit bên trong từng fold, không chạm Test)
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Nạp tập Train (chưa và đã chuẩn hóa) từ data/processed/train_test_data.joblib
+18:05:41 | INFO  | Tập Train nạp vào: 392 mẫu x 12 đặc trưng (KHÔNG nạp tập Test)
+18:05:41 | INFO  | ✔ XONG: Nạp tập Train (chưa và đã chuẩn hóa) từ data/processed/train_test_data.joblib (0.00s)
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Mục 1 — Kiểm định chéo 5-Fold CV (tham số mặc định, đủ 5 độ đo)
+18:05:41 | INFO  |   [1/4] 5-Fold CV mặc định: Multilayer Perceptron (PyTorch)...
+18:05:47 | INFO  |         -> Xong (6.22s) | CV R²=0.8093 (±0.0187) | RMSE=3.4620 | MAE=2.6467 | MSE=12.0446 | MAPE=13.72%
+18:05:47 | INFO  |   [2/4] 5-Fold CV mặc định: Random Forest (Scratch Nhóm 3)...
+18:05:50 | INFO  |         -> Xong (2.79s) | CV R²=0.8322 (±0.0364) | RMSE=3.2359 | MAE=2.3598 | MSE=10.6530 | MAPE=12.20%
+18:05:50 | INFO  |   [3/4] 5-Fold CV mặc định: Decision Tree (Scratch Nhóm 3)...
+18:05:51 | INFO  |         -> Xong (0.22s) | CV R²=0.7619 (±0.0372) | RMSE=3.8690 | MAE=2.7550 | MSE=15.1737 | MAPE=14.17%
+18:05:51 | INFO  |   [4/4] 5-Fold CV mặc định: Linear Regression (Scratch Nhóm 3)...
+18:05:51 | INFO  |         -> Xong (0.01s) | CV R²=0.7458 (±0.0503) | RMSE=4.0152 | MAE=2.9747 | MSE=16.5830 | MAPE=15.38%
+18:05:51 | INFO  | ✔ XONG: Mục 1 — Kiểm định chéo 5-Fold CV (tham số mặc định, đủ 5 độ đo) (9.25s)
+18:05:51 | INFO  | ▶ BẮT ĐẦU: Mục 2–5 — GridSearchCV, chấm lại 5-Fold CV, Hội tụ MLP & Fit 100% Train
+18:05:51 | INFO  | ▶ BẮT ĐẦU: Mục 2 — Dò lưới GridSearchCV (78 tổ hợp x 5 fold = 390 lượt fit)
+18:05:51 | INFO  |   [1/4] Đang dò lưới: Multilayer Perceptron (PyTorch) (32 tổ hợp x 5 fold = 160 lượt)...
+18:11:38 | INFO  |         -> Xong (347.42s) | Best CV R²=0.8629 | Params={'batch_size': 32, 'epochs': 200, 'hidden_layers': (64, 32), 'learning_rate': 0.003, 'weight_decay': 0.1}
+18:11:38 | INFO  |   [2/4] Đang dò lưới: Random Forest (Scratch Nhóm 3) (24 tổ hợp x 5 fold = 120 lượt)...
+18:14:48 | INFO  |         -> Xong (189.85s) | Best CV R²=0.8605 | Params={'max_depth': 8, 'max_features': 0.7, 'min_samples_leaf': 2, 'n_estimators': 50}
+18:14:48 | INFO  |   [3/4] Đang dò lưới: Decision Tree (Scratch Nhóm 3) (16 tổ hợp x 5 fold = 80 lượt)...
+18:14:52 | INFO  |         -> Xong (4.09s) | Best CV R²=0.7619 | Params={'max_depth': 5, 'min_samples_leaf': 5, 'min_samples_split': 5}
+18:14:52 | INFO  |   [4/4] Đang dò lưới: Linear Regression (Scratch Nhóm 3) (6 tổ hợp x 5 fold = 30 lượt)...
+18:14:52 | INFO  |         -> Xong (0.12s) | Best CV R²=0.7478 | Params={'l2': 10.0}
+18:14:52 | INFO  | ▶ BẮT ĐẦU: Mục 3 — Kiểm định lại 5-Fold CV sau tối ưu trên tập Train (đủ 5 độ đo)
+18:14:52 | INFO  |   [1/4] 5-Fold CV sau tối ưu: Multilayer Perceptron (PyTorch)...
+18:15:01 | INFO  |         -> Xong (9.09s) | CV R²=0.8629 (±0.0289) | RMSE=2.9482 | MAE=2.1109 | MSE=8.9563 | MAPE=10.87%
+18:15:01 | INFO  |   [2/4] 5-Fold CV sau tối ưu: Random Forest (Scratch Nhóm 3)...
+18:15:11 | INFO  |         -> Xong (9.85s) | CV R²=0.8605 (±0.0193) | RMSE=2.9743 | MAE=2.1516 | MSE=9.0148 | MAPE=11.23%
+18:15:11 | INFO  |   [3/4] 5-Fold CV sau tối ưu: Decision Tree (Scratch Nhóm 3)...
+18:15:11 | INFO  |         -> Xong (0.24s) | CV R²=0.7619 (±0.0372) | RMSE=3.8690 | MAE=2.7550 | MSE=15.1737 | MAPE=14.17%
+18:15:11 | INFO  |   [4/4] 5-Fold CV sau tối ưu: Linear Regression (Scratch Nhóm 3)...
+18:15:11 | INFO  |         -> Xong (0.02s) | CV R²=0.7478 (±0.0507) | RMSE=3.9981 | MAE=2.9641 | MSE=16.4432 | MAPE=15.32%
+18:15:11 | INFO  | ▶ BẮT ĐẦU: Mục 4 — Tiến trình hội tụ MLP PyTorch (200 Epochs — Trung bình 5-Fold CV trên 392 mẫu Train, không chạm Test)
+18:15:21 | INFO  |   Epoch   1/200 | Train MSE=485.5568 | Val MSE=485.2671 | Train MAE=20.6413 | Val MAE=20.6332
+18:15:21 | INFO  |   Epoch  20/200 | Train MSE=  8.9378 | Val MSE= 11.6088 | Train MAE= 2.3203 | Val MAE= 2.6366
+18:15:21 | INFO  |   Epoch  40/200 | Train MSE=  6.3285 | Val MSE=  9.5780 | Train MAE= 1.9144 | Val MAE= 2.2951
+18:15:21 | INFO  |   Epoch  60/200 | Train MSE=  5.5406 | Val MSE=  9.0720 | Train MAE= 1.7771 | Val MAE= 2.2304
+18:15:21 | INFO  |   Epoch  80/200 | Train MSE=  5.1784 | Val MSE=  9.0732 | Train MAE= 1.7137 | Val MAE= 2.2207
+18:15:21 | INFO  |   Epoch 100/200 | Train MSE=  4.9381 | Val MSE=  9.2481 | Train MAE= 1.6718 | Val MAE= 2.2222
+18:15:21 | INFO  |   Epoch 120/200 | Train MSE=  4.6389 | Val MSE=  8.9422 | Train MAE= 1.6048 | Val MAE= 2.1752
+18:15:21 | INFO  |   Epoch 140/200 | Train MSE=  4.4313 | Val MSE=  8.8902 | Train MAE= 1.5675 | Val MAE= 2.1632
+18:15:21 | INFO  |   Epoch 160/200 | Train MSE=  4.4369 | Val MSE=  8.8552 | Train MAE= 1.5637 | Val MAE= 2.1188
+18:15:21 | INFO  |   Epoch 180/200 | Train MSE=  4.2735 | Val MSE=  9.1034 | Train MAE= 1.5260 | Val MAE= 2.1852
+18:15:21 | INFO  |   Epoch 200/200 | Train MSE=  4.0451 | Val MSE=  8.9563 | Train MAE= 1.4810 | Val MAE= 2.1109
+18:15:21 | INFO  | ▶ BẮT ĐẦU: Mục 5 — Huấn luyện chính thức 100% Train (392 mẫu) & Lưu 4 mô hình
+18:15:24 | INFO  |   [1/4] Đã lưu Multilayer Perceptron (PyTorch)      -> mlp_house_price.pt (2.564s)
+18:15:26 | INFO  |   [2/4] Đã lưu Random Forest (Scratch Nhóm 3)       -> random_forest.joblib (2.592s)
+18:15:27 | INFO  |   [3/4] Đã lưu Decision Tree (Scratch Nhóm 3)       -> decision_tree.joblib (0.074s)
+18:15:27 | INFO  |   [4/4] Đã lưu Linear Regression (Scratch Nhóm 3)   -> linear_regression.joblib (0.000s)
+18:15:27 | INFO  | ✔ XONG: Mục 2–5 — GridSearchCV, chấm lại 5-Fold CV, Hội tụ MLP & Fit 100% Train (576.04s)
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Vẽ đường cong học tập MLP PyTorch (model_01_mlp_learning_curve.png)
+18:15:27 | INFO  | -> Đã lưu đồ thị quá trình học: model_01_mlp_learning_curve.png
+18:15:27 | INFO  | ✔ XONG: Vẽ đường cong học tập MLP PyTorch (model_01_mlp_learning_curve.png) (0.64s)
+18:15:27 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 03: stage_03.json (585.93s)
+
+18:15:27 | INFO  | ✔ XONG: Thực thi Chặng 03 (5-Fold CV 5 độ đo + GridSearchCV 4 mô hình) (585.93s)
+18:15:27 | INFO  | 
+>>> [CHẶNG 4/4] ĐÁNH GIÁ ĐỘC LẬP 5 ĐỘ ĐO TRÊN TẬP TEST...
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Thực thi Chặng 04 (Đánh giá 4 mô hình trên tập Test & đóng gói metadata)
+18:15:27 | INFO  | ================================================================================
+18:15:27 | INFO  | STAGE 04: ĐÁNH GIÁ ĐỘC LẬP 5 ĐỘ ĐO TRÊN TẬP TEST (MLP PYTORCH vs 3 SCRATCH)
+18:15:27 | INFO  | Tệp nhật ký chặng 4: run_04_eval_20261125_181527.log
+18:15:27 | INFO  | ================================================================================
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Nạp tập kiểm thử độc lập (X_test, y_test) từ train_test_data.joblib
+18:15:27 | INFO  | Tập kiểm thử (Hold-out Test): 98 mẫu x 12 đặc trưng
+18:15:27 | INFO  | ✔ XONG: Nạp tập kiểm thử độc lập (X_test, y_test) từ train_test_data.joblib (0.00s)
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Nạp MLP PyTorch (mlp_house_price.pt) và suy luận trên tập Test
+18:15:27 | INFO  | ✔ XONG: Nạp MLP PyTorch (mlp_house_price.pt) và suy luận trên tập Test (0.06s)
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Nạp 3 mô hình Scratch đã tinh chỉnh (.joblib) và suy luận trên tập Test
+18:15:28 | INFO  | ✔ XONG: Nạp 3 mô hình Scratch đã tinh chỉnh (.joblib) và suy luận trên tập Test (0.58s)
+18:15:28 | INFO  | 
+============================================================================================
+18:15:28 | INFO  | BẢNG SO SÁNH 5 ĐỘ ĐO CỦA 4 MÔ HÌNH TRÊN TẬP KIỂM THỬ ĐỘC LẬP (98 MẪU)
+18:15:28 | INFO  | ============================================================================================
+18:15:28 | INFO  |                            Mô hình               Phân loại     R2  RMSE ($1000s)  MAE ($1000s)     MSE MAPE (%)  Latency (ms/mẫu)
+18:15:28 | INFO  |     Random Forest (Scratch Nhóm 3)       Scratch Algorithm 0.8731         2.5457        1.8916  6.4808   11.22%          0.119580
+18:15:28 | INFO  |    Multilayer Perceptron (PyTorch) Deep Learning (PyTorch) 0.8551         2.7206        1.8270  7.4016   10.84%          0.004555
+18:15:28 | INFO  |     Decision Tree (Scratch Nhóm 3)       Scratch Algorithm 0.8445         2.8187        2.2255  7.9451   12.91%          0.001840
+18:15:28 | INFO  | Linear Regression (Scratch Nhóm 3)       Scratch Algorithm 0.7460         3.6025        2.8135 12.9782   16.64%          0.000029
+18:15:28 | INFO  | ============================================================================================
+18:15:28 | INFO  | -> Đã lưu bảng so sánh: benchmark_comparison.csv
+18:15:28 | INFO  | ▶ BẮT ĐẦU: Đóng gói metadata.json và best_model.joblib (tự động chọn)
+18:15:28 | INFO  | -> Đã lưu siêu dữ liệu mô hình: metadata.json
+18:15:28 | INFO  | ✔ XONG: Đóng gói metadata.json và best_model.joblib (tự động chọn) (0.01s)
+18:15:28 | INFO  | ▶ BẮT ĐẦU: Vẽ bộ 3 biểu đồ đánh giá mô hình (model_02, model_03, model_04)
+18:15:30 | INFO  | -> Đã lưu biểu đồ: model_02_actual_vs_predicted.png, model_03_residuals.png, model_04_performance_comparison.png
+18:15:30 | INFO  | ✔ XONG: Vẽ bộ 3 biểu đồ đánh giá mô hình (model_02, model_03, model_04) (2.55s)
+18:15:30 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 04: stage_04.json (3.23s)
+
+18:15:30 | INFO  | ✔ XONG: Thực thi Chặng 04 (Đánh giá 4 mô hình trên tập Test & đóng gói metadata) (3.23s)
+18:15:30 | INFO  | 
+=====================================================================================
+18:15:30 | INFO  | TOÀN BỘ QUY TRÌNH HỌC MÁY ĐÃ HOÀN TẤT TRONG 593.24 GIÂY!
+18:15:30 | INFO  | =====================================================================================
+18:15:30 | INFO  |   • Chặng 01 (Khám phá dữ liệu EDA)          : 4.01s
+18:15:30 | INFO  |   • Chặng 02 (Làm sạch & Chuẩn hóa)          : 0.05s
+18:15:30 | INFO  |   • Chặng 03 (Huấn luyện PyTorch & Tuning)   : 585.93s
+18:15:30 | INFO  |   • Chặng 04 (Đánh giá 4 mô hình tập Test)   : 3.23s
+18:15:30 | INFO  | 
+-------------------------------------------------------------------------------------
+18:15:30 | INFO  | DANH MỤC 5 TỆP NHẬT KÝ ĐƯỢC XUẤT RA (4 CHẶNG + 1 TỔNG HỢP):
+18:15:30 | INFO  | -------------------------------------------------------------------------------------
+18:15:30 | INFO  |   [1/5] Chặng 01: run_01_eda_20261125_180537.log (2862 bytes)
+18:15:30 | INFO  |   [2/5] Chặng 02: run_02_fe_20261125_180541.log (1457 bytes)
+18:15:30 | INFO  |   [3/5] Chặng 03: run_03_train_20261125_180541.log (6789 bytes)
+18:15:30 | INFO  |   [4/5] Chặng 04: run_04_eval_20261125_181527.log (3233 bytes)
+18:15:30 | INFO  |   [5/5] Tổng hợp  : run_pipeline_20261125_180537.log
+18:15:30 | INFO  | -------------------------------------------------------------------------------------
+18:15:30 | INFO  | 
+>>> [BÁO CÁO] BIÊN DỊCH BỘ 6 TRANG BÁO CÁO HTML TRONG docs/report/...
+18:15:30 | INFO  | ▶ BẮT ĐẦU: Sinh bộ 6 tệp báo cáo HTML trong docs/report/
+18:15:30 | INFO  |   ✓ Đã xuất: docs/report/01_data_report.html
+18:15:30 | INFO  |   ✓ Đã xuất: docs/report/02_feature_pipeline_report.html
+18:15:30 | INFO  |   ✓ Đã xuất: docs/report/03_model_training_report.html
+18:15:30 | INFO  |   ✓ Đã xuất: docs/report/04_model_evaluation_report.html
+18:15:30 | INFO  |   ✓ Đã xuất: docs/report/run_log.html
+18:15:30 | INFO  |   ✓ Đã xuất: docs/report/index.html
+18:15:30 | INFO  | ✔ XONG: Sinh bộ 6 tệp báo cáo HTML trong docs/report/ (0.04s)

@@ -1,50 +1,30 @@
-# Multilayer Perceptron Regressor (Mạng Nơ-ron Truyền thẳng Đa tầng)
+# Multilayer Perceptron Regressor (Mạng Nơ-ron Đa tầng — PyTorch)
 
-### 1. Mục tiêu
-* Giải quyết bài toán **hồi quy phi tuyến (Nonlinear Regression)**: Dự đoán giá trị nhà ở liên tục $y$ thông qua việc tự động học các biểu diễn đặc trưng phức tạp ở nhiều tầng trừu tượng khác nhau.
-* Khắc phục triệt để hạn chế của các mô hình tuyến tính đơn giản nhờ định lý xấp xỉ vạn năng (*Universal Approximation Theorem*), cho phép mạng nơ-ron mô hình hóa được mọi hàm số liên tục bất kỳ với các hàm kích hoạt phi tuyến.
+## 1. Mục tiêu
+- Giải bài toán hồi quy phi tuyến: dự đoán giá nhà liên tục (`house_price_k_usd`) từ 12 đặc trưng đã chuẩn hóa mà không cần giả định quan hệ đường thẳng.
+- Được cài đặt trong `models/algorithms/multilayer_perceptron.py` (lớp `MLPRegressorPyTorch`) bằng **PyTorch**, kế thừa `BaseEstimator, RegressorMixin` để chạy trực tiếp với `Pipeline` và `GridSearchCV`.
 
-### 2. Input / Output & Tham số
-* **Đầu vào (Input):** Vector đặc trưng 13 chiều sau chuẩn hóa $x = (x_1, x_2, \dots, x_{13}) \in \mathbb{R}^{13}$.
-* **Đầu ra (Output):** Con số dự đoán giá nhà liên tục $\hat{y} \in \mathbb{R}$ (đơn vị: \$1,000 USD).
-* **Kiến trúc mạng thực nghiệm:**
-  * Lớp đầu vào: 13 nơ-ron (tương ứng 13 đặc trưng).
-  * Lớp ẩn 1: 32 nơ-ron, hàm kích hoạt ReLU ($13 \times 32 + 32 = 448$ tham số).
-  * Lớp ẩn 2: 16 nơ-ron, hàm kích hoạt ReLU ($32 \times 16 + 16 = 528$ tham số).
-  * Lớp đầu ra: 1 nơ-ron, hàm kích hoạt Tuyến tính (Linear) ($16 \times 1 + 1 = 17$ tham số).
-  * **Tổng tham số huấn luyện:** 993 tham số (weights & biases).
+## 2. Đầu vào, đầu ra & 6 tham số khởi tạo (`__init__`)
+- **Đầu vào:** Ma trận đặc trưng 12 chiều đã chuẩn hóa `StandardScaler` ($X \in \mathbb{R}^{N \times 12}$).
+- **Đầu ra:** Vector giá nhà dự đoán liên tục $\hat{y} \in \mathbb{R}^N$ (đơn vị `$1,000 USD`).
+- **6 tham số khởi tạo khớp 1–1 với code:**
+  - `hidden_layers` (mặc định `(32, 16)`): số nơ-ron từng lớp ẩn; sau GridSearchCV chọn tối ưu `(64, 32)` với tổng `2,945` tham số.
+  - `learning_rate` (mặc định `0.001`): tốc độ học của bộ tối ưu `Adam` (tối ưu sau dò: `0.003`).
+  - `epochs` (mặc định `100`): số lượt duyệt toàn bộ tập huấn luyện (tối ưu sau dò: `200`).
+  - `batch_size` (mặc định `32`): số mẫu mỗi mini-batch cập nhật trọng số.
+  - `weight_decay` (mặc định `0.01`): hệ số điều chuẩn $L_2$ phạt trọng số lớn (tối ưu sau dò: `0.1`).
+  - `random_state` (mặc định `42`): hạt giống cố định trên `torch.manual_seed` và `torch.Generator` để tái lập kết quả.
 
-### 3. Evaluation Metrics / Criteria (Tiêu chí & Độ đo)
-* **Hàm mất mát (Loss Function):** Tối thiểu hóa sai số toàn phương trung bình Mean Squared Error (MSE):
-  $$J(W, b) = \frac{1}{N} \sum_{i=1}^N (y_i - \hat{y}_i)^2$$
-* **Thuật toán tối ưu hóa (Optimizer):** `Adam` (Adaptive Moment Estimation) với tốc độ học thích ứng tự động, kết hợp ưu điểm của cả Momentum (bước nhảy quán tính) và RMSProp (điều chỉnh tốc độ học theo độ lớn gradient lịch sử).
-* **Hệ thống 5 độ đo nghiệm thu:** $R^2$ Score, MSE, RMSE, MAE, MAPE (%).
+## 3. Hàm mất mát & Bộ tối ưu
+- **Hàm mất mát:** Sai số bình phương trung bình `nn.MSELoss()`:
+  $$J(W, b) = \frac{1}{N} \sum_{i=1}^{N} (y_i - \hat{y}_i)^2$$
+- **Bộ tối ưu:** `torch.optim.Adam` tự điều chỉnh bước nhảy cho từng trọng số.
 
-### 4. How it works (Nguyên lý vận hành từng bước)
+## 4. Nguyên lý hoạt động từng bước
+1. **Dựng mạng `nn.Sequential`:** Ghép nối tiếp các tầng `nn.Linear -> nn.ReLU` theo `hidden_layers`, kết thúc bằng tầng ra tuyến tính `nn.Linear(last_hidden, 1)` để xuất trực tiếp giá trị thực.
+2. **Lan truyền tiến (Forward):** Ở mỗi mini-batch xáo trộn theo `torch.randperm`, tính đầu ra dự đoán $\hat{y}$ qua các tầng `ReLU(XW + b)`.
+3. **Lan truyền ngược & cập nhật (Backward & Step):** Gọi `optimizer.zero_grad()`, tính mất mát `MSELoss`, gọi `loss.backward()` để tính đạo hàm và `optimizer.step()` để cập nhật trọng số.
+4. **Theo dõi & lưu mô hình:** Sau mỗi epoch, chuyển `eval()` + `torch.no_grad()` để ghi nhận MSE/MAE trên Train và Validation nội bộ; sau huấn luyện cuối, lưu trọn trọng số và siêu tham số vào `mlp_house_price.pt` (`torch.save` / `torch.load(..., weights_only=True)`).
 
-1. **Lan truyền tiến (Forward Propagation):**
-   * *Tầng ẩn 1:* 
-     $$Z^{[1]} = X W^{[1]} + b^{[1]}, \quad A^{[1]} = \text{ReLU}(Z^{[1]}) = \max(0, Z^{[1]})$$
-   * *Tầng ẩn 2:* 
-     $$Z^{[2]} = A^{[1]} W^{[2]} + b^{[2]}, \quad A^{[2]} = \text{ReLU}(Z^{[2]}) = \max(0, Z^{[2]})$$
-   * *Tầng đầu ra:* 
-     $$\hat{y} = Z^{[3]} = A^{[2]} W^{[3]} + b^{[3]}$$
-     *(Lớp ra dùng hàm tuyến tính $f(z) = z$ để bảo toàn dải giá trị thực của bài toán hồi quy).*
-
-2. **Tính toán tổn thất (Compute Loss):**
-   * Đo lường chênh lệch giữa giá trị dự đoán $\hat{y}$ và giá trị thực tế $y$ trên từng mini-batch (kích thước batch = 32).
-
-3. **Lan truyền ngược (Backpropagation):**
-   * Áp dụng quy tắc dây chuyền giải tích (*Chain Rule*) để tính toán đạo hàm riêng của hàm mất mát theo từng ma trận trọng số và vector độ lệch:
-     $$\frac{\partial J}{\partial W^{[l]}}, \quad \frac{\partial J}{\partial b^{[l]}} \quad (l = 1, 2, 3)$$
-
-4. **Cập nhật trọng số với Adam (Parameter Update):**
-   * Ước lượng moment bậc một $m_t$ và moment bậc hai $v_t$ của gradient có hiệu chỉnh độ lệch:
-     $$W_{t+1} = W_t - \frac{\alpha}{\sqrt{\hat{v}_t} + \epsilon} \hat{m}_t$$
-
-5. **Lặp lại qua các Epochs:**
-   * Huấn luyện liên tục qua 100 chu kỳ (Epochs), liên tục kiểm chứng sai số trên tập xác thực `validation_data` để giám sát khả năng tổng quát hóa.
-
-### 5. Dữ liệu sử dụng & Yêu cầu tiền xử lý
-* **Dạng dữ liệu:** Dữ liệu dạng bảng số (tabular numerical features).
-* **Yêu cầu tiền xử lý bắt buộc:** Bắt buộc phải áp dụng `StandardScaler` (đưa dữ liệu về trung bình $\mu = 0$ và độ lệch chuẩn $\sigma = 1$). Nếu không chuẩn hóa, sự chênh lệch thứ nguyên giữa các biến sẽ làm bề mặt hàm mất mát bị kéo giãn cực độ, khiến quá trình tối ưu hóa Adam bị phân kỳ hoặc hội tụ rất chậm.
+## 5. Yêu cầu tiền xử lý
+- **Bắt buộc chuẩn hóa `StandardScaler`** (trung bình 0, độ lệch chuẩn 1): các đặc trưng gốc lệch biên độ hàng trăm lần (`TAX` tới 711 trong khi `NOX` dưới 1); nếu không chuẩn hóa, gradient của `Adam` sẽ lệch hướng và hội tụ kém.

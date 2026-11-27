@@ -1,14 +1,15 @@
 {
   "stage": "01",
   "status": "success",
-  "started_at": "2026-11-22T09:20:59.199507",
-  "finished_at": "2026-11-22T09:21:01.557887",
-  "duration_sec": 2.36,
+  "started_at": "2026-11-25T18:05:37.695509",
+  "finished_at": "2026-11-25T18:05:41.707266",
+  "updated_at": "2026-11-25 18:05:41",
+  "duration_sec": 4.01,
   "quick_mode": false,
-  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_01_eda_20261122_092059.log",
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_01_eda_20261125_180537.log",
   "config": {
     "raw_file": "boston_housing.csv",
-    "features": [
+    "raw_features": [
       "CRIM",
       "ZN",
       "INDUS",
@@ -28,19 +29,167 @@
   },
   "metrics": {
     "total_samples": 506,
+    "raw_columns_count": 14,
     "features_count": 13,
+    "kept_features_count": 12,
+    "dropped_features_count": 1,
     "missing_total": 0,
     "duplicate_rows": 0,
     "capped_medv_50_count": 16,
+    "capped_medv_50_ratio": 3.16,
     "medv_mean": 22.5328,
     "medv_median": 21.2,
     "medv_std": 9.1971,
+    "medv_min": 5.0,
+    "medv_max": 50.0,
+    "medv_q25": 17.025,
+    "medv_q75": 25.0,
+    "medv_iqr": 7.975,
+    "medv_iqr_upper": 36.9625,
+    "medv_outliers_count": 40,
+    "medv_outliers_ratio": 7.91,
     "top_positive_corr_rm": 0.6954,
-    "top_negative_corr_lstat": -0.7377
+    "top_negative_corr_lstat": -0.7377,
+    "corr_ptratio": -0.5078,
+    "corr_indus": -0.4837,
+    "rad_tax_corr": 0.9102,
+    "rad_medv_corr": -0.3816,
+    "tax_medv_corr": -0.4685,
+    "rad_medv_corr_nocap": -0.4763,
+    "tax_medv_corr_nocap": -0.5724
   },
   "tables": {
+    "column_audit": [
+      {
+        "column": "CRIM",
+        "new_name": "crime_rate",
+        "vi_meaning": "Tỷ lệ tội phạm bình quân đầu người",
+        "missing_pct": 0.0,
+        "nunique": 504,
+        "decision": "Giữ",
+        "reason": "Phản ánh an ninh khu vực; giữ lại và chuẩn hóa thang đo ở Chặng 2"
+      },
+      {
+        "column": "ZN",
+        "new_name": "large_lot_zone_pct",
+        "vi_meaning": "% đất quy hoạch lô lớn (> 25,000 sq.ft)",
+        "missing_pct": 0.0,
+        "nunique": 26,
+        "decision": "Giữ",
+        "reason": "Phản ánh tỷ lệ khu đất lô lớn / ngoại ô rộng; giữ lại"
+      },
+      {
+        "column": "INDUS",
+        "new_name": "industrial_area_pct",
+        "vi_meaning": "% diện tích đất công nghiệp / phi bán lẻ",
+        "missing_pct": 0.0,
+        "nunique": 76,
+        "decision": "Giữ",
+        "reason": "Phản ánh tỷ lệ đất công nghiệp / phi bán lẻ; tương quan âm khá rõ với giá nhà"
+      },
+      {
+        "column": "CHAS",
+        "new_name": "charles_river_border",
+        "vi_meaning": "Giáp sông Charles (1 = có, 0 = không)",
+        "missing_pct": 0.0,
+        "nunique": 2,
+        "decision": "Giữ",
+        "reason": "Biến nhị phân vị trí ven sông Charles; giữ nguyên giá trị 0/1 và chuẩn hóa đồng bộ"
+      },
+      {
+        "column": "NOX",
+        "new_name": "air_pollution_nox",
+        "vi_meaning": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
+        "missing_pct": 0.0,
+        "nunique": 81,
+        "decision": "Giữ",
+        "reason": "Đo mức độ ô nhiễm không khí; tác động ngược chiều tới giá nhà"
+      },
+      {
+        "column": "RM",
+        "new_name": "avg_rooms",
+        "vi_meaning": "Số phòng trung bình mỗi căn nhà",
+        "missing_pct": 0.0,
+        "nunique": 446,
+        "decision": "Giữ",
+        "reason": "Tương quan dương mạnh nhất với giá nhà (càng nhiều phòng giá càng cao)"
+      },
+      {
+        "column": "AGE",
+        "new_name": "old_houses_pct",
+        "vi_meaning": "% nhà cũ xây trước năm 1940",
+        "missing_pct": 0.0,
+        "nunique": 356,
+        "decision": "Giữ",
+        "reason": "Phản ánh tuổi đời khu dân cư (tỷ lệ nhà xây trước năm 1940)"
+      },
+      {
+        "column": "DIS",
+        "new_name": "distance_to_jobs",
+        "vi_meaning": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
+        "missing_pct": 0.0,
+        "nunique": 412,
+        "decision": "Giữ",
+        "reason": "Khoảng cách tới 5 trung tâm việc làm lớn tại Boston"
+      },
+      {
+        "column": "RAD",
+        "new_name": "—",
+        "vi_meaning": "Chỉ số gần đường cao tốc hướng tâm",
+        "missing_pct": 0.0,
+        "nunique": 9,
+        "decision": "Loại",
+        "reason": "Đa cộng tuyến rất mạnh với TAX (r = +0.91) nhưng gắn với giá nhà yếu hơn TAX -> loại bỏ"
+      },
+      {
+        "column": "TAX",
+        "new_name": "property_tax_rate",
+        "vi_meaning": "Mức thuế bất động sản (trên $10,000)",
+        "missing_pct": 0.0,
+        "nunique": 66,
+        "decision": "Giữ",
+        "reason": "Thuế bất động sản; giữ lại đại diện cho nhóm thuế - hạ tầng thay cho RAD"
+      },
+      {
+        "column": "PTRATIO",
+        "new_name": "pupil_teacher_ratio",
+        "vi_meaning": "Tỷ lệ học sinh / giáo viên",
+        "missing_pct": 0.0,
+        "nunique": 46,
+        "decision": "Giữ",
+        "reason": "Tỷ lệ học sinh/giáo viên phản ánh chất lượng giáo dục khu vực; tương quan âm mạnh"
+      },
+      {
+        "column": "B",
+        "new_name": "black_pop_index",
+        "vi_meaning": "Chỉ số tỷ lệ cư dân gốc Phi (công thức gốc 1978)",
+        "missing_pct": 0.0,
+        "nunique": 357,
+        "decision": "Giữ",
+        "reason": "Chỉ số nhân khẩu học trong bộ khảo sát gốc 1978; giữ lại theo dữ liệu bài tập"
+      },
+      {
+        "column": "LSTAT",
+        "new_name": "low_income_pct",
+        "vi_meaning": "% dân cư thu nhập thấp",
+        "missing_pct": 0.0,
+        "nunique": 455,
+        "decision": "Giữ",
+        "reason": "Tương quan âm mạnh nhất với giá nhà (% dân cư thu nhập thấp)"
+      },
+      {
+        "column": "MEDV",
+        "new_name": "house_price_k_usd",
+        "vi_meaning": "Giá nhà trung vị (đơn vị $1,000 USD)",
+        "missing_pct": 0.0,
+        "nunique": 229,
+        "decision": "Mục tiêu",
+        "reason": "Biến mục tiêu cần dự đoán ($1,000 USD); lọc 16 mẫu bị cắt trần ở mốc 50.0"
+      }
+    ],
     "numeric_stats": {
       "CRIM": {
+        "vi_meaning": "Tỷ lệ tội phạm bình quân đầu người",
         "mean": 3.6135,
         "std": 8.6015,
         "median": 0.2565,
@@ -49,11 +198,14 @@
         "q25": 0.082,
         "q75": 3.6771,
         "iqr": 3.595,
-        "skewness": 5.223,
+        "iqr_lower": -5.3105,
+        "iqr_upper": 9.0696,
         "kurtosis": 37.131,
-        "outliers_count": 66
+        "outliers_count": 66,
+        "outliers_ratio": 13.04
       },
       "ZN": {
+        "vi_meaning": "% đất quy hoạch lô lớn (> 25,000 sq.ft)",
         "mean": 11.3636,
         "std": 23.3225,
         "median": 0.0,
@@ -62,11 +214,14 @@
         "q25": 0.0,
         "q75": 12.5,
         "iqr": 12.5,
-        "skewness": 2.226,
+        "iqr_lower": -18.75,
+        "iqr_upper": 31.25,
         "kurtosis": 4.032,
-        "outliers_count": 68
+        "outliers_count": 68,
+        "outliers_ratio": 13.44
       },
       "INDUS": {
+        "vi_meaning": "% diện tích đất công nghiệp / phi bán lẻ",
         "mean": 11.1368,
         "std": 6.8604,
         "median": 9.69,
@@ -75,11 +230,14 @@
         "q25": 5.19,
         "q75": 18.1,
         "iqr": 12.91,
-        "skewness": 0.295,
+        "iqr_lower": -14.175,
+        "iqr_upper": 37.465,
         "kurtosis": -1.234,
-        "outliers_count": 0
+        "outliers_count": 0,
+        "outliers_ratio": 0.0
       },
       "CHAS": {
+        "vi_meaning": "Giáp sông Charles (1 = có, 0 = không)",
         "mean": 0.0692,
         "std": 0.254,
         "median": 0.0,
@@ -88,11 +246,14 @@
         "q25": 0.0,
         "q75": 0.0,
         "iqr": 0.0,
-        "skewness": 3.406,
+        "iqr_lower": 0.0,
+        "iqr_upper": 0.0,
         "kurtosis": 9.638,
-        "outliers_count": 35
+        "outliers_count": 35,
+        "outliers_ratio": 6.92
       },
       "NOX": {
+        "vi_meaning": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
         "mean": 0.5547,
         "std": 0.1159,
         "median": 0.538,
@@ -101,11 +262,14 @@
         "q25": 0.449,
         "q75": 0.624,
         "iqr": 0.175,
-        "skewness": 0.729,
+        "iqr_lower": 0.1865,
+        "iqr_upper": 0.8865,
         "kurtosis": -0.065,
-        "outliers_count": 0
+        "outliers_count": 0,
+        "outliers_ratio": 0.0
       },
       "RM": {
+        "vi_meaning": "Số phòng trung bình mỗi căn nhà",
         "mean": 6.2846,
         "std": 0.7026,
         "median": 6.2085,
@@ -114,11 +278,14 @@
         "q25": 5.8855,
         "q75": 6.6235,
         "iqr": 0.738,
-        "skewness": 0.404,
+        "iqr_lower": 4.7785,
+        "iqr_upper": 7.7305,
         "kurtosis": 1.892,
-        "outliers_count": 30
+        "outliers_count": 30,
+        "outliers_ratio": 5.93
       },
       "AGE": {
+        "vi_meaning": "% nhà cũ xây trước năm 1940",
         "mean": 68.5749,
         "std": 28.1489,
         "median": 77.5,
@@ -127,11 +294,14 @@
         "q25": 45.025,
         "q75": 94.075,
         "iqr": 49.05,
-        "skewness": -0.599,
+        "iqr_lower": -28.55,
+        "iqr_upper": 167.65,
         "kurtosis": -0.968,
-        "outliers_count": 0
+        "outliers_count": 0,
+        "outliers_ratio": 0.0
       },
       "DIS": {
+        "vi_meaning": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
         "mean": 3.795,
         "std": 2.1057,
         "median": 3.2074,
@@ -140,11 +310,14 @@
         "q25": 2.1002,
         "q75": 5.1884,
         "iqr": 3.0883,
-        "skewness": 1.012,
+        "iqr_lower": -2.5322,
+        "iqr_upper": 9.8208,
         "kurtosis": 0.488,
-        "outliers_count": 5
+        "outliers_count": 5,
+        "outliers_ratio": 0.99
       },
       "RAD": {
+        "vi_meaning": "Chỉ số gần đường cao tốc hướng tâm",
         "mean": 9.5494,
         "std": 8.7073,
         "median": 5.0,
@@ -153,11 +326,14 @@
         "q25": 4.0,
         "q75": 24.0,
         "iqr": 20.0,
-        "skewness": 1.005,
+        "iqr_lower": -26.0,
+        "iqr_upper": 54.0,
         "kurtosis": -0.867,
-        "outliers_count": 0
+        "outliers_count": 0,
+        "outliers_ratio": 0.0
       },
       "TAX": {
+        "vi_meaning": "Mức thuế bất động sản (trên $10,000)",
         "mean": 408.2372,
         "std": 168.5371,
         "median": 330.0,
@@ -166,11 +342,14 @@
         "q25": 279.0,
         "q75": 666.0,
         "iqr": 387.0,
-        "skewness": 0.67,
+        "iqr_lower": -301.5,
+        "iqr_upper": 1246.5,
         "kurtosis": -1.142,
-        "outliers_count": 0
+        "outliers_count": 0,
+        "outliers_ratio": 0.0
       },
       "PTRATIO": {
+        "vi_meaning": "Tỷ lệ học sinh / giáo viên",
         "mean": 18.4555,
         "std": 2.1649,
         "median": 19.05,
@@ -179,11 +358,14 @@
         "q25": 17.4,
         "q75": 20.2,
         "iqr": 2.8,
-        "skewness": -0.802,
+        "iqr_lower": 13.2,
+        "iqr_upper": 24.4,
         "kurtosis": -0.285,
-        "outliers_count": 15
+        "outliers_count": 15,
+        "outliers_ratio": 2.96
       },
       "B": {
+        "vi_meaning": "Chỉ số tỷ lệ cư dân gốc Phi (công thức gốc 1978)",
         "mean": 356.674,
         "std": 91.2949,
         "median": 391.44,
@@ -192,11 +374,14 @@
         "q25": 375.3775,
         "q75": 396.225,
         "iqr": 20.8475,
-        "skewness": -2.89,
+        "iqr_lower": 344.1062,
+        "iqr_upper": 427.4963,
         "kurtosis": 7.227,
-        "outliers_count": 77
+        "outliers_count": 77,
+        "outliers_ratio": 15.22
       },
       "LSTAT": {
+        "vi_meaning": "% dân cư thu nhập thấp",
         "mean": 12.6531,
         "std": 7.1411,
         "median": 11.36,
@@ -205,11 +390,14 @@
         "q25": 6.95,
         "q75": 16.955,
         "iqr": 10.005,
-        "skewness": 0.906,
+        "iqr_lower": -8.0575,
+        "iqr_upper": 31.9625,
         "kurtosis": 0.493,
-        "outliers_count": 7
+        "outliers_count": 7,
+        "outliers_ratio": 1.38
       },
       "MEDV": {
+        "vi_meaning": "Giá nhà trung vị (đơn vị $1,000 USD)",
         "mean": 22.5328,
         "std": 9.1971,
         "median": 21.2,
@@ -218,9 +406,11 @@
         "q25": 17.025,
         "q75": 25.0,
         "iqr": 7.975,
-        "skewness": 1.108,
+        "iqr_lower": 5.0625,
+        "iqr_upper": 36.9625,
         "kurtosis": 1.495,
-        "outliers_count": 40
+        "outliers_count": 40,
+        "outliers_ratio": 7.91
       }
     },
     "correlations_with_medv": {
@@ -238,7 +428,58 @@
       "INDUS": -0.4837,
       "PTRATIO": -0.5078,
       "LSTAT": -0.7377
-    }
+    },
+    "high_corr_pairs": [
+      {
+        "col_a": "RAD",
+        "col_b": "TAX",
+        "vi_a": "Chỉ số gần đường cao tốc hướng tâm",
+        "vi_b": "Mức thuế bất động sản (trên $10,000)",
+        "corr": 0.9102
+      },
+      {
+        "col_a": "NOX",
+        "col_b": "DIS",
+        "vi_a": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
+        "vi_b": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
+        "corr": -0.7692
+      },
+      {
+        "col_a": "INDUS",
+        "col_b": "NOX",
+        "vi_a": "% diện tích đất công nghiệp / phi bán lẻ",
+        "vi_b": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
+        "corr": 0.7637
+      },
+      {
+        "col_a": "AGE",
+        "col_b": "DIS",
+        "vi_a": "% nhà cũ xây trước năm 1940",
+        "vi_b": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
+        "corr": -0.7479
+      },
+      {
+        "col_a": "NOX",
+        "col_b": "AGE",
+        "vi_a": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
+        "vi_b": "% nhà cũ xây trước năm 1940",
+        "corr": 0.7315
+      },
+      {
+        "col_a": "INDUS",
+        "col_b": "TAX",
+        "vi_a": "% diện tích đất công nghiệp / phi bán lẻ",
+        "vi_b": "Mức thuế bất động sản (trên $10,000)",
+        "corr": 0.7208
+      },
+      {
+        "col_a": "INDUS",
+        "col_b": "DIS",
+        "vi_a": "% diện tích đất công nghiệp / phi bán lẻ",
+        "vi_b": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
+        "corr": -0.708
+      }
+    ]
   },
   "figures": [
     "eda_01_target_distribution.png",
@@ -247,9 +488,9 @@
     "eda_04_correlation_heatmap.png"
   ],
   "timings": {
-    "load_and_quality_sec": 0.01,
-    "stats_and_corr_sec": 0.03,
-    "plotting_sec": 2.32
+    "load_and_quality_sec": 0.03,
+    "stats_and_corr_sec": 0.04,
+    "plotting_sec": 3.94
   },
   "total_samples": 506,
   "features_count": 13,

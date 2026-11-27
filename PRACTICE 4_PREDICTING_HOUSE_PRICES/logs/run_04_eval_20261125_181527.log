@@ -1,0 +1,30 @@
+18:15:27 | INFO  | ================================================================================
+18:15:27 | INFO  | STAGE 04: ĐÁNH GIÁ ĐỘC LẬP 5 ĐỘ ĐO TRÊN TẬP TEST (MLP PYTORCH vs 3 SCRATCH)
+18:15:27 | INFO  | Tệp nhật ký chặng 4: run_04_eval_20261125_181527.log
+18:15:27 | INFO  | ================================================================================
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Nạp tập kiểm thử độc lập (X_test, y_test) từ train_test_data.joblib
+18:15:27 | INFO  | Tập kiểm thử (Hold-out Test): 98 mẫu x 12 đặc trưng
+18:15:27 | INFO  | ✔ XONG: Nạp tập kiểm thử độc lập (X_test, y_test) từ train_test_data.joblib (0.00s)
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Nạp MLP PyTorch (mlp_house_price.pt) và suy luận trên tập Test
+18:15:27 | INFO  | ✔ XONG: Nạp MLP PyTorch (mlp_house_price.pt) và suy luận trên tập Test (0.06s)
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Nạp 3 mô hình Scratch đã tinh chỉnh (.joblib) và suy luận trên tập Test
+18:15:28 | INFO  | ✔ XONG: Nạp 3 mô hình Scratch đã tinh chỉnh (.joblib) và suy luận trên tập Test (0.58s)
+18:15:28 | INFO  | 
+============================================================================================
+18:15:28 | INFO  | BẢNG SO SÁNH 5 ĐỘ ĐO CỦA 4 MÔ HÌNH TRÊN TẬP KIỂM THỬ ĐỘC LẬP (98 MẪU)
+18:15:28 | INFO  | ============================================================================================
+18:15:28 | INFO  |                            Mô hình               Phân loại     R2  RMSE ($1000s)  MAE ($1000s)     MSE MAPE (%)  Latency (ms/mẫu)
+18:15:28 | INFO  |     Random Forest (Scratch Nhóm 3)       Scratch Algorithm 0.8731         2.5457        1.8916  6.4808   11.22%          0.119580
+18:15:28 | INFO  |    Multilayer Perceptron (PyTorch) Deep Learning (PyTorch) 0.8551         2.7206        1.8270  7.4016   10.84%          0.004555
+18:15:28 | INFO  |     Decision Tree (Scratch Nhóm 3)       Scratch Algorithm 0.8445         2.8187        2.2255  7.9451   12.91%          0.001840
+18:15:28 | INFO  | Linear Regression (Scratch Nhóm 3)       Scratch Algorithm 0.7460         3.6025        2.8135 12.9782   16.64%          0.000029
+18:15:28 | INFO  | ============================================================================================
+18:15:28 | INFO  | -> Đã lưu bảng so sánh: benchmark_comparison.csv
+18:15:28 | INFO  | ▶ BẮT ĐẦU: Đóng gói metadata.json và best_model.joblib (tự động chọn)
+18:15:28 | INFO  | -> Đã lưu siêu dữ liệu mô hình: metadata.json
+18:15:28 | INFO  | ✔ XONG: Đóng gói metadata.json và best_model.joblib (tự động chọn) (0.01s)
+18:15:28 | INFO  | ▶ BẮT ĐẦU: Vẽ bộ 3 biểu đồ đánh giá mô hình (model_02, model_03, model_04)
+18:15:30 | INFO  | -> Đã lưu biểu đồ: model_02_actual_vs_predicted.png, model_03_residuals.png, model_04_performance_comparison.png
+18:15:30 | INFO  | ✔ XONG: Vẽ bộ 3 biểu đồ đánh giá mô hình (model_02, model_03, model_04) (2.55s)
+18:15:30 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 04: stage_04.json (3.23s)
+

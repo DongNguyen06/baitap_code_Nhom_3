@@ -1,0 +1,42 @@
+18:05:37 | INFO  | ================================================================================
+18:05:37 | INFO  | STAGE 01: KHÁM PHÁ DỮ LIỆU BẤT ĐỘNG SẢN BOSTON (EXPLORATORY DATA ANALYSIS — READ-ONLY)
+18:05:37 | INFO  | Tệp nhật ký chặng 1: run_01_eda_20261125_180537.log
+18:05:37 | INFO  | ================================================================================
+18:05:37 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô và kiểm tra chất lượng 14 cột (Read-Only)
+18:05:37 | INFO  | Tổng số mẫu: 506 | Cột gốc: 14 (giữ 12 đặc trưng + 1 mục tiêu, loại 1)
+18:05:37 | INFO  | Giá trị thiếu (Missing): 0 | Bản ghi trùng lặp: 0
+18:05:37 | INFO  | Số khu vực bị chặn trần giá (MEDV = 50.0): 16
+18:05:37 | INFO  | ✔ XONG: Nạp dữ liệu thô và kiểm tra chất lượng 14 cột (Read-Only) (0.03s)
+18:05:37 | INFO  | ▶ BẮT ĐẦU: Tính thống kê mô tả, ngoại lai IQR, tương quan Pearson & đa cộng tuyến
+18:05:37 | INFO  | [Tương quan Pearson với giá nhà MEDV]:
+18:05:37 | INFO  |   - MEDV      : +1.0000
+18:05:37 | INFO  |   - RM        : +0.6954
+18:05:37 | INFO  |   - ZN        : +0.3604
+18:05:37 | INFO  |   - B         : +0.3335
+18:05:37 | INFO  |   - DIS       : +0.2499
+18:05:37 | INFO  |   - CHAS      : +0.1753
+18:05:37 | INFO  |   - AGE       : -0.3770
+18:05:37 | INFO  |   - RAD       : -0.3816
+18:05:37 | INFO  |   - CRIM      : -0.3883
+18:05:37 | INFO  |   - NOX       : -0.4273
+18:05:37 | INFO  |   - TAX       : -0.4685
+18:05:37 | INFO  |   - INDUS     : -0.4837
+18:05:37 | INFO  |   - PTRATIO   : -0.5078
+18:05:37 | INFO  |   - LSTAT     : -0.7377
+18:05:37 | INFO  | [Các cặp đặc trưng đa cộng tuyến mạnh |r| >= 0.7]:
+18:05:37 | INFO  |   - RAD <-> TAX: +0.9102
+18:05:37 | INFO  |   - NOX <-> DIS: -0.7692
+18:05:37 | INFO  |   - INDUS <-> NOX: +0.7637
+18:05:37 | INFO  |   - AGE <-> DIS: -0.7479
+18:05:37 | INFO  |   - NOX <-> AGE: +0.7315
+18:05:37 | INFO  |   - INDUS <-> TAX: +0.7208
+18:05:37 | INFO  |   - INDUS <-> DIS: -0.7080
+18:05:37 | INFO  | ✔ XONG: Tính thống kê mô tả, ngoại lai IQR, tương quan Pearson & đa cộng tuyến (0.04s)
+18:05:37 | INFO  | ▶ BẮT ĐẦU: Trực quan hóa và lưu 4 biểu đồ EDA chuẩn (eda_01..eda_04)
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_01_target_distribution.png
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_02_features_boxplots.png
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_03_top_features_scatter.png
+18:05:41 | INFO  |   -> Đã lưu biểu đồ: eda_04_correlation_heatmap.png
+18:05:41 | INFO  | ✔ XONG: Trực quan hóa và lưu 4 biểu đồ EDA chuẩn (eda_01..eda_04) (3.94s)
+18:05:41 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 01: stage_01.json (4.01s)
+

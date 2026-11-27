@@ -1,75 +1,312 @@
 {
   "stage": "02",
   "status": "success",
-  "started_at": "2026-11-22T09:21:01.558965",
-  "finished_at": "2026-11-22T09:21:01.598514",
-  "duration_sec": 0.04,
+  "started_at": "2026-11-25T18:05:41.710922",
+  "finished_at": "2026-11-25T18:05:41.759550",
+  "updated_at": "2026-11-25 18:05:41",
+  "duration_sec": 0.05,
   "quick_mode": false,
-  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_02_fe_20261122_092101.log",
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_02_fe_20261125_180541.log",
   "config": {
     "test_size": 0.2,
     "random_state": 42,
     "scaler": "StandardScaler",
-    "features": [
-      "CRIM",
-      "ZN",
-      "INDUS",
-      "CHAS",
-      "NOX",
-      "RM",
-      "AGE",
-      "DIS",
-      "RAD",
-      "TAX",
-      "PTRATIO",
-      "B",
-      "LSTAT"
+    "dropped_columns": [
+      "RAD"
     ],
-    "target": "MEDV"
+    "features": [
+      "crime_rate",
+      "large_lot_zone_pct",
+      "industrial_area_pct",
+      "charles_river_border",
+      "air_pollution_nox",
+      "avg_rooms",
+      "old_houses_pct",
+      "distance_to_jobs",
+      "property_tax_rate",
+      "pupil_teacher_ratio",
+      "black_pop_index",
+      "low_income_pct"
+    ],
+    "target": "house_price_k_usd"
   },
   "metrics": {
     "initial_rows": 506,
-    "cleaned_rows": 506,
     "duplicates_removed": 0,
-    "train_samples": 404,
-    "test_samples": 102,
-    "feature_dim": 13,
+    "capped_removed": 16,
+    "cleaned_rows": 490,
+    "train_samples": 392,
+    "test_samples": 98,
+    "overlap_count": 0,
+    "feature_dim": 12,
+    "train_target_mean": 22.0288,
+    "test_target_mean": 20.0643,
     "train_scaled_mean": 0.0,
     "train_scaled_std": 1.0,
-    "test_scaled_mean": 0.030538,
-    "test_scaled_std": 0.973385,
+    "test_scaled_mean": 0.014271,
+    "test_scaled_std": 1.024053,
     "leakage_protection": true
   },
   "tables": {
+    "cleaning_steps": [
+      {
+        "step": "Dữ liệu thô ban đầu",
+        "rows_delta": 506,
+        "rows_after": 506,
+        "ratio_pct": 100.0,
+        "note": "Tệp gốc boston_housing.csv (506 khu phố x 14 cột)"
+      },
+      {
+        "step": "Loại dòng trùng lặp / lỗi kiểu số",
+        "rows_delta": 0,
+        "rows_after": 506,
+        "ratio_pct": 100.0,
+        "note": "Dữ liệu gốc không có dòng trùng lặp hay ô trống"
+      },
+      {
+        "step": "Lọc các mẫu bị cắt trần giá (MEDV >= 50.0)",
+        "rows_delta": -16,
+        "rows_after": 490,
+        "ratio_pct": 96.84,
+        "note": "Loại 16 khu phố bị giới hạn trần $50k gây nhiễu ở biên phải phân phối"
+      },
+      {
+        "step": "Loại cột RAD & đổi tên tiếng Anh dễ đọc",
+        "rows_delta": 0,
+        "rows_after": 490,
+        "ratio_pct": 96.84,
+        "note": "Còn 12 đặc trưng đầu vào + 1 biến mục tiêu (house_price_k_usd)"
+      }
+    ],
+    "column_mapping_table": [
+      {
+        "raw_col": "CRIM",
+        "new_col": "crime_rate",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Tỷ lệ tội phạm bình quân đầu người"
+      },
+      {
+        "raw_col": "ZN",
+        "new_col": "large_lot_zone_pct",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "% đất quy hoạch lô lớn (> 25,000 sq.ft)"
+      },
+      {
+        "raw_col": "INDUS",
+        "new_col": "industrial_area_pct",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "% diện tích đất công nghiệp / phi bán lẻ"
+      },
+      {
+        "raw_col": "CHAS",
+        "new_col": "charles_river_border",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Giáp sông Charles (1 = có, 0 = không)"
+      },
+      {
+        "raw_col": "NOX",
+        "new_col": "air_pollution_nox",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)"
+      },
+      {
+        "raw_col": "RM",
+        "new_col": "avg_rooms",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Số phòng trung bình mỗi căn nhà"
+      },
+      {
+        "raw_col": "AGE",
+        "new_col": "old_houses_pct",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "% nhà cũ xây trước năm 1940"
+      },
+      {
+        "raw_col": "DIS",
+        "new_col": "distance_to_jobs",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Khoảng cách tới 5 trung tâm việc làm ở Boston"
+      },
+      {
+        "raw_col": "TAX",
+        "new_col": "property_tax_rate",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Mức thuế bất động sản (trên $10,000)"
+      },
+      {
+        "raw_col": "PTRATIO",
+        "new_col": "pupil_teacher_ratio",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Tỷ lệ học sinh / giáo viên"
+      },
+      {
+        "raw_col": "B",
+        "new_col": "black_pop_index",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "Chỉ số tỷ lệ cư dân gốc Phi (công thức gốc 1978)"
+      },
+      {
+        "raw_col": "LSTAT",
+        "new_col": "low_income_pct",
+        "role": "Đặc trưng đầu vào",
+        "vi_meaning": "% dân cư thu nhập thấp"
+      },
+      {
+        "raw_col": "MEDV",
+        "new_col": "house_price_k_usd",
+        "role": "Biến mục tiêu (y)",
+        "vi_meaning": "Giá nhà trung vị (đơn vị $1,000 USD)"
+      }
+    ],
+    "scaling_table": [
+      {
+        "feature": "crime_rate",
+        "vi_meaning": "Tỷ lệ tội phạm bình quân đầu người",
+        "raw_mean_train": 3.4301,
+        "raw_std_train": 7.9693,
+        "scaled_mean_train": -0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.1338,
+        "scaled_std_test": 1.401
+      },
+      {
+        "feature": "large_lot_zone_pct",
+        "vi_meaning": "% đất quy hoạch lô lớn (> 25,000 sq.ft)",
+        "raw_mean_train": 11.5816,
+        "raw_std_train": 22.9829,
+        "scaled_mean_train": -0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": -0.1021,
+        "scaled_std_test": 0.96
+      },
+      {
+        "feature": "industrial_area_pct",
+        "vi_meaning": "% diện tích đất công nghiệp / phi bán lẻ",
+        "raw_mean_train": 11.0078,
+        "raw_std_train": 6.8276,
+        "scaled_mean_train": 0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.0771,
+        "scaled_std_test": 0.9878
+      },
+      {
+        "feature": "charles_river_border",
+        "vi_meaning": "Giáp sông Charles (1 = có, 0 = không)",
+        "raw_mean_train": 0.0587,
+        "raw_std_train": 0.235,
+        "scaled_mean_train": -0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.0109,
+        "scaled_std_test": 1.0201
+      },
+      {
+        "feature": "air_pollution_nox",
+        "vi_meaning": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
+        "raw_mean_train": 0.5537,
+        "raw_std_train": 0.1152,
+        "scaled_mean_train": -0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.0255,
+        "scaled_std_test": 1.0565
+      },
+      {
+        "feature": "avg_rooms",
+        "vi_meaning": "Số phòng trung bình mỗi căn nhà",
+        "raw_mean_train": 6.2677,
+        "raw_std_train": 0.672,
+        "scaled_mean_train": -0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": -0.1653,
+        "scaled_std_test": 0.8319
+      },
+      {
+        "feature": "old_houses_pct",
+        "vi_meaning": "% nhà cũ xây trước năm 1940",
+        "raw_mean_train": 68.762,
+        "raw_std_train": 28.2758,
+        "scaled_mean_train": -0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": -0.0854,
+        "scaled_std_test": 0.972
+      },
+      {
+        "feature": "distance_to_jobs",
+        "vi_meaning": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
+        "raw_mean_train": 3.8281,
+        "raw_std_train": 2.1183,
+        "scaled_mean_train": 0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.0152,
+        "scaled_std_test": 0.9748
+      },
+      {
+        "feature": "property_tax_rate",
+        "vi_meaning": "Mức thuế bất động sản (trên $10,000)",
+        "raw_mean_train": 405.9898,
+        "raw_std_train": 167.4171,
+        "scaled_mean_train": 0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.0601,
+        "scaled_std_test": 1.0127
+      },
+      {
+        "feature": "pupil_teacher_ratio",
+        "vi_meaning": "Tỷ lệ học sinh / giáo viên",
+        "raw_mean_train": 18.4434,
+        "raw_std_train": 2.1767,
+        "scaled_mean_train": 0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.176,
+        "scaled_std_test": 0.8161
+      },
+      {
+        "feature": "black_pop_index",
+        "vi_meaning": "Chỉ số tỷ lệ cư dân gốc Phi (công thức gốc 1978)",
+        "raw_mean_train": 357.443,
+        "raw_std_train": 90.8192,
+        "scaled_mean_train": 0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": -0.0874,
+        "scaled_std_test": 1.0886
+      },
+      {
+        "feature": "low_income_pct",
+        "vi_meaning": "% dân cư thu nhập thấp",
+        "raw_mean_train": 12.7643,
+        "raw_std_train": 7.0822,
+        "scaled_mean_train": 0.0,
+        "scaled_std_train": 1.0,
+        "scaled_mean_test": 0.1128,
+        "scaled_std_test": 0.9904
+      }
+    ],
     "feature_means_raw": {
-      "CRIM": 3.6091,
-      "ZN": 11.5693,
-      "INDUS": 10.985,
-      "CHAS": 0.0718,
-      "NOX": 0.5565,
-      "RM": 6.3159,
-      "AGE": 68.5564,
-      "DIS": 3.8082,
-      "RAD": 9.3564,
-      "TAX": 404.0322,
-      "PTRATIO": 18.3183,
-      "B": 356.2783,
-      "LSTAT": 12.4574
+      "crime_rate": 3.4301,
+      "large_lot_zone_pct": 11.5816,
+      "industrial_area_pct": 11.0078,
+      "charles_river_border": 0.0587,
+      "air_pollution_nox": 0.5537,
+      "avg_rooms": 6.2677,
+      "old_houses_pct": 68.762,
+      "distance_to_jobs": 3.8281,
+      "property_tax_rate": 405.9898,
+      "pupil_teacher_ratio": 18.4434,
+      "black_pop_index": 357.443,
+      "low_income_pct": 12.7643
     },
     "feature_stds_raw": {
-      "CRIM": 8.8641,
-      "ZN": 23.1238,
-      "INDUS": 6.8861,
-      "CHAS": 0.2581,
-      "NOX": 0.1176,
-      "RM": 0.7086,
-      "AGE": 27.9603,
-      "DIS": 2.1286,
-      "RAD": 8.5791,
-      "TAX": 165.9669,
-      "PTRATIO": 2.2259,
-      "B": 91.4531,
-      "LSTAT": 7.1016
+      "crime_rate": 7.9693,
+      "large_lot_zone_pct": 22.9829,
+      "industrial_area_pct": 6.8276,
+      "charles_river_border": 0.235,
+      "air_pollution_nox": 0.1152,
+      "avg_rooms": 0.672,
+      "old_houses_pct": 28.2758,
+      "distance_to_jobs": 2.1183,
+      "property_tax_rate": 167.4171,
+      "pupil_teacher_ratio": 2.1767,
+      "black_pop_index": 90.8192,
+      "low_income_pct": 7.0822
     }
   },
   "figures": [],
@@ -77,7 +314,7 @@
     "preprocess_and_save_sec": 0.04,
     "verification_sec": 0.0
   },
-  "train_samples": 404,
-  "test_samples": 102,
-  "feature_dim": 13
+  "train_samples": 392,
+  "test_samples": 98,
+  "feature_dim": 12
 }

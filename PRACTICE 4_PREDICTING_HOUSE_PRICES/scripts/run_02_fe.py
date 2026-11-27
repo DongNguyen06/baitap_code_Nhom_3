@@ -1,3 +1,7 @@
+"""
+Chặng 02: Lọc 16 mẫu chặn trần MEDV = 50.0, bỏ cột RAD, đổi tên tiếng Anh dễ đọc,
+chia Train/Test 80/20 độc lập và chuẩn hóa StandardScaler chống rò rỉ dữ liệu.
+"""
 from datetime import datetime
 import json
 import logging
@@ -11,29 +15,41 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from scripts.common import (
-    RAW_DATA_PATH, PROCESSED_DIR, CLEAN_CSV, TRAIN_CSV, TEST_CSV,
-    TRAIN_TEST_JOBLIB, PREPROCESSOR_JOBLIB, FEATURE_NAMES, TARGET_NAME,
-    LOGS_DIR, RANDOM_STATE, TEST_SIZE, save_stage_result, require_files
+    CLEAN_CSV,
+    DROPPED_RAW_FEATURES,
+    FEATURE_NAMES,
+    LOGS_DIR,
+    PREPROCESSOR_JOBLIB,
+    PROCESSED_DIR,
+    RANDOM_STATE,
+    RAW_DATA_PATH,
+    TARGET_NAME,
+    TEST_CSV,
+    TEST_SIZE,
+    TRAIN_CSV,
+    TRAIN_TEST_JOBLIB,
+    require_files,
+    save_stage_result,
 )
 from scripts.feature_engineering import save_processed_arrays
 from scripts.logger_utils import setup_logger, timed
 
 
-def run_feature_engineering(extra_handler: logging.Handler = None):
-    """Chặng 02: Làm sạch, chia tách Train/Test 80/20 và chuẩn hóa StandardScaler chống rò rỉ dữ liệu."""
+def run_feature_engineering(extra_handler: logging.Handler = None) -> dict:
+    """Chặng 02: Làm sạch, đổi tên cột tiếng Anh, chia Train/Test 80/20 và chuẩn hóa StandardScaler."""
     t_start = time.time()
     started_at = datetime.now().isoformat()
     logger, log_file = setup_logger(log_dir=LOGS_DIR, prefix="run_02_fe", extra_handler=extra_handler)
 
-    logger.info("=" * 75)
-    logger.info("STAGE 02: TIỀN XỬ LÝ & CHUẨN HÓA ĐẶC TRƯNG (FEATURE SCALING & ANTI-LEAKAGE)")
+    logger.info("=" * 80)
+    logger.info("STAGE 02: LÀM SẠCH, ĐỔI TÊN CỘT & CHUẨN HÓA ĐẶC TRƯNG (ANTI-DATA LEAKAGE)")
     logger.info(f"Tệp nhật ký chặng 2: {log_file.name}")
-    logger.info("=" * 75)
+    logger.info("=" * 80)
 
     require_files(logger, [RAW_DATA_PATH], hint="Kiểm tra tệp data/raw/boston_housing.csv")
     timings = {}
 
-    with timed(logger, "Làm sạch dữ liệu, chia Train/Test (80/20) và khớp StandardScaler") as b1:
+    with timed(logger, "Lọc MEDV < 50.0, bỏ RAD, đổi tên tiếng Anh, chia 80/20 & khớp StandardScaler") as b1:
         meta = save_processed_arrays()
     timings["preprocess_and_save_sec"] = b1.elapsed
 
@@ -48,10 +64,13 @@ def run_feature_engineering(extra_handler: logging.Handler = None):
         test_mean = float(X_test.mean())
         test_std = float(X_test.std())
 
-        logger.info(f"Tập huấn luyện (X_train): {X_train.shape} | (y_train): {y_train.shape}")
-        logger.info(f"Tập kiểm thử   (X_test):  {X_test.shape} | (y_test):  {y_test.shape}")
-        logger.info(f"Kỳ vọng sau chuẩn hóa (Train Mean): {train_mean:.4f} | (Train Std): {train_std:.4f}")
-        logger.info(f"Biến đổi tập kiểm thử  (Test Mean) : {test_mean:.4f} | (Test Std) : {test_std:.4f}")
+        logger.info(
+            f"Dữ liệu sạch: {meta['cleaned_rows']}/{meta['initial_rows']} mẫu "
+            f"(lọc {meta['capped_removed']} mẫu chặn trần MEDV=50.0, bỏ cột {meta['dropped_columns']})"
+        )
+        logger.info(f"Tập Train (80%): {X_train.shape} | Giá TB: ${meta['train_target_mean']:.2f}k | Overlap Test: {meta['overlap_count']}")
+        logger.info(f"Tập Test  (20%): {X_test.shape} | Giá TB: ${meta['test_target_mean']:.2f}k")
+        logger.info(f"Sau StandardScaler -> Train Mean={train_mean:.4f}, Std={train_std:.4f} | Test Mean={test_mean:.4f}, Std={test_std:.4f}")
         logger.info(f"Đã xuất: {CLEAN_CSV.name}, {TRAIN_CSV.name}, {TEST_CSV.name}, {TRAIN_TEST_JOBLIB.name}, {PREPROCESSOR_JOBLIB.name}")
     timings["verification_sec"] = b2.elapsed
 
@@ -66,32 +85,46 @@ def run_feature_engineering(extra_handler: logging.Handler = None):
             "test_size": TEST_SIZE,
             "random_state": RANDOM_STATE,
             "scaler": "StandardScaler",
+            "dropped_columns": DROPPED_RAW_FEATURES,
             "features": FEATURE_NAMES,
-            "target": TARGET_NAME
+            "target": TARGET_NAME,
         },
         "metrics": {
             "initial_rows": meta["initial_rows"],
-            "cleaned_rows": meta["cleaned_rows"],
             "duplicates_removed": meta["duplicates_removed"],
+            "capped_removed": meta["capped_removed"],
+            "cleaned_rows": meta["cleaned_rows"],
             "train_samples": meta["train_samples"],
             "test_samples": meta["test_samples"],
+            "overlap_count": meta["overlap_count"],
             "feature_dim": meta["features"],
+            "train_target_mean": meta["train_target_mean"],
+            "test_target_mean": meta["test_target_mean"],
             "train_scaled_mean": round(train_mean, 6),
             "train_scaled_std": round(train_std, 6),
             "test_scaled_mean": round(test_mean, 6),
             "test_scaled_std": round(test_std, 6),
-            "leakage_protection": True
+            "leakage_protection": True,
         },
         "tables": {
+            "cleaning_steps": meta["cleaning_steps"],
+            "column_mapping_table": meta["column_mapping_table"],
+            "scaling_table": meta["scaling_table"],
             "feature_means_raw": meta["feature_means_raw"],
-            "feature_stds_raw": meta["feature_stds_raw"]
+            "feature_stds_raw": meta["feature_stds_raw"],
         },
         "figures": [],
         "timings": timings,
         "train_samples": meta["train_samples"],
         "test_samples": meta["test_samples"],
-        "feature_dim": meta["features"]
+        "feature_dim": meta["features"],
     })
+
+    if extra_handler is None:
+        import scripts.report_builder as report_builder
+        report_builder.build_report_02()
+        report_builder.build_run_log_page()
+        report_builder.build_index()
 
     logger.info(f"✔ Đã lưu phong bì kết quả Chặng 02: {envelope.name} ({duration:.2f}s)\n")
     with open(envelope, "r", encoding="utf-8") as f:

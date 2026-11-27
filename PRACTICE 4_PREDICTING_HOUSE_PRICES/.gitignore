@@ -13,9 +13,10 @@ env/
 data/raw/*.zip
 data/processed/*.npy
 
-# Models (.joblib & .h5 lớn)
+# Models (.joblib & .pt lớn)
 models/*.joblib
 *.joblib
+*.pt
 *.h5
 
 # Logs & OS temp

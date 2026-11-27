@@ -1,38 +1,31 @@
-# Random Forest Regressor (Rừng Ngẫu nhiên Hồi quy — Scratch Nhóm 3)
+# Random Forest Regressor (Rừng Ngẫu nhiên Hồi quy — Scratch NumPy)
 
-### 1. Mục tiêu
-* Giải quyết bài toán **hồi quy kết hợp (Ensemble Regression)**: Xây dựng một tập hợp nhiều cây quyết định hồi quy độc lập để giảm thiểu triệt để phương sai (Variance Reduction) và triệt tiêu nguy cơ quá khớp (Overfitting) vốn có của cây quyết định đơn lẻ.
-* Đạt vị trí Quán quân hoặc Á quân về độ chính xác dự báo trên dữ liệu dạng bảng quy mô vừa và nhỏ nhờ nguyên lý *"Trí tuệ tập thể"* (Wisdom of the Crowd).
+## 1. Mục tiêu
+- Kết hợp nhiều cây quyết định hồi quy độc lập (Ensemble) để giảm mạnh phương sai và hạn chế quá khớp so với một cây đơn lẻ.
+- Cài đặt thuần NumPy tại `models/algorithms/random_forest.py` (`RandomForestRegressorScratch`, kế thừa `BaseEstimator, RegressorMixin`).
 
-### 2. Input / Output & Tham số
-* **Đầu vào (Input):** Bảng dữ liệu chứa $N$ vector đặc trưng 13 chiều và giá trị mục tiêu liên tục $y \in \mathbb{R}$.
-* **Đầu ra (Output):** Giá trị dự đoán trung bình từ toàn bộ quần thể cây:
-  $$\hat{y} = \frac{1}{B} \sum_{b=1}^B \hat{y}_b(x)$$
-* **Tham số mô hình học:**
-  * `n_estimators`: Số lượng cây quyết định trong rừng (thực nghiệm: 50 cây).
-  * `max_depth`: Độ sâu tối đa của mỗi cây (thực nghiệm: 6 tầng).
-  * `random_state`: Hạt giống ngẫu nhiên cố định để tái lập kết quả (42).
+## 2. Đầu vào, đầu ra & 8 tham số khởi tạo (`__init__`)
+- **Đầu vào:** Ma trận 12 đặc trưng $X \in \mathbb{R}^{N \times 12}$ và vector giá nhà $y \in \mathbb{R}^N$.
+- **Đầu ra:** Trung bình cộng dự đoán của toàn bộ các cây trong rừng $\hat{y} = \frac{1}{B} \sum_{b=1}^{B} T_b(x)$ (đơn vị `$1,000 USD`).
+- **8 tham số khởi tạo khớp 1–1 với code:**
+  - `n_estimators` (mặc định `50`, sau dò `50`): số lượng cây quyết định trong rừng.
+  - `max_depth` (mặc định `6`, sau dò `8`): độ sâu tối đa của mỗi cây thành viên.
+  - `min_samples_split` (mặc định `10`): số mẫu tối thiểu để tách nút trong từng cây.
+  - `min_samples_leaf` (mặc định `5`, sau dò `2`): số mẫu tối thiểu tại mỗi nút lá.
+  - `max_features` (mặc định `"sqrt"`, sau dò `0.7`): tỷ lệ / số đặc trưng xét ngẫu nhiên tại mỗi nút tách nhánh.
+  - `bootstrap` (mặc định `True`): có lấy mẫu có hoàn lại (Bagging) cho từng cây hay không.
+  - `n_quantiles` (mặc định `15`): số mốc phân vị ứng viên mỗi cây dùng khi tìm ngưỡng cắt.
+  - `random_state` (mặc định `42`): hạt giống gốc sinh hạt giống riêng cho từng cây để tái lập kết quả.
 
-### 3. Evaluation Metrics / Criteria (Tiêu chí & Độ đo)
-* **Tiêu chuẩn tách nhánh:** Giảm thiểu phương sai sai số Mean Squared Error (MSE) tại mỗi nút phân chia:
-  $$\Delta \text{MSE} = \text{MSE}_{\text{parent}} - \left( \frac{N_{\text{left}}}{N} \text{MSE}_{\text{left}} + \frac{N_{\text{right}}}{N} \text{MSE}_{\text{right}} \right)$$
-* **Bộ 5 độ đo đánh giá:** $R^2$ Score, MSE, RMSE, MAE, MAPE (%).
+## 3. Tiêu chí tách nhánh & Độ quan trọng đặc trưng
+- Mỗi cây thành viên dùng `DecisionTreeRegressorScratch` tối ưu độ giảm tổng bình phương sai số $\Delta \text{SSE}$.
+- `feature_importances_` của rừng là trung bình chuẩn hóa độ quan trọng đặc trưng của toàn bộ các cây (nhờ đó trích xuất được Top 12 yếu tố ảnh hưởng đến giá nhà ở Chặng 4).
 
-### 4. How it works (Nguyên lý vận hành từng bước)
+## 4. Nguyên lý hoạt động từng bước
+1. **Lấy mẫu Bootstrap (Bagging):** Khi `bootstrap=True`, mỗi cây rút ngẫu nhiên có hoàn lại $N$ mẫu từ tập Train (trung bình ~63,2% mẫu khác nhau vào mỗi cây).
+2. **Chọn ngẫu nhiên tập con đặc trưng:** Tại từng nút chia nhánh, mỗi cây chỉ xét `max_features` đặc trưng ngẫu nhiên để các cây đa dạng và không quá giống nhau.
+3. **Huấn luyện độc lập:** Xây lần lượt `n_estimators` cây với hạt giống riêng `tree_seed` sinh từ `random_state`.
+4. **Tổng hợp dự đoán:** Đưa mẫu mới đi qua tất cả các cây rồi lấy trung bình cộng kết quả làm giá nhà dự đoán cuối cùng.
 
-1. **Lấy mẫu có hoàn lại (Bootstrap Aggregation / Bagging):**
-   * Với mỗi cây thứ $b \in \{1, \dots, B\}$, thuật toán rút trích ngẫu nhiên một tập con gồm $N$ mẫu từ tập huấn luyện gốc có lặp lại. Xấp xỉ $63.2\%$ mẫu sẽ xuất hiện trong tập con, còn lại $36.8\%$ là mẫu ngoài túi (Out-Of-Bag — OOB).
-
-2. **Chọn ngẫu nhiên tập con đặc trưng (Random Subspace):**
-   * Tại mỗi nút phân nhánh của từng cây, thuật toán chỉ xem xét ngẫu nhiên $k = \sqrt{D}$ hoặc $k = D/3$ đặc trưng trong số 13 đặc trưng. Cơ chế này giúp giải tương quan giữa các cây, ngăn ngừa một đặc trưng quá mạnh thống trị toàn bộ cấu trúc rừng.
-
-3. **Xây dựng cây quyết định độc lập:**
-   * Mỗi cây được phát triển độc lập cho đến khi chạm giới hạn `max_depth = 6` hoặc khi số mẫu tại nút lá quá nhỏ.
-
-4. **Tổng hợp kết quả (Averaging / Ensemble):**
-   * Khi dự đoán một mẫu nhà mới $x$, mẫu này được đưa qua đồng thời toàn bộ 50 cây. Giá trị dự đoán cuối cùng là trung bình số học kết quả của tất cả các cây thành viên:
-     $$\hat{y}(x) = \frac{1}{B} \sum_{b=1}^B T_b(x)$$
-
-### 5. Dữ liệu sử dụng & Yêu cầu tiền xử lý
-* **Dạng dữ liệu:** Cực kỳ phù hợp với dữ liệu dạng bảng số và phân loại hỗn hợp.
-* **Đặc tính tiền xử lý:** Không nhạy cảm với thang đo của đặc trưng (không bắt buộc chuẩn hóa), có khả năng kháng ngoại lai xuất sắc và tự động nắm bắt quan hệ tương tác bậc cao giữa các biến.
+## 5. Yêu cầu tiền xử lý
+- Không phụ thuộc thang đo và chịu ngoại lai tốt, dùng chung bộ `StandardScaler` trong `Pipeline` để đối chuẩn công bằng với MLP PyTorch và Hồi quy tuyến tính.

@@ -1,0 +1,60 @@
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | STAGE 03: HUẤN LUYỆN & TÌM SIÊU THAM SỐ (MLP PYTORCH + 3 MÔ HÌNH SCRATCH)
+18:05:41 | INFO  | Tệp nhật ký chặng 3: run_03_train_20261125_180541.log
+18:05:41 | INFO  | Nguyên tắc: Chỉ dùng tập Train (StandardScaler fit bên trong từng fold, không chạm Test)
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Nạp tập Train (chưa và đã chuẩn hóa) từ data/processed/train_test_data.joblib
+18:05:41 | INFO  | Tập Train nạp vào: 392 mẫu x 12 đặc trưng (KHÔNG nạp tập Test)
+18:05:41 | INFO  | ✔ XONG: Nạp tập Train (chưa và đã chuẩn hóa) từ data/processed/train_test_data.joblib (0.00s)
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Mục 1 — Kiểm định chéo 5-Fold CV (tham số mặc định, đủ 5 độ đo)
+18:05:41 | INFO  |   [1/4] 5-Fold CV mặc định: Multilayer Perceptron (PyTorch)...
+18:05:47 | INFO  |         -> Xong (6.22s) | CV R²=0.8093 (±0.0187) | RMSE=3.4620 | MAE=2.6467 | MSE=12.0446 | MAPE=13.72%
+18:05:47 | INFO  |   [2/4] 5-Fold CV mặc định: Random Forest (Scratch Nhóm 3)...
+18:05:50 | INFO  |         -> Xong (2.79s) | CV R²=0.8322 (±0.0364) | RMSE=3.2359 | MAE=2.3598 | MSE=10.6530 | MAPE=12.20%
+18:05:50 | INFO  |   [3/4] 5-Fold CV mặc định: Decision Tree (Scratch Nhóm 3)...
+18:05:51 | INFO  |         -> Xong (0.22s) | CV R²=0.7619 (±0.0372) | RMSE=3.8690 | MAE=2.7550 | MSE=15.1737 | MAPE=14.17%
+18:05:51 | INFO  |   [4/4] 5-Fold CV mặc định: Linear Regression (Scratch Nhóm 3)...
+18:05:51 | INFO  |         -> Xong (0.01s) | CV R²=0.7458 (±0.0503) | RMSE=4.0152 | MAE=2.9747 | MSE=16.5830 | MAPE=15.38%
+18:05:51 | INFO  | ✔ XONG: Mục 1 — Kiểm định chéo 5-Fold CV (tham số mặc định, đủ 5 độ đo) (9.25s)
+18:05:51 | INFO  | ▶ BẮT ĐẦU: Mục 2–5 — GridSearchCV, chấm lại 5-Fold CV, Hội tụ MLP & Fit 100% Train
+18:05:51 | INFO  | ▶ BẮT ĐẦU: Mục 2 — Dò lưới GridSearchCV (78 tổ hợp x 5 fold = 390 lượt fit)
+18:05:51 | INFO  |   [1/4] Đang dò lưới: Multilayer Perceptron (PyTorch) (32 tổ hợp x 5 fold = 160 lượt)...
+18:11:38 | INFO  |         -> Xong (347.42s) | Best CV R²=0.8629 | Params={'batch_size': 32, 'epochs': 200, 'hidden_layers': (64, 32), 'learning_rate': 0.003, 'weight_decay': 0.1}
+18:11:38 | INFO  |   [2/4] Đang dò lưới: Random Forest (Scratch Nhóm 3) (24 tổ hợp x 5 fold = 120 lượt)...
+18:14:48 | INFO  |         -> Xong (189.85s) | Best CV R²=0.8605 | Params={'max_depth': 8, 'max_features': 0.7, 'min_samples_leaf': 2, 'n_estimators': 50}
+18:14:48 | INFO  |   [3/4] Đang dò lưới: Decision Tree (Scratch Nhóm 3) (16 tổ hợp x 5 fold = 80 lượt)...
+18:14:52 | INFO  |         -> Xong (4.09s) | Best CV R²=0.7619 | Params={'max_depth': 5, 'min_samples_leaf': 5, 'min_samples_split': 5}
+18:14:52 | INFO  |   [4/4] Đang dò lưới: Linear Regression (Scratch Nhóm 3) (6 tổ hợp x 5 fold = 30 lượt)...
+18:14:52 | INFO  |         -> Xong (0.12s) | Best CV R²=0.7478 | Params={'l2': 10.0}
+18:14:52 | INFO  | ▶ BẮT ĐẦU: Mục 3 — Kiểm định lại 5-Fold CV sau tối ưu trên tập Train (đủ 5 độ đo)
+18:14:52 | INFO  |   [1/4] 5-Fold CV sau tối ưu: Multilayer Perceptron (PyTorch)...
+18:15:01 | INFO  |         -> Xong (9.09s) | CV R²=0.8629 (±0.0289) | RMSE=2.9482 | MAE=2.1109 | MSE=8.9563 | MAPE=10.87%
+18:15:01 | INFO  |   [2/4] 5-Fold CV sau tối ưu: Random Forest (Scratch Nhóm 3)...
+18:15:11 | INFO  |         -> Xong (9.85s) | CV R²=0.8605 (±0.0193) | RMSE=2.9743 | MAE=2.1516 | MSE=9.0148 | MAPE=11.23%
+18:15:11 | INFO  |   [3/4] 5-Fold CV sau tối ưu: Decision Tree (Scratch Nhóm 3)...
+18:15:11 | INFO  |         -> Xong (0.24s) | CV R²=0.7619 (±0.0372) | RMSE=3.8690 | MAE=2.7550 | MSE=15.1737 | MAPE=14.17%
+18:15:11 | INFO  |   [4/4] 5-Fold CV sau tối ưu: Linear Regression (Scratch Nhóm 3)...
+18:15:11 | INFO  |         -> Xong (0.02s) | CV R²=0.7478 (±0.0507) | RMSE=3.9981 | MAE=2.9641 | MSE=16.4432 | MAPE=15.32%
+18:15:11 | INFO  | ▶ BẮT ĐẦU: Mục 4 — Tiến trình hội tụ MLP PyTorch (200 Epochs — Trung bình 5-Fold CV trên 392 mẫu Train, không chạm Test)
+18:15:21 | INFO  |   Epoch   1/200 | Train MSE=485.5568 | Val MSE=485.2671 | Train MAE=20.6413 | Val MAE=20.6332
+18:15:21 | INFO  |   Epoch  20/200 | Train MSE=  8.9378 | Val MSE= 11.6088 | Train MAE= 2.3203 | Val MAE= 2.6366
+18:15:21 | INFO  |   Epoch  40/200 | Train MSE=  6.3285 | Val MSE=  9.5780 | Train MAE= 1.9144 | Val MAE= 2.2951
+18:15:21 | INFO  |   Epoch  60/200 | Train MSE=  5.5406 | Val MSE=  9.0720 | Train MAE= 1.7771 | Val MAE= 2.2304
+18:15:21 | INFO  |   Epoch  80/200 | Train MSE=  5.1784 | Val MSE=  9.0732 | Train MAE= 1.7137 | Val MAE= 2.2207
+18:15:21 | INFO  |   Epoch 100/200 | Train MSE=  4.9381 | Val MSE=  9.2481 | Train MAE= 1.6718 | Val MAE= 2.2222
+18:15:21 | INFO  |   Epoch 120/200 | Train MSE=  4.6389 | Val MSE=  8.9422 | Train MAE= 1.6048 | Val MAE= 2.1752
+18:15:21 | INFO  |   Epoch 140/200 | Train MSE=  4.4313 | Val MSE=  8.8902 | Train MAE= 1.5675 | Val MAE= 2.1632
+18:15:21 | INFO  |   Epoch 160/200 | Train MSE=  4.4369 | Val MSE=  8.8552 | Train MAE= 1.5637 | Val MAE= 2.1188
+18:15:21 | INFO  |   Epoch 180/200 | Train MSE=  4.2735 | Val MSE=  9.1034 | Train MAE= 1.5260 | Val MAE= 2.1852
+18:15:21 | INFO  |   Epoch 200/200 | Train MSE=  4.0451 | Val MSE=  8.9563 | Train MAE= 1.4810 | Val MAE= 2.1109
+18:15:21 | INFO  | ▶ BẮT ĐẦU: Mục 5 — Huấn luyện chính thức 100% Train (392 mẫu) & Lưu 4 mô hình
+18:15:24 | INFO  |   [1/4] Đã lưu Multilayer Perceptron (PyTorch)      -> mlp_house_price.pt (2.564s)
+18:15:26 | INFO  |   [2/4] Đã lưu Random Forest (Scratch Nhóm 3)       -> random_forest.joblib (2.592s)
+18:15:27 | INFO  |   [3/4] Đã lưu Decision Tree (Scratch Nhóm 3)       -> decision_tree.joblib (0.074s)
+18:15:27 | INFO  |   [4/4] Đã lưu Linear Regression (Scratch Nhóm 3)   -> linear_regression.joblib (0.000s)
+18:15:27 | INFO  | ✔ XONG: Mục 2–5 — GridSearchCV, chấm lại 5-Fold CV, Hội tụ MLP & Fit 100% Train (576.04s)
+18:15:27 | INFO  | ▶ BẮT ĐẦU: Vẽ đường cong học tập MLP PyTorch (model_01_mlp_learning_curve.png)
+18:15:27 | INFO  | -> Đã lưu đồ thị quá trình học: model_01_mlp_learning_curve.png
+18:15:27 | INFO  | ✔ XONG: Vẽ đường cong học tập MLP PyTorch (model_01_mlp_learning_curve.png) (0.64s)
+18:15:27 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 03: stage_03.json (585.93s)
+

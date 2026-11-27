@@ -1,14 +1,17 @@
 {
   "stage": "04",
   "status": "success",
-  "started_at": "2026-11-22T09:21:09.511593",
-  "finished_at": "2026-11-22T09:21:12.035296",
-  "duration_sec": 2.52,
+  "started_at": "2026-11-25T18:15:27.694712",
+  "finished_at": "2026-11-25T18:15:30.924959",
+  "updated_at": "2026-11-25 18:15:30",
+  "duration_sec": 3.23,
   "quick_mode": false,
-  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_04_eval_20261122_092109.log",
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_04_eval_20261125_181527.log",
   "config": {
-    "test_samples": 102,
+    "framework": "PyTorch + NumPy Scratch",
+    "test_samples": 98,
     "models_evaluated": 4,
+    "selection_criterion": "R2 cao nhất (ưu tiên RMSE thấp hơn nếu hòa)",
     "metrics_list": [
       "R2",
       "RMSE ($1000s)",
@@ -18,108 +21,144 @@
     ]
   },
   "metrics": {
-    "best_model": "Multilayer Perceptron (Keras)",
-    "best_r2": 0.8333,
-    "best_rmse": 3.4967,
-    "best_mae": 2.4192,
-    "best_mse": 12.2266,
-    "best_mape": "12.78%"
+    "test_samples": 98,
+    "best_model": "Random Forest (Scratch Nhóm 3)",
+    "best_r2": 0.8731,
+    "best_rmse": 2.5457,
+    "best_mae": 1.8916,
+    "best_mse": 6.4808,
+    "best_mape": "11.22%",
+    "best_latency_ms": 0.11958
   },
   "tables": {
     "benchmark_summary": [
       {
-        "Mô hình": "Multilayer Perceptron (Keras)",
-        "Phân loại": "Deep Learning",
-        "R2": 0.8333,
-        "RMSE ($1000s)": 3.4967,
-        "MAE ($1000s)": 2.4192,
-        "MSE": 12.2266,
-        "MAPE (%)": "12.78%",
-        "Latency (ms/mẫu)": 0.7464
-      },
-      {
         "Mô hình": "Random Forest (Scratch Nhóm 3)",
         "Phân loại": "Scratch Algorithm",
-        "R2": 0.8149,
-        "RMSE ($1000s)": 3.6848,
-        "MAE ($1000s)": 2.1987,
-        "MSE": 13.5777,
-        "MAPE (%)": "11.78%",
-        "Latency (ms/mẫu)": 0.0747
+        "R2": 0.8731,
+        "RMSE ($1000s)": 2.5457,
+        "MAE ($1000s)": 1.8916,
+        "MSE": 6.4808,
+        "MAPE (%)": "11.22%",
+        "Latency (ms/mẫu)": 0.11958
+      },
+      {
+        "Mô hình": "Multilayer Perceptron (PyTorch)",
+        "Phân loại": "Deep Learning (PyTorch)",
+        "R2": 0.8551,
+        "RMSE ($1000s)": 2.7206,
+        "MAE ($1000s)": 1.827,
+        "MSE": 7.4016,
+        "MAPE (%)": "10.84%",
+        "Latency (ms/mẫu)": 0.004555
       },
       {
         "Mô hình": "Decision Tree (Scratch Nhóm 3)",
         "Phân loại": "Scratch Algorithm",
-        "R2": 0.7766,
-        "RMSE ($1000s)": 4.0479,
-        "MAE ($1000s)": 2.7066,
-        "MSE": 16.3855,
-        "MAPE (%)": "13.99%",
-        "Latency (ms/mẫu)": 0.0
+        "R2": 0.8445,
+        "RMSE ($1000s)": 2.8187,
+        "MAE ($1000s)": 2.2255,
+        "MSE": 7.9451,
+        "MAPE (%)": "12.91%",
+        "Latency (ms/mẫu)": 0.00184
       },
       {
         "Mô hình": "Linear Regression (Scratch Nhóm 3)",
         "Phân loại": "Scratch Algorithm",
-        "R2": 0.6688,
-        "RMSE ($1000s)": 4.9286,
-        "MAE ($1000s)": 3.1891,
-        "MSE": 24.2911,
-        "MAPE (%)": "16.87%",
-        "Latency (ms/mẫu)": 0.0
+        "R2": 0.746,
+        "RMSE ($1000s)": 3.6025,
+        "MAE ($1000s)": 2.8135,
+        "MSE": 12.9782,
+        "MAPE (%)": "16.64%",
+        "Latency (ms/mẫu)": 2.9e-05
+      }
+    ],
+    "residual_stats": [
+      {
+        "Mô hình": "Multilayer Perceptron (PyTorch)",
+        "mean_residual": 0.3877,
+        "std_residual": 2.6928,
+        "max_abs_error": 14.9938
+      },
+      {
+        "Mô hình": "Random Forest (Scratch Nhóm 3)",
+        "mean_residual": -0.4223,
+        "std_residual": 2.5105,
+        "max_abs_error": 12.1534
+      },
+      {
+        "Mô hình": "Decision Tree (Scratch Nhóm 3)",
+        "mean_residual": -0.2056,
+        "std_residual": 2.8112,
+        "max_abs_error": 10.76
+      },
+      {
+        "Mô hình": "Linear Regression (Scratch Nhóm 3)",
+        "mean_residual": -0.6752,
+        "std_residual": 3.5387,
+        "max_abs_error": 12.2899
       }
     ],
     "top_features": [
       {
-        "feature": "RM",
-        "importance": 0.3132
+        "feature": "low_income_pct",
+        "vi_meaning": "% dân cư thu nhập thấp",
+        "importance": 0.3904
       },
       {
-        "feature": "LSTAT",
-        "importance": 0.2883
+        "feature": "avg_rooms",
+        "vi_meaning": "Số phòng trung bình mỗi căn nhà",
+        "importance": 0.3739
       },
       {
-        "feature": "CRIM",
-        "importance": 0.0687
+        "feature": "crime_rate",
+        "vi_meaning": "Tỷ lệ tội phạm bình quân đầu người",
+        "importance": 0.0527
       },
       {
-        "feature": "PTRATIO",
-        "importance": 0.0651
+        "feature": "industrial_area_pct",
+        "vi_meaning": "% diện tích đất công nghiệp / phi bán lẻ",
+        "importance": 0.0479
       },
       {
-        "feature": "NOX",
-        "importance": 0.0633
+        "feature": "pupil_teacher_ratio",
+        "vi_meaning": "Tỷ lệ học sinh / giáo viên",
+        "importance": 0.0328
       },
       {
-        "feature": "TAX",
-        "importance": 0.0458
+        "feature": "air_pollution_nox",
+        "vi_meaning": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
+        "importance": 0.0254
       },
       {
-        "feature": "DIS",
-        "importance": 0.042
+        "feature": "distance_to_jobs",
+        "vi_meaning": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
+        "importance": 0.0244
       },
       {
-        "feature": "INDUS",
-        "importance": 0.0406
+        "feature": "property_tax_rate",
+        "vi_meaning": "Mức thuế bất động sản (trên $10,000)",
+        "importance": 0.0199
       },
       {
-        "feature": "RAD",
-        "importance": 0.0217
+        "feature": "old_houses_pct",
+        "vi_meaning": "% nhà cũ xây trước năm 1940",
+        "importance": 0.0139
       },
       {
-        "feature": "AGE",
-        "importance": 0.0177
+        "feature": "black_pop_index",
+        "vi_meaning": "Chỉ số tỷ lệ cư dân gốc Phi (công thức gốc 1978)",
+        "importance": 0.0138
       },
       {
-        "feature": "B",
-        "importance": 0.0147
+        "feature": "large_lot_zone_pct",
+        "vi_meaning": "% đất quy hoạch lô lớn (> 25,000 sq.ft)",
+        "importance": 0.0038
       },
       {
-        "feature": "CHAS",
-        "importance": 0.0096
-      },
-      {
-        "feature": "ZN",
-        "importance": 0.0092
+        "feature": "charles_river_border",
+        "vi_meaning": "Giáp sông Charles (1 = có, 0 = không)",
+        "importance": 0.001
       }
     ]
   },
@@ -130,54 +169,54 @@
   ],
   "timings": {
     "load_data_sec": 0.0,
-    "eval_mlp_sec": 0.15,
-    "eval_scratch_sec": 0.09,
-    "export_metadata_sec": 0.0,
-    "plotting_sec": 2.26
+    "eval_mlp_sec": 0.06,
+    "eval_scratch_sec": 0.58,
+    "export_metadata_sec": 0.01,
+    "plotting_sec": 2.55
   },
   "benchmark_summary": [
     {
-      "Mô hình": "Multilayer Perceptron (Keras)",
-      "Phân loại": "Deep Learning",
-      "R2": 0.8333,
-      "RMSE ($1000s)": 3.4967,
-      "MAE ($1000s)": 2.4192,
-      "MSE": 12.2266,
-      "MAPE (%)": "12.78%",
-      "Latency (ms/mẫu)": 0.7464
-    },
-    {
       "Mô hình": "Random Forest (Scratch Nhóm 3)",
       "Phân loại": "Scratch Algorithm",
-      "R2": 0.8149,
-      "RMSE ($1000s)": 3.6848,
-      "MAE ($1000s)": 2.1987,
-      "MSE": 13.5777,
-      "MAPE (%)": "11.78%",
-      "Latency (ms/mẫu)": 0.0747
+      "R2": 0.8731,
+      "RMSE ($1000s)": 2.5457,
+      "MAE ($1000s)": 1.8916,
+      "MSE": 6.4808,
+      "MAPE (%)": "11.22%",
+      "Latency (ms/mẫu)": 0.11958
+    },
+    {
+      "Mô hình": "Multilayer Perceptron (PyTorch)",
+      "Phân loại": "Deep Learning (PyTorch)",
+      "R2": 0.8551,
+      "RMSE ($1000s)": 2.7206,
+      "MAE ($1000s)": 1.827,
+      "MSE": 7.4016,
+      "MAPE (%)": "10.84%",
+      "Latency (ms/mẫu)": 0.004555
     },
     {
       "Mô hình": "Decision Tree (Scratch Nhóm 3)",
       "Phân loại": "Scratch Algorithm",
-      "R2": 0.7766,
-      "RMSE ($1000s)": 4.0479,
-      "MAE ($1000s)": 2.7066,
-      "MSE": 16.3855,
-      "MAPE (%)": "13.99%",
-      "Latency (ms/mẫu)": 0.0
+      "R2": 0.8445,
+      "RMSE ($1000s)": 2.8187,
+      "MAE ($1000s)": 2.2255,
+      "MSE": 7.9451,
+      "MAPE (%)": "12.91%",
+      "Latency (ms/mẫu)": 0.00184
     },
     {
       "Mô hình": "Linear Regression (Scratch Nhóm 3)",
       "Phân loại": "Scratch Algorithm",
-      "R2": 0.6688,
-      "RMSE ($1000s)": 4.9286,
-      "MAE ($1000s)": 3.1891,
-      "MSE": 24.2911,
-      "MAPE (%)": "16.87%",
-      "Latency (ms/mẫu)": 0.0
+      "R2": 0.746,
+      "RMSE ($1000s)": 3.6025,
+      "MAE ($1000s)": 2.8135,
+      "MSE": 12.9782,
+      "MAPE (%)": "16.64%",
+      "Latency (ms/mẫu)": 2.9e-05
     }
   ],
-  "best_model": "Multilayer Perceptron (Keras)",
-  "best_r2": 0.8333,
+  "best_model": "Random Forest (Scratch Nhóm 3)",
+  "best_r2": 0.8731,
   "eval_csv": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\outputs\\evaluations\\benchmark_comparison.csv"
 }

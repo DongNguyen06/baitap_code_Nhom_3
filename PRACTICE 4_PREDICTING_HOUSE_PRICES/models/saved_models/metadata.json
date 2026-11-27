@@ -1,115 +1,142 @@
 {
-  "project_name": "Practice 4: Predicting House Prices (MLP & Scratch Regressors) — Group 3",
+  "project_name": "Practice 4: Predicting House Prices (PyTorch MLP & Scratch Regressors) — Group 3",
   "team": "Nhóm 3 — ĐH Giao thông Vận tải TP.HCM (UTH)",
-  "created_at": "2026-11-22T09:21:09.776851",
-  "best_model": "Multilayer Perceptron (Keras)",
-  "mlp_model_file": "mlp_house_price.h5",
+  "framework": "PyTorch + NumPy Scratch",
+  "created_at": "2026-11-25T18:15:28.375190",
+  "selection_criterion": "Chọn tự động theo R2 cao nhất trên tập Test (ưu tiên RMSE thấp hơn nếu hòa)",
+  "best_model": "Random Forest (Scratch Nhóm 3)",
+  "best_model_file": "random_forest.joblib",
+  "mlp_model_file": "mlp_house_price.pt",
+  "best_scratch_model": "Random Forest (Scratch Nhóm 3)",
   "best_scratch_model_file": "best_model.joblib",
   "preprocessor_file": "preprocessor.joblib",
+  "feature_names": [
+    "crime_rate",
+    "large_lot_zone_pct",
+    "industrial_area_pct",
+    "charles_river_border",
+    "air_pollution_nox",
+    "avg_rooms",
+    "old_houses_pct",
+    "distance_to_jobs",
+    "property_tax_rate",
+    "pupil_teacher_ratio",
+    "black_pop_index",
+    "low_income_pct"
+  ],
+  "target_name": "house_price_k_usd",
   "test_metrics": {
-    "Mô hình": "Multilayer Perceptron (Keras)",
-    "Phân loại": "Deep Learning",
-    "R2": 0.8333,
-    "RMSE ($1000s)": 3.4967,
-    "MAE ($1000s)": 2.4192,
-    "MSE": 12.2266,
-    "MAPE (%)": "12.78%",
-    "Latency (ms/mẫu)": 0.7464
+    "Mô hình": "Random Forest (Scratch Nhóm 3)",
+    "Phân loại": "Scratch Algorithm",
+    "R2": 0.8731,
+    "RMSE ($1000s)": 2.5457,
+    "MAE ($1000s)": 1.8916,
+    "MSE": 6.4808,
+    "MAPE (%)": "11.22%",
+    "Latency (ms/mẫu)": 0.11958
   },
   "models_comparison": [
     {
-      "Mô hình": "Multilayer Perceptron (Keras)",
-      "Phân loại": "Deep Learning",
-      "R2": 0.8333,
-      "RMSE ($1000s)": 3.4967,
-      "MAE ($1000s)": 2.4192,
-      "MSE": 12.2266,
-      "MAPE (%)": "12.78%",
-      "Latency (ms/mẫu)": 0.7464
-    },
-    {
       "Mô hình": "Random Forest (Scratch Nhóm 3)",
       "Phân loại": "Scratch Algorithm",
-      "R2": 0.8149,
-      "RMSE ($1000s)": 3.6848,
-      "MAE ($1000s)": 2.1987,
-      "MSE": 13.5777,
-      "MAPE (%)": "11.78%",
-      "Latency (ms/mẫu)": 0.0747
+      "R2": 0.8731,
+      "RMSE ($1000s)": 2.5457,
+      "MAE ($1000s)": 1.8916,
+      "MSE": 6.4808,
+      "MAPE (%)": "11.22%",
+      "Latency (ms/mẫu)": 0.11958
+    },
+    {
+      "Mô hình": "Multilayer Perceptron (PyTorch)",
+      "Phân loại": "Deep Learning (PyTorch)",
+      "R2": 0.8551,
+      "RMSE ($1000s)": 2.7206,
+      "MAE ($1000s)": 1.827,
+      "MSE": 7.4016,
+      "MAPE (%)": "10.84%",
+      "Latency (ms/mẫu)": 0.004555
     },
     {
       "Mô hình": "Decision Tree (Scratch Nhóm 3)",
       "Phân loại": "Scratch Algorithm",
-      "R2": 0.7766,
-      "RMSE ($1000s)": 4.0479,
-      "MAE ($1000s)": 2.7066,
-      "MSE": 16.3855,
-      "MAPE (%)": "13.99%",
-      "Latency (ms/mẫu)": 0.0
+      "R2": 0.8445,
+      "RMSE ($1000s)": 2.8187,
+      "MAE ($1000s)": 2.2255,
+      "MSE": 7.9451,
+      "MAPE (%)": "12.91%",
+      "Latency (ms/mẫu)": 0.00184
     },
     {
       "Mô hình": "Linear Regression (Scratch Nhóm 3)",
       "Phân loại": "Scratch Algorithm",
-      "R2": 0.6688,
-      "RMSE ($1000s)": 4.9286,
-      "MAE ($1000s)": 3.1891,
-      "MSE": 24.2911,
-      "MAPE (%)": "16.87%",
-      "Latency (ms/mẫu)": 0.0
+      "R2": 0.746,
+      "RMSE ($1000s)": 3.6025,
+      "MAE ($1000s)": 2.8135,
+      "MSE": 12.9782,
+      "MAPE (%)": "16.64%",
+      "Latency (ms/mẫu)": 2.9e-05
     }
   ],
   "top_features": [
     {
-      "feature": "RM",
-      "importance": 0.3132
+      "feature": "low_income_pct",
+      "vi_meaning": "% dân cư thu nhập thấp",
+      "importance": 0.3904
     },
     {
-      "feature": "LSTAT",
-      "importance": 0.2883
+      "feature": "avg_rooms",
+      "vi_meaning": "Số phòng trung bình mỗi căn nhà",
+      "importance": 0.3739
     },
     {
-      "feature": "CRIM",
-      "importance": 0.0687
+      "feature": "crime_rate",
+      "vi_meaning": "Tỷ lệ tội phạm bình quân đầu người",
+      "importance": 0.0527
     },
     {
-      "feature": "PTRATIO",
-      "importance": 0.0651
+      "feature": "industrial_area_pct",
+      "vi_meaning": "% diện tích đất công nghiệp / phi bán lẻ",
+      "importance": 0.0479
     },
     {
-      "feature": "NOX",
-      "importance": 0.0633
+      "feature": "pupil_teacher_ratio",
+      "vi_meaning": "Tỷ lệ học sinh / giáo viên",
+      "importance": 0.0328
     },
     {
-      "feature": "TAX",
-      "importance": 0.0458
+      "feature": "air_pollution_nox",
+      "vi_meaning": "Nồng độ khí thải ô nhiễm NOx (phần 10 triệu)",
+      "importance": 0.0254
     },
     {
-      "feature": "DIS",
-      "importance": 0.042
+      "feature": "distance_to_jobs",
+      "vi_meaning": "Khoảng cách tới 5 trung tâm việc làm ở Boston",
+      "importance": 0.0244
     },
     {
-      "feature": "INDUS",
-      "importance": 0.0406
+      "feature": "property_tax_rate",
+      "vi_meaning": "Mức thuế bất động sản (trên $10,000)",
+      "importance": 0.0199
     },
     {
-      "feature": "RAD",
-      "importance": 0.0217
+      "feature": "old_houses_pct",
+      "vi_meaning": "% nhà cũ xây trước năm 1940",
+      "importance": 0.0139
     },
     {
-      "feature": "AGE",
-      "importance": 0.0177
+      "feature": "black_pop_index",
+      "vi_meaning": "Chỉ số tỷ lệ cư dân gốc Phi (công thức gốc 1978)",
+      "importance": 0.0138
     },
     {
-      "feature": "B",
-      "importance": 0.0147
+      "feature": "large_lot_zone_pct",
+      "vi_meaning": "% đất quy hoạch lô lớn (> 25,000 sq.ft)",
+      "importance": 0.0038
     },
     {
-      "feature": "CHAS",
-      "importance": 0.0096
-    },
-    {
-      "feature": "ZN",
-      "importance": 0.0092
+      "feature": "charles_river_border",
+      "vi_meaning": "Giáp sông Charles (1 = có, 0 = không)",
+      "importance": 0.001
     }
   ]
 }

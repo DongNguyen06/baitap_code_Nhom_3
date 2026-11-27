@@ -1,129 +1,380 @@
 {
   "stage": "03",
   "status": "success",
-  "started_at": "2026-11-22T09:21:01.599856",
-  "finished_at": "2026-11-22T09:21:09.509479",
-  "duration_sec": 7.91,
+  "started_at": "2026-11-25T18:05:41.761615",
+  "finished_at": "2026-11-25T18:15:27.691727",
+  "updated_at": "2026-11-25 18:15:27",
+  "duration_sec": 585.93,
   "quick_mode": false,
-  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_03_train_20261122_092101.log",
+  "log_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\logs\\run_03_train_20261125_180541.log",
   "config": {
-    "epochs": 100,
-    "batch_size": 32,
+    "framework": "PyTorch",
+    "cv_splits": 5,
+    "random_state": 42,
+    "mlp_architecture": "Input(12) -> Linear(64, ReLU) -> Linear(32, ReLU) -> Linear(1)",
+    "mlp_total_params": 2945,
+    "mlp_best_params": {
+      "batch_size": 32,
+      "epochs": 200,
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "learning_rate": 0.003,
+      "weight_decay": 0.1
+    },
+    "mlp_learning_curve_mode": "5-Fold CV average",
     "optimizer": "Adam",
-    "loss_function": "MSE",
-    "mlp_architecture": "Dense(32, ReLU) -> Dense(16, ReLU) -> Dense(1, Linear)",
-    "total_params": 993
+    "loss_function": "MSELoss",
+    "leakage_free_cv": true
   },
   "metrics": {
-    "final_train_mse": 9.906,
-    "final_val_mse": 12.2266,
-    "final_train_mae": 2.277,
-    "final_val_mae": 2.4192,
-    "test_mse": 12.2266,
-    "test_mae": 2.4192,
-    "total_models_trained": 4
+    "models_count": 4,
+    "cv_splits": 5,
+    "train_samples_used": 392,
+    "best_cv_model": "Multilayer Perceptron (PyTorch)",
+    "best_cv_r2": 0.8629,
+    "best_cv_rmse": 2.9482,
+    "best_cv_mae": 2.1109,
+    "best_cv_mse": 8.9563,
+    "best_cv_mape": 10.87,
+    "mlp_epochs": 200,
+    "final_train_mse": 4.0451,
+    "final_val_mse": 8.9563,
+    "final_train_mae": 1.481,
+    "final_val_mae": 2.1109
   },
   "tables": {
-    "training_records": [
+    "cv_summary": [
       {
-        "model_name": "Multilayer Perceptron (Keras)",
-        "architecture": "Dense(32, ReLU) -> Dense(16, ReLU) -> Dense(1, Linear)",
-        "train_r2": 0.8871,
-        "train_rmse": 3.1316,
-        "train_time_sec": 4.071,
-        "saved_file": "mlp_house_price.h5"
+        "Mô hình": "Random Forest (Scratch Nhóm 3)",
+        "CV R2": 0.8322,
+        "CV R2 Std": 0.0364,
+        "CV RMSE ($1000s)": 3.2359,
+        "CV MAE ($1000s)": 2.3598,
+        "CV MSE": 10.653,
+        "CV MAPE (%)": 12.2,
+        "CV Time (s)": 2.79
       },
       {
-        "model_name": "Random Forest (Scratch Nhóm 3)",
-        "architecture": "n_estimators=50, max_depth=6, max_features='sqrt'",
-        "train_r2": 0.894,
-        "train_rmse": 3.034,
-        "cv_r2_mean": 0.7933,
-        "cv_r2_std": 0.1074,
-        "train_time_sec": 0.499,
-        "saved_file": "random_forest.joblib"
+        "Mô hình": "Multilayer Perceptron (PyTorch)",
+        "CV R2": 0.8093,
+        "CV R2 Std": 0.0187,
+        "CV RMSE ($1000s)": 3.462,
+        "CV MAE ($1000s)": 2.6467,
+        "CV MSE": 12.0446,
+        "CV MAPE (%)": 13.72,
+        "CV Time (s)": 6.22
       },
       {
-        "model_name": "Decision Tree (Scratch Nhóm 3)",
-        "architecture": "max_depth=5, min_samples_split=10, min_samples_leaf=5",
-        "train_r2": 0.8574,
-        "train_rmse": 3.5194,
-        "cv_r2_mean": 0.7316,
-        "cv_r2_std": 0.1104,
-        "train_time_sec": 0.039,
-        "saved_file": "decision_tree.joblib"
+        "Mô hình": "Decision Tree (Scratch Nhóm 3)",
+        "CV R2": 0.7619,
+        "CV R2 Std": 0.0372,
+        "CV RMSE ($1000s)": 3.869,
+        "CV MAE ($1000s)": 2.755,
+        "CV MSE": 15.1737,
+        "CV MAPE (%)": 14.17,
+        "CV Time (s)": 0.22
       },
       {
-        "model_name": "Linear Regression (Scratch Nhóm 3)",
-        "architecture": "method='normal_equation', l2=1e-4",
-        "train_r2": 0.7509,
-        "train_rmse": 4.652,
-        "cv_r2_mean": 0.7185,
-        "cv_r2_std": 0.0784,
-        "train_time_sec": 0.001,
-        "saved_file": "linear_regression.joblib"
+        "Mô hình": "Linear Regression (Scratch Nhóm 3)",
+        "CV R2": 0.7458,
+        "CV R2 Std": 0.0503,
+        "CV RMSE ($1000s)": 4.0152,
+        "CV MAE ($1000s)": 2.9747,
+        "CV MSE": 16.583,
+        "CV MAPE (%)": 15.38,
+        "CV Time (s)": 0.01
+      }
+    ],
+    "grid_search_summary": [
+      {
+        "Mô hình": "Multilayer Perceptron (PyTorch)",
+        "Siêu tham số tối ưu": {
+          "batch_size": 32,
+          "epochs": 200,
+          "hidden_layers": [
+            64,
+            32
+          ],
+          "learning_rate": 0.003,
+          "weight_decay": 0.1
+        },
+        "Best CV R2": 0.8629,
+        "Best CV R2 Std": 0.0289,
+        "Best CV RMSE ($1000s)": 2.9482,
+        "Best CV MAE ($1000s)": 2.1109,
+        "Best CV MSE": 8.9563,
+        "Best CV MAPE (%)": 10.87,
+        "Tuning Time (s)": 347.42,
+        "Final Fit Time (s)": 2.564,
+        "File Lưu Trữ": "mlp_house_price.pt"
+      },
+      {
+        "Mô hình": "Random Forest (Scratch Nhóm 3)",
+        "Siêu tham số tối ưu": {
+          "max_depth": 8,
+          "max_features": 0.7,
+          "min_samples_leaf": 2,
+          "n_estimators": 50
+        },
+        "Best CV R2": 0.8605,
+        "Best CV R2 Std": 0.0193,
+        "Best CV RMSE ($1000s)": 2.9743,
+        "Best CV MAE ($1000s)": 2.1516,
+        "Best CV MSE": 9.0148,
+        "Best CV MAPE (%)": 11.23,
+        "Tuning Time (s)": 189.85,
+        "Final Fit Time (s)": 2.592,
+        "File Lưu Trữ": "random_forest.joblib"
+      },
+      {
+        "Mô hình": "Decision Tree (Scratch Nhóm 3)",
+        "Siêu tham số tối ưu": {
+          "max_depth": 5,
+          "min_samples_leaf": 5,
+          "min_samples_split": 5
+        },
+        "Best CV R2": 0.7619,
+        "Best CV R2 Std": 0.0372,
+        "Best CV RMSE ($1000s)": 3.869,
+        "Best CV MAE ($1000s)": 2.755,
+        "Best CV MSE": 15.1737,
+        "Best CV MAPE (%)": 14.17,
+        "Tuning Time (s)": 4.09,
+        "Final Fit Time (s)": 0.074,
+        "File Lưu Trữ": "decision_tree.joblib"
+      },
+      {
+        "Mô hình": "Linear Regression (Scratch Nhóm 3)",
+        "Siêu tham số tối ưu": {
+          "l2": 10.0
+        },
+        "Best CV R2": 0.7478,
+        "Best CV R2 Std": 0.0507,
+        "Best CV RMSE ($1000s)": 3.9981,
+        "Best CV MAE ($1000s)": 2.9641,
+        "Best CV MSE": 16.4432,
+        "Best CV MAPE (%)": 15.32,
+        "Tuning Time (s)": 0.12,
+        "Final Fit Time (s)": 0.0,
+        "File Lưu Trữ": "linear_regression.joblib"
+      }
+    ],
+    "param_grids": {
+      "Multilayer Perceptron (PyTorch)": {
+        "hidden_layers": [
+          [
+            32,
+            16
+          ],
+          [
+            64,
+            32
+          ]
+        ],
+        "learning_rate": [
+          0.003,
+          0.01
+        ],
+        "batch_size": [
+          16,
+          32
+        ],
+        "epochs": [
+          150,
+          200
+        ],
+        "weight_decay": [
+          0.01,
+          0.1
+        ]
+      },
+      "Random Forest (Scratch Nhóm 3)": {
+        "n_estimators": [
+          50,
+          80
+        ],
+        "max_depth": [
+          6,
+          8,
+          10
+        ],
+        "max_features": [
+          "sqrt",
+          0.7
+        ],
+        "min_samples_leaf": [
+          2,
+          5
+        ]
+      },
+      "Decision Tree (Scratch Nhóm 3)": {
+        "max_depth": [
+          4,
+          5,
+          6,
+          8
+        ],
+        "min_samples_split": [
+          5,
+          10
+        ],
+        "min_samples_leaf": [
+          2,
+          5
+        ]
+      },
+      "Linear Regression (Scratch Nhóm 3)": {
+        "l2": [
+          0.0001,
+          0.01,
+          0.1,
+          1.0,
+          5.0,
+          10.0
+        ]
+      }
+    },
+    "history_milestones": [
+      {
+        "Epoch": 1,
+        "Train MSE": 485.5568,
+        "Val MSE": 485.2671,
+        "Train MAE ($1000s)": 20.6413,
+        "Val MAE ($1000s)": 20.6332
+      },
+      {
+        "Epoch": 20,
+        "Train MSE": 8.9378,
+        "Val MSE": 11.6088,
+        "Train MAE ($1000s)": 2.3203,
+        "Val MAE ($1000s)": 2.6366
+      },
+      {
+        "Epoch": 40,
+        "Train MSE": 6.3285,
+        "Val MSE": 9.578,
+        "Train MAE ($1000s)": 1.9144,
+        "Val MAE ($1000s)": 2.2951
+      },
+      {
+        "Epoch": 60,
+        "Train MSE": 5.5406,
+        "Val MSE": 9.072,
+        "Train MAE ($1000s)": 1.7771,
+        "Val MAE ($1000s)": 2.2304
+      },
+      {
+        "Epoch": 80,
+        "Train MSE": 5.1784,
+        "Val MSE": 9.0732,
+        "Train MAE ($1000s)": 1.7137,
+        "Val MAE ($1000s)": 2.2207
+      },
+      {
+        "Epoch": 100,
+        "Train MSE": 4.9381,
+        "Val MSE": 9.2481,
+        "Train MAE ($1000s)": 1.6718,
+        "Val MAE ($1000s)": 2.2222
+      },
+      {
+        "Epoch": 120,
+        "Train MSE": 4.6389,
+        "Val MSE": 8.9422,
+        "Train MAE ($1000s)": 1.6048,
+        "Val MAE ($1000s)": 2.1752
+      },
+      {
+        "Epoch": 140,
+        "Train MSE": 4.4313,
+        "Val MSE": 8.8902,
+        "Train MAE ($1000s)": 1.5675,
+        "Val MAE ($1000s)": 2.1632
+      },
+      {
+        "Epoch": 160,
+        "Train MSE": 4.4369,
+        "Val MSE": 8.8552,
+        "Train MAE ($1000s)": 1.5637,
+        "Val MAE ($1000s)": 2.1188
+      },
+      {
+        "Epoch": 180,
+        "Train MSE": 4.2735,
+        "Val MSE": 9.1034,
+        "Train MAE ($1000s)": 1.526,
+        "Val MAE ($1000s)": 2.1852
+      },
+      {
+        "Epoch": 200,
+        "Train MSE": 4.0451,
+        "Val MSE": 8.9563,
+        "Train MAE ($1000s)": 1.481,
+        "Val MAE ($1000s)": 2.1109
       }
     ],
     "history_tail": {
       "epochs": [
-        91,
-        92,
-        93,
-        94,
-        95,
-        96,
-        97,
-        98,
-        99,
-        100
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200
       ],
       "loss": [
-        10.3749,
-        10.3835,
-        10.2486,
-        10.1852,
-        10.1617,
-        10.1429,
-        10.0328,
-        10.0093,
-        9.9557,
-        9.906
+        4.1681,
+        4.1118,
+        4.0606,
+        4.0001,
+        4.1757,
+        4.1279,
+        4.1292,
+        4.2011,
+        4.084,
+        4.0451
       ],
       "val_loss": [
-        12.5201,
-        12.5007,
-        12.5219,
-        12.489,
-        12.4266,
-        12.447,
-        12.3792,
-        12.3283,
-        12.2963,
-        12.2266
+        9.1741,
+        9.0659,
+        8.9282,
+        8.9074,
+        8.957,
+        8.9511,
+        9.1293,
+        9.1495,
+        8.9774,
+        8.9563
       ],
       "mae": [
-        2.3389,
-        2.3337,
-        2.3173,
-        2.3111,
-        2.3153,
-        2.3053,
-        2.2903,
-        2.2927,
-        2.283,
-        2.277
+        1.524,
+        1.4926,
+        1.4817,
+        1.4737,
+        1.5101,
+        1.5044,
+        1.5105,
+        1.5227,
+        1.4968,
+        1.481
       ],
       "val_mae": [
-        2.4316,
-        2.4274,
-        2.4389,
-        2.4418,
-        2.4309,
-        2.4349,
-        2.4324,
-        2.4273,
-        2.4241,
-        2.4192
+        2.1319,
+        2.1696,
+        2.1026,
+        2.1139,
+        2.141,
+        2.1092,
+        2.1502,
+        2.1124,
+        2.1552,
+        2.1109
       ]
     }
   },
@@ -132,14 +383,10 @@
   ],
   "timings": {
     "load_data_sec": 0.0,
-    "training_all_models_sec": 7.46,
-    "quick_eval_sec": 0.06,
-    "plot_curve_sec": 0.38
+    "cv_default_sec": 9.25,
+    "tuning_and_fit_sec": 576.04,
+    "plot_curve_sec": 0.64
   },
-  "epochs": 100,
-  "batch_size": 32,
-  "test_mse": 12.2266,
-  "test_mae": 2.4192,
-  "model_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\models\\saved_models\\mlp_house_price.h5",
+  "model_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\models\\saved_models\\mlp_house_price.pt",
   "figure_file": "D:\\DH_GTVT\\NĂM 3\\ML\\baitap_code_Nhom_3\\PRACTICE 4_PREDICTING_HOUSE_PRICES\\docs\\images\\model_01_mlp_learning_curve.png"
 }

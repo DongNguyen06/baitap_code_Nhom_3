@@ -15,7 +15,11 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-from common import LOGS_DIR
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from scripts.common import LOGS_DIR
 
 
 class TimedBlock:

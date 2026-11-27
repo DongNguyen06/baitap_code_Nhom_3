@@ -1,0 +1,15 @@
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | STAGE 02: LÀM SẠCH, ĐỔI TÊN CỘT & CHUẨN HÓA ĐẶC TRƯNG (ANTI-DATA LEAKAGE)
+18:05:41 | INFO  | Tệp nhật ký chặng 2: run_02_fe_20261125_180541.log
+18:05:41 | INFO  | ================================================================================
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Lọc MEDV < 50.0, bỏ RAD, đổi tên tiếng Anh, chia 80/20 & khớp StandardScaler
+18:05:41 | INFO  | ✔ XONG: Lọc MEDV < 50.0, bỏ RAD, đổi tên tiếng Anh, chia 80/20 & khớp StandardScaler (0.04s)
+18:05:41 | INFO  | ▶ BẮT ĐẦU: Kiểm chứng hiện vật trong data/processed/ và models/saved_models/
+18:05:41 | INFO  | Dữ liệu sạch: 490/506 mẫu (lọc 16 mẫu chặn trần MEDV=50.0, bỏ cột ['RAD'])
+18:05:41 | INFO  | Tập Train (80%): (392, 12) | Giá TB: $22.03k | Overlap Test: 0
+18:05:41 | INFO  | Tập Test  (20%): (98, 12) | Giá TB: $20.06k
+18:05:41 | INFO  | Sau StandardScaler -> Train Mean=0.0000, Std=1.0000 | Test Mean=0.0143, Std=1.0241
+18:05:41 | INFO  | Đã xuất: clean_boston_housing.csv, train.csv, test.csv, train_test_data.joblib, preprocessor.joblib
+18:05:41 | INFO  | ✔ XONG: Kiểm chứng hiện vật trong data/processed/ và models/saved_models/ (0.00s)
+18:05:41 | INFO  | ✔ Đã lưu phong bì kết quả Chặng 02: stage_02.json (0.05s)
+

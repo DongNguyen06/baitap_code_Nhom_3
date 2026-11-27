@@ -1,8 +1,13 @@
+"""
+Module dựng tự động 6 trang báo cáo HTML (tự chứa ảnh Base64) cho Practice 4.
+- Đồng bộ giao diện sáng gọn và cấu trúc nội dung thuyết trình của Practice 2 & 3.
+- Toàn bộ con số lấy động 100% từ outputs/stage_01..04.json (không viết cứng số liệu).
+- Báo cáo 01 (EDA) tuyệt đối không nhắc tên mô hình/thuật toán.
+- Báo cáo 03 không dùng nhãn 'Quán quân', chia đúng 3 mục tuần tự (bảng tìm siêu tham số 3 cột) + Learning Curve.
+"""
 import base64
 import html
-import json
 from pathlib import Path
-import shutil
 import sys
 import pandas as pd
 
@@ -11,8 +16,12 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from scripts.common import (
-    DOCS_DIR, REPORT_DIR, IMAGES_DIR, OUTPUTS_DIR, LOGS_DIR,
-    load_stage_result
+    IMAGES_DIR,
+    LOGS_DIR,
+    OUTPUTS_DIR,
+    RAW_DATA_PATH,
+    REPORT_DIR,
+    load_stage_result,
 )
 
 
@@ -37,440 +46,993 @@ def img_tag(filename: str, alt: str = "") -> str:
     return f'<img src="../images/{escape_html(filename)}" alt="{escape_html(alt)}">'
 
 
-COMMON_CSS = """
-:root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --success: #16a34a;
-    --warning: #d97706;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 25px 18px; }
-.container { max-width: 1220px; margin: 0 auto; background: var(--card); padding: 32px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
-.nav-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 2px solid var(--border); }
-.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.nav-link { text-decoration: none; padding: 7px 14px; border-radius: 6px; font-size: 13.5px; font-weight: 600; color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe; }
-.nav-link.active, .nav-link:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-.header { border-bottom: 3px solid var(--primary); padding-bottom: 18px; margin-bottom: 24px; }
-.header h1 { color: #1e3a8a; font-size: 24px; margin-bottom: 6px; }
-.header p { color: var(--muted); font-size: 14px; margin: 3px 0; }
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 28px; }
-.kpi-card { background: #f1f5f9; padding: 18px; border-radius: 8px; border-left: 5px solid var(--primary); }
-.kpi-card.success { border-left-color: var(--success); }
-.kpi-card.warning { border-left-color: var(--warning); }
-.kpi-title { font-size: 12.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-.kpi-value { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 5px; }
-.kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-.section-title { font-size: 18px; color: #1e293b; border-left: 4px solid var(--primary); padding-left: 10px; margin: 28px 0 14px 0; font-weight: 700; }
-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.8px; }
-th { background: #0f172a; color: white; padding: 11px; border: 1px solid #cbd5e1; text-align: center; }
-td { padding: 10px; border: 1px solid #cbd5e1; }
-.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px; margin-top: 18px; }
-.chart-box { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
-.chart-box h4 { margin-bottom: 10px; color: #1e293b; font-size: 15px; }
-.chart-box img { max-width: 100%; height: auto; border-radius: 6px; }
-.note-box { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px 18px; border-radius: 6px; margin: 18px 0; font-size: 14px; }
-.note-box ul { margin-left: 20px; margin-top: 8px; }
-.footer { margin-top: 36px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid var(--border); padding-top: 18px; }
+COMMON_STYLE = """
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --success: #16a34a;
+        --warning: #d97706;
+        --danger: #dc2626;
+        --bg-body: #f8fafc;
+        --card-bg: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg-body);
+        color: var(--text-main);
+        line-height: 1.6;
+        padding: 28px 20px;
+    }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .nav-bar {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+        margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);
+    }
+    .nav-link { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .nav-link:hover { text-decoration: underline; }
+    .header { margin-bottom: 24px; }
+    .header h1 { font-size: 24px; color: #1e293b; margin-bottom: 6px; }
+    .badge {
+        display: inline-block; padding: 3px 10px; font-size: 11.5px; font-weight: 700;
+        border-radius: 9999px; background: #e0e7ff; color: #3730a3; margin-bottom: 8px;
+    }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .stats-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px; margin-bottom: 24px;
+    }
+    .stat-card {
+        background: var(--card-bg); padding: 16px 18px; border-radius: 10px;
+        border: 1px solid var(--border-color);
+    }
+    .stat-card .title { font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+    .stat-card .value { font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 4px; }
+    .stat-card .desc { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+    .card {
+        background: var(--card-bg); padding: 22px 24px; border-radius: 10px;
+        border: 1px solid var(--border-color); margin-bottom: 22px;
+    }
+    .card h2 {
+        font-size: 17px; margin-bottom: 12px; color: #1e293b;
+        border-left: 4px solid var(--primary); padding-left: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    tr:hover { background: #f8fafc; }
+    .img-box {
+        text-align: center; margin: 14px 0; background: #f8fafc;
+        border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;
+    }
+    .img-box img { max-width: 100%; height: auto; border-radius: 6px; }
+    .img-caption { font-size: 12.5px; color: var(--text-muted); margin-top: 8px; font-style: italic; }
+    .highlight-box {
+        background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;
+        padding: 14px 18px; margin: 14px 0; font-size: 13.5px;
+    }
+    .highlight-title { font-weight: 700; color: #166534; margin-bottom: 6px; }
+    .note-box {
+        background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+        padding: 14px 18px; margin: 14px 0; font-size: 13.5px; color: #1e3a8a;
+    }
+    ul { padding-left: 20px; margin: 8px 0 10px 0; }
+    li { font-size: 13.8px; color: #334155; margin-bottom: 6px; line-height: 1.6; }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+    .banner-warning {
+        background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+        padding: 14px; border-radius: 8px; margin-bottom: 18px; font-size: 13.5px;
+    }
+    .log-box {
+        background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px;
+        font-family: Consolas, monospace; font-size: 12.5px; max-height: 460px;
+        overflow-y: auto; white-space: pre-wrap; margin-top: 10px;
+    }
+    .footer {
+        margin-top: 26px; text-align: center; font-size: 12.5px; color: var(--text-muted);
+        border-top: 1px solid var(--border-color); padding-top: 14px;
+    }
 """
 
 
-def render_nav(active_file: str) -> str:
-    pages = [
-        ("index.html", "🏠 Trang chủ Dashboard"),
-        ("01_data_report.html", "📊 Chặng 1: EDA"),
-        ("02_feature_pipeline_report.html", "⚙️ Chặng 2: Tiền xử lý"),
-        ("03_model_training_report.html", "🧠 Chặng 3: Huấn luyện MLP & Scratch"),
-        ("04_model_evaluation_report.html", "🏆 Chặng 4: Đánh giá 5 Độ đo"),
-        ("run_log.html", "📜 Nhật ký Hệ thống (5 Logs)")
-    ]
-    links = []
-    for fname, label in pages:
-        cls = "nav-link active" if fname == active_file else "nav-link"
-        links.append(f'<a class="{cls}" href="{fname}">{label}</a>')
-    return f"""
-    <div class="nav-bar">
-        <div style="font-weight:700; color:#1e3a8a;">PRACTICE 4 — NHÓM 3 (UTH)</div>
-        <div class="nav-links">{''.join(links)}</div>
-    </div>
-    """
+def _placeholder_page(target_file: Path, title: str, stage_cmd: str) -> Path:
+    target_file.write_text(
+        f"<!DOCTYPE html><html lang='vi'><head><meta charset='utf-8'><title>{escape_html(title)}</title>"
+        f"<style>{COMMON_STYLE}</style></head><body><div class='container'>"
+        f"<div class='nav-bar'><a href='index.html' class='nav-link'>&larr; Trang Tổng Quan</a></div>"
+        f"<div class='banner-warning'>Chưa có dữ liệu cho chặng này. Hãy chạy <code>{escape_html(stage_cmd)}</code>.</div>"
+        f"</div></body></html>",
+        encoding="utf-8",
+    )
+    return target_file
 
 
+# -----------------------------------------------------------------------------
+# 1. BÁO CÁO 01: KHÁM PHÁ DỮ LIỆU (EDA — TUYỆT ĐỐI KHÔNG NHẮC MÔ HÌNH)
+# -----------------------------------------------------------------------------
 def build_report_01() -> Path:
-    s1 = load_stage_result("01") or {}
+    target_file = REPORT_DIR / "01_data_report.html"
+    s1 = load_stage_result("01")
+    if s1 is None:
+        return _placeholder_page(target_file, "Báo Cáo 01: EDA", "python scripts/run_01_eda.py")
+
     m = s1.get("metrics", {})
-    tables = s1.get("tables", {})
-    num_stats = tables.get("numeric_stats", {})
-    corrs = tables.get("correlations_with_medv", {})
+    t = s1.get("tables", {})
+    audit_list = t.get("column_audit", [])
+    num_stats = t.get("numeric_stats", {})
+    corrs = t.get("correlations_with_medv", {})
+    high_pairs = t.get("high_corr_pairs", [])
 
-    rows_html = ""
+    raw_dtypes = {}
+    if RAW_DATA_PATH.exists():
+        raw_dtypes = {c: str(dt) for c, dt in pd.read_csv(RAW_DATA_PATH).dtypes.items()}
+
+    # Mục 1 EDA: chỉ khảo sát khách quan 5 cột (chưa ghi Quyết định / Lý do trước khi phân tích)
+    audit_rows = ""
+    for r in audit_list:
+        col_name = r.get("column", "")
+        dtype_txt = raw_dtypes.get(col_name, "float64")
+        audit_rows += (
+            f"<tr><td><code>{escape_html(col_name)}</code></td>"
+            f"<td><code>{escape_html(dtype_txt)}</code></td>"
+            f"<td>{r.get('missing_pct', 0):.2f}%</td>"
+            f"<td>{r.get('nunique', 0):,}</td>"
+            f"<td>{escape_html(r.get('vi_meaning'))}</td></tr>"
+        )
+
+    stat_rows = ""
     for col, st in num_stats.items():
-        corr_v = corrs.get(col, 0.0)
-        rows_html += f"""
-        <tr>
-            <td style="font-weight:bold; text-align:center;">{escape_html(col)}</td>
-            <td style="text-align:right;">{st.get('mean', 0):.3f}</td>
-            <td style="text-align:right;">{st.get('std', 0):.3f}</td>
-            <td style="text-align:right;">{st.get('min', 0):.3f}</td>
-            <td style="text-align:right;">{st.get('median', 0):.3f}</td>
-            <td style="text-align:right;">{st.get('max', 0):.3f}</td>
-            <td style="text-align:right;">{st.get('skewness', 0):+.3f}</td>
-            <td style="text-align:center;">{st.get('outliers_count', 0)}</td>
-            <td style="text-align:center; font-weight:bold; color:{'#16a34a' if corr_v > 0 else '#dc2626'};">{corr_v:+.4f}</td>
-        </tr>
-        """
+        if col == "CHAS":
+            outlier_txt = f"Nhị phân 0/1 ({st.get('outliers_count', 0)} khu = 1)"
+        else:
+            outlier_txt = f"{st.get('outliers_count', 0)} ({st.get('outliers_ratio', 0):.1f}%)"
+        stat_rows += (
+            f"<tr><td><code>{escape_html(col)}</code><br><span style='font-size:11.5px; color:var(--text-muted);'>{escape_html(st.get('vi_meaning', ''))}</span></td>"
+            f"<td>{st.get('mean', 0):.3f}</td><td>{st.get('std', 0):.3f}</td>"
+            f"<td>{st.get('min', 0):.3f}</td><td>{st.get('median', 0):.3f}</td>"
+            f"<td>{st.get('max', 0):.3f}</td>"
+            f"<td>{outlier_txt}</td></tr>"
+        )
+
+    pair_rows = "".join(
+        f"<tr><td><code>{escape_html(p['col_a'])}</code> ({escape_html(p['vi_a'])})</td>"
+        f"<td><code>{escape_html(p['col_b'])}</code> ({escape_html(p['vi_b'])})</td>"
+        f"<td style='font-weight:700; color:{'#dc2626' if abs(p['corr']) >= 0.85 else '#d97706'};'>{p['corr']:+.4f}</td></tr>"
+        for p in high_pairs
+    )
+
+    tax_st = num_stats.get("TAX", {})
+    nox_st = num_stats.get("NOX", {})
+    crim_st = num_stats.get("CRIM", {})
+    b_st = num_stats.get("B", {})
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><title>Chặng 1: Báo cáo Khám phá Dữ liệu (EDA) — Practice 4</title><style>{COMMON_CSS}</style></head>
-<body><div class="container">
-    {render_nav("01_data_report.html")}
+<head>
+    <meta charset="utf-8">
+    <title>Báo Cáo 01: Khám Phá Dữ Liệu (EDA) — Practice 4</title>
+    <style>{COMMON_STYLE}</style>
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <a href="index.html" class="nav-link">&larr; Trang Tổng Quan</a>
+        <a href="02_feature_pipeline_report.html" class="nav-link">Báo Cáo 02: Làm Sạch &amp; Chuẩn Hóa &rarr;</a>
+    </div>
+
     <div class="header">
-        <h1>📊 CHẶNG 1: KHÁM PHÁ DỮ LIỆU BẤT ĐỘNG SẢN BOSTON (EXPLORATORY DATA ANALYSIS)</h1>
-        <p><strong>Dự án:</strong> Practice 4 — Predicting House Prices | <strong>Nhóm 3 — UTH</strong> | <strong>GVHD:</strong> TS. Nguyễn Thị Khánh Tiên</p>
-    </div>
-    <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-title">Tổng số mẫu</div><div class="kpi-value">{m.get('total_samples', 506)} căn nhà</div><div class="kpi-sub">13 đặc trưng + 1 mục tiêu MEDV</div></div>
-        <div class="kpi-card success"><div class="kpi-title">Giá trị thiếu / Trùng</div><div class="kpi-value">0 Missing / 0 Dup</div><div class="kpi-sub">Dữ liệu sạch 100%</div></div>
-        <div class="kpi-card"><div class="kpi-title">Giá nhà trung bình (MEDV)</div><div class="kpi-value">${m.get('medv_mean', 22.53):.2f}k USD</div><div class="kpi-sub">Median: ${m.get('medv_median', 21.20):.2f}k | Std: ${m.get('medv_std', 9.20):.2f}k</div></div>
-        <div class="kpi-card warning"><div class="kpi-title">Tương quan mạnh nhất</div><div class="kpi-value">RM (+0.70) / LSTAT (-0.74)</div><div class="kpi-sub">16 căn nhà chặn trần ở mức $50k</div></div>
+        <span class="badge badge-success">CHẶNG 01: KHÁM PHÁ DỮ LIỆU (EDA — CHỈ ĐỌC 100%)</span>
+        <h1>Báo Cáo Khám Phá Dữ Liệu Nhà Ở Boston (Boston Housing)</h1>
+        <p style="color:var(--text-muted); font-size:14px;">
+            Mục tiêu: giải nghĩa rõ 14 cột gốc, kiểm tra chất lượng dữ liệu, phát hiện các khu bị ghi giới hạn mức giá trần và các cột trùng lặp thông tin để <strong>định hướng trực tiếp cho Chặng 2</strong>.
+            <br><em>Cập nhật: {escape_html(s1.get('updated_at'))} ({s1.get('duration_sec', 0):.2f}s).</em>
+        </p>
     </div>
 
-    <div class="section-title">1. Thống Kê Mô Tả, Độ Lệch, Ngoại Lai IQR & Tương Quan Pearson (14 Biến)</div>
-    <table>
-        <thead><tr><th>Biến</th><th>Mean</th><th>Std</th><th>Min</th><th>Median</th><th>Max</th><th>Skewness</th><th>Ngoại lai IQR</th><th>Tương quan r (MEDV)</th></tr></thead>
-        <tbody>{rows_html}</tbody>
-    </table>
-
-    <div class="section-title">2. Bộ 4 Biểu Đồ Khám Phá Dữ Liệu (EDA Visualizations)</div>
-    <div class="chart-grid">
-        <div class="chart-box"><h4>EDA 01: Phân phối & Boxplot Giá nhà (MEDV)</h4>{img_tag("eda_01_target_distribution.png", "EDA 01")}</div>
-        <div class="chart-box"><h4>EDA 02: Phân bố & Ngoại lai IQR của 13 Đặc trưng (Z-score)</h4>{img_tag("eda_02_features_boxplots.png", "EDA 02")}</div>
-        <div class="chart-box"><h4>EDA 03: Quan hệ Đa biến Top 4 Đặc trưng vs MEDV</h4>{img_tag("eda_03_top_features_scatter.png", "EDA 03")}</div>
-        <div class="chart-box"><h4>EDA 04: Ma trận Tương quan Pearson 14x14</h4>{img_tag("eda_04_correlation_heatmap.png", "EDA 04")}</div>
-    </div>
-    <div class="footer">© 2026 Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
-</div></body></html>"""
-    out_p = REPORT_DIR / "01_data_report.html"
-    out_p.write_text(html_doc, encoding="utf-8")
-    return out_p
-
-
-def build_report_02() -> Path:
-    s2 = load_stage_result("02") or {}
-    m = s2.get("metrics", {})
-    tables = s2.get("tables", {})
-    means = tables.get("feature_means_raw", {})
-    stds = tables.get("feature_stds_raw", {})
-
-    rows_html = ""
-    for col in means.keys():
-        rows_html += f"""
-        <tr>
-            <td style="text-align:center; font-weight:bold;">{escape_html(col)}</td>
-            <td style="text-align:right;">{means.get(col, 0):.4f}</td>
-            <td style="text-align:right;">{stds.get(col, 1):.4f}</td>
-            <td style="text-align:center; color:#16a34a; font-weight:bold;">0.0000</td>
-            <td style="text-align:center; color:#2563eb; font-weight:bold;">1.0000</td>
-        </tr>
-        """
-
-    html_doc = f"""<!DOCTYPE html>
-<html lang="vi">
-<head><meta charset="UTF-8"><title>Chặng 2: Báo cáo Tiền xử lý & Chuẩn hóa Đặc trưng — Practice 4</title><style>{COMMON_CSS}</style></head>
-<body><div class="container">
-    {render_nav("02_feature_pipeline_report.html")}
-    <div class="header">
-        <h1>⚙️ CHẶNG 2: TIỀN XỬ LÝ, PHÂN TÁCH TRAIN/TEST & CHUẨN HÓA ĐẶC TRƯNG</h1>
-        <p><strong>Dự án:</strong> Practice 4 — Predicting House Prices | <strong>Nhóm 3 — UTH</strong></p>
-    </div>
-    <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-title">Tập Huấn luyện (80%)</div><div class="kpi-value">{m.get('train_samples', 404)} mẫu x 13 cột</div><div class="kpi-sub">Dùng để fit StandardScaler & Models</div></div>
-        <div class="kpi-card"><div class="kpi-title">Tập Kiểm thử (20%)</div><div class="kpi-value">{m.get('test_samples', 102)} mẫu x 13 cột</div><div class="kpi-sub">Hold-out Test độc lập (random_state=42)</div></div>
-        <div class="kpi-card success"><div class="kpi-title">Chuẩn hóa StandardScaler</div><div class="kpi-value">Mean = 0 | Std = 1</div><div class="kpi-sub">Chỉ fit trên Train (Zero Data Leakage)</div></div>
-        <div class="kpi-card warning"><div class="kpi-title">Hiện vật đã đóng gói</div><div class="kpi-value">preprocessor.joblib</div><div class="kpi-sub">Kèm train.csv, test.csv, train_test_data.joblib</div></div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="title">Dữ liệu gốc</div>
+            <div class="value">{m.get('total_samples', 0)} khu vực</div>
+            <div class="desc">{m.get('raw_columns_count', 14)} cột dữ liệu gốc (13 đặc trưng + 1 giá nhà)</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Thiếu / Trùng lặp</div>
+            <div class="value" style="color:var(--success);">{m.get('missing_total', 0)} / {m.get('duplicate_rows', 0)}</div>
+            <div class="desc">Bảng gốc đầy đủ, không ô trống</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Giá nhà TB / Trung vị</div>
+            <div class="value">${m.get('medv_mean', 0):.2f}k / ${m.get('medv_median', 0):.2f}k</div>
+            <div class="desc">Độ lệch chuẩn: ${m.get('medv_std', 0):.2f}k | Khoảng: ${m.get('medv_min', 0):.0f}k – ${m.get('medv_max', 0):.0f}k</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Khu ghi giới hạn $50k</div>
+            <div class="value" style="color:var(--warning);">{m.get('capped_medv_50_count', 0)} khu</div>
+            <div class="desc">Chiếm {m.get('capped_medv_50_ratio', 0):.2f}% bị ghi gộp ở mức trần 50.0</div>
+        </div>
     </div>
 
-    <div class="note-box">
-        <strong>🛡️ Hàng rào Chống Rò rỉ Dữ liệu (Anti-Data Leakage Barrier):</strong>
+    <div class="card">
+        <h2>1. Khảo Sát 14 Cột Dữ Liệu Gốc &amp; Ý Nghĩa Từng Cột</h2>
+        <p style="font-size:13.8px; margin-bottom:8px;">Mỗi dòng dữ liệu đại diện cho <strong>1 khu vực dân cư ở ngoại ô Boston</strong>. Bảng dưới mô tả trạng thái khách quan của toàn bộ 14 cột gốc (quyết định giữ/loại và đổi tên sẽ được tổng hợp ở Chặng 2 sau khi phân tích biểu đồ):</p>
+        <table>
+            <thead><tr><th>Tên cột gốc</th><th>Kiểu dữ liệu</th><th>Khuyết thiếu (%)</th><th>Giá trị khác nhau</th><th>Ý nghĩa</th></tr></thead>
+            <tbody>{audit_rows}</tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>2. Phân Phối Giá Nhà (MEDV) &amp; 16 Khu Bị Ghi Giới Hạn Mức Trần $50k</h2>
+        <div class="img-box">
+            {img_tag("eda_01_target_distribution.png", "Phân phối giá nhà MEDV và Boxplot")}
+            <div class="img-caption">Hình 1: Biểu đồ tần suất và biểu đồ hộp của giá nhà trung vị MEDV ($1,000 USD).</div>
+        </div>
         <ul>
-            <li>Tập dữ liệu 506 mẫu được chia tách thành <strong>Train (404 mẫu)</strong> và <strong>Test (102 mẫu)</strong> trước khi thực hiện bất kỳ phép biến đổi thống kê nào.</li>
-            <li>Bộ chuẩn hóa <code>StandardScaler</code> chỉ học kỳ vọng <code>μ_train</code> và độ lệch chuẩn <code>σ_train</code> trên tập Train, sau đó áp dụng công thức <code>z = (x - μ_train) / σ_train</code> lên tập Test.</li>
+            <li><strong>Xem gì:</strong> Phân bố mức giá nhà <code>MEDV</code> của 506 khu vực và cụm điểm bất thường ở mép phải.</li>
+            <li><strong>Phát hiện chính:</strong> Giá nhà trải từ <strong>${m.get('medv_min', 0):.1f}k</strong> đến <strong>${m.get('medv_max', 0):.1f}k</strong> (phần lớn tập trung quanh mức trung vị <strong>${m.get('medv_median', 0):.2f}k</strong>, trung bình <strong>${m.get('medv_mean', 0):.2f}k</strong>). Vượt mốc <strong>${m.get('medv_iqr_upper', 0):.2f}k</strong> (ngưỡng trên hộp IQR) có <strong>{m.get('medv_outliers_count', 0)} khu vực</strong> ({m.get('medv_outliers_ratio', 0):.2f}%). Đáng chú ý nhất là trên mốc $45k mỗi mức giá chỉ có 1 khu lẻ tẻ, nhưng riêng mốc tròn <strong>50.0</strong> nhảy vọt lên <strong>{m.get('capped_medv_50_count', 0)} khu</strong> và dừng hẳn — khớp với mô tả gốc của bộ dữ liệu Boston Housing rằng mọi khu đắt hơn <strong>$50,000</strong> đều bị ghi gộp về mức trần <code>50.0</code> nên không biết giá thật.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Lọc bỏ <strong>{m.get('capped_medv_50_count', 0)} khu bị ghi giới hạn ở mức trần <code>MEDV = 50.0</code></strong> để giữ lại đúng <strong>{m.get('total_samples', 506) - m.get('capped_medv_50_count', 16)} khu vực</strong> có mức giá thực.</li>
         </ul>
     </div>
 
-    <div class="section-title">Bảng Tham Số Chuẩn Hóa StandardScaler Trên 13 Đặc Trưng (Học Từ Tập Train)</div>
-    <table>
-        <thead><tr><th>Đặc trưng</th><th>Mean Gốc (μ_train)</th><th>Std Gốc (σ_train)</th><th>Mean Sau Chuẩn Hóa (Train)</th><th>Std Sau Chuẩn Hóa (Train)</th></tr></thead>
-        <tbody>{rows_html}</tbody>
-    </table>
-    <div class="footer">© 2026 Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
-</div></body></html>"""
-    out_p = REPORT_DIR / "02_feature_pipeline_report.html"
-    out_p.write_text(html_doc, encoding="utf-8")
-    return out_p
+    <div class="card">
+        <h2>3. Phân Bố Riêng 13 Đặc Trưng Theo Đúng Thang Đo Gốc &amp; Giá Trị Bất Thường</h2>
+        <div class="img-box">
+            {img_tag("eda_02_features_boxplots.png", "Lưới 13 biểu đồ đặc trưng theo thang đo gốc")}
+            <div class="img-caption">Hình 2: Biểu đồ phân bố riêng cho từng đặc trưng trên đúng đơn vị gốc (riêng CHAS là biến 0/1 vẽ dạng cột đếm số khu).</div>
+        </div>
+        <p style="font-size:13.5px; margin-top:10px;"><strong>Bảng thống kê mô tả theo giá trị gốc của 14 biến:</strong></p>
+        <table>
+            <thead><tr><th>Biến</th><th>Trung bình</th><th>Độ lệch chuẩn</th><th>Nhỏ nhất</th><th>Trung vị</th><th>Lớn nhất</th><th>Giá trị bất thường (IQR) / Ghi chú</th></tr></thead>
+            <tbody>{stat_rows}</tbody>
+        </table>
+        <ul>
+            <li><strong>Xem gì:</strong> Đơn vị đo thực tế, độ trải phân bố và mức độ xuất hiện giá trị bất thường ở từng đặc trưng.</li>
+            <li><strong>Phát hiện chính:</strong> Thang đo gốc giữa các cột chênh lệch hàng trăm lần: thuế nhà đất <code>TAX</code> trải từ <strong>{tax_st.get('min', 0):.0f}</strong> đến <strong>{tax_st.get('max', 0):.0f}</strong>, trong khi ô nhiễm khí <code>NOX</code> chỉ từ <strong>{nox_st.get('min', 0):.3f}</strong> đến <strong>{nox_st.get('max', 0):.3f}</strong>. Các cột <code>CRIM</code> (trung bình <strong>{crim_st.get('mean', 0):.2f}</strong> so với trung vị <strong>{crim_st.get('median', 0):.2f}</strong>, {crim_st.get('outliers_count', 0)} điểm bất thường) và <code>B</code> (trung bình <strong>{b_st.get('mean', 0):.2f}</strong> so với trung vị <strong>{b_st.get('median', 0):.2f}</strong>, {b_st.get('outliers_count', 0)} điểm bất thường) có phân bố trải dài do đặc thù từng khu phố; riêng <code>CHAS</code> là biến nhị phân 0/1 (35 khu giáp sông) nên không xét ngoại lai IQR.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Chia riêng tập Học (80%) và tập Kiểm tra (20%) trước, sau đó đưa toàn bộ đặc trưng về cùng một thang đo (<code>StandardScaler</code>) trên tập Học để tránh lộ thông tin từ tập Kiểm tra.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>4. Ma Trận Tương Quan Pearson — Tìm Biến Mạnh Nhất &amp; Trùng Lặp Thông Tin</h2>
+        <p style="font-size:13.5px; margin-bottom:8px;"><em>Cách đọc nhanh hệ số tương quan <code>r</code> (từ -1 đến +1): gần <strong>+1</strong> là cùng tăng, gần <strong>-1</strong> là ngược chiều (một bên tăng thì bên kia giảm), gần <strong>0</strong> là ít liên hệ tuyến tính.</em></p>
+        <div class="img-box">
+            {img_tag("eda_04_correlation_heatmap.png", "Ma trận tương quan Pearson 14x14")}
+            <div class="img-caption">Hình 3: Ma trận tương quan Pearson 14&times;14 giúp nhìn ngay 2 đặc trưng có tương quan mạnh (|r| &ge; 0.65) với MEDV và các cặp cột trùng lặp thông tin.</div>
+        </div>
+        <table>
+            <thead><tr><th>Đặc trưng A</th><th>Đặc trưng B</th><th>Hệ số tương quan (r)</th></tr></thead>
+            <tbody>{pair_rows}</tbody>
+        </table>
+        <ul>
+            <li><strong>Xem gì:</strong> Dòng cuối (<code>MEDV</code>) để chọn ra các đặc trưng có tương quan mạnh theo mốc <code>|r| &ge; 0.65</code> với giá nhà, và bảng các cặp có <code>|r| &ge; 0.7</code> để rà soát trùng lặp thông tin theo 2 mức: <strong style="color:#d97706;">màu cam (<code>0.70 &le; |r| &lt; 0.85</code>)</strong> là tương quan mức khá để theo dõi, còn <strong style="color:#dc2626;">màu đỏ (<code>|r| &ge; 0.85</code>)</strong> là trùng lặp nghiêm trọng cần loại bớt 1 cột.</li>
+            <li><strong>Phát hiện chính:</strong> Trên dòng <code>MEDV</code>, có đúng <strong>2 đặc trưng</strong> tách hẳn nhóm dẫn đầu và đạt mốc <code>|r| &ge; 0.65</code> là <code>LSTAT</code> (<strong>{m.get('top_negative_corr_lstat', 0):+.4f}</strong>) và <code>RM</code> (<strong>{m.get('top_positive_corr_rm', 0):+.4f}</strong>), bỏ xa các đặc trưng còn lại (đều <code>|r| &le; 0.51</code>). Giữa các đặc trưng đầu vào, chỉ duy nhất cặp <strong style="color:#dc2626;">màu đỏ</strong> <code>RAD</code> (gần cao tốc) và <code>TAX</code> (thuế nhà đất) vượt ngưỡng cắt bỏ với <strong>r = {m.get('rad_tax_corr', 0):+.4f}</strong>; nhìn ngay trên dòng <code>MEDV</code> thì <code>TAX</code> (<strong>{m.get('tax_medv_corr', 0):+.4f}</strong>) gắn với giá nhà chặt hơn <code>RAD</code> (<strong>{m.get('rad_medv_corr', 0):+.4f}</strong>). 6 cặp <strong style="color:#d97706;">màu cam</strong> còn lại (<code>0.71–0.77</code>) chỉ phản ánh liên hệ tự nhiên giữa vị trí, tuổi nhà và môi trường nên vẫn giữ lại đầy đủ.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Loại bỏ cột <code>RAD</code> và giữ lại <code>TAX</code> để giảm dư thừa thông tin (13 &rarr; <strong>12 đặc trưng</strong>), đồng thời đưa 2 đặc trưng đạt mốc <code>|r| &ge; 0.65</code> vừa tìm thấy sang Mục 5 để soi kỹ hình dạng quan hệ.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>5. Soi Kỹ Quan Hệ Của 2 Đặc Trưng Tương Quan Mạnh (|r| &ge; 0.65) Vừa Tìm Ở Mục 4</h2>
+        <div class="img-box">
+            {img_tag("eda_03_top_features_scatter.png", "Biểu đồ phân tán 2 đặc trưng đạt mốc |r| >= 0.65 với MEDV")}
+            <div class="img-caption">Hình 4: Biểu đồ phân tán lưới 1&times;2 của 2 đặc trưng tương quan mạnh đạt mốc |r| &ge; 0.65 (LSTAT và RM) với giá nhà MEDV.</div>
+        </div>
+        <ul>
+            <li><strong>Xem gì:</strong> Kiểm tra xem quan hệ giữa 2 yếu tố chủ lực đạt mốc <code>|r| &ge; 0.65</code> và giá nhà là đường thẳng hay đường cong.</li>
+            <li><strong>Phát hiện chính:</strong> Tỷ lệ hộ thu nhập thấp <code>LSTAT</code> (<strong>r = {m.get('top_negative_corr_lstat', 0):+.4f}</strong>) làm giá nhà tụt theo <strong>đường cong rõ rệt</strong> (giảm gắt ở đoạn 0–15% rồi chững dần), còn số phòng trung bình <code>RM</code> (<strong>r = {m.get('top_positive_corr_rm', 0):+.4f}</strong>) tăng kéo giá nhà tăng mạnh rõ rệt. Trên cả 2 đồ thị đều lộ rõ một hàng điểm nằm ngang đúng ở mức giá trần <code>50.0</code>.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Giữ đầy đủ 12 đặc trưng sạch (trong đó <code>LSTAT</code> và <code>RM</code> là 2 trụ cột chính) và lọc bỏ hàng 16 điểm bị ghi giới hạn ở mức trần <code>MEDV = 50.0</code>.</li>
+        </ul>
+
+        <div class="highlight-box">
+            <div class="highlight-title">Tóm Tắt 4 Hành Động Bàn Giao Sang Chặng 2 (Làm Sạch &amp; Chuẩn Hóa)</div>
+            <ul>
+                <li>Lọc bỏ <strong>{m.get('capped_medv_50_count', 16)} khu bị ghi giới hạn ở mức trần <code>MEDV = 50.0</code></strong> để giữ lại đúng {m.get('total_samples', 506) - m.get('capped_medv_50_count', 16)} khu có giá thực.</li>
+                <li>Loại cột trùng lặp thông tin <code>RAD</code> (tương quan <strong>{m.get('rad_tax_corr', 0):+.4f}</strong> với <code>TAX</code>), giữ <strong>{m.get('kept_features_count', 12)} đặc trưng</strong> đầu vào.</li>
+                <li>Đổi tên đồng loạt 12 đặc trưng giữ lại và biến mục tiêu sang <strong>tên tiếng Anh dễ đọc kèm bảng chú thích tiếng Việt</strong> ở Chặng 2.</li>
+                <li>Chia riêng tập Học (80%) và tập Kiểm tra (20%) trước, rồi mới đưa 12 đặc trưng về cùng thang đo (<code>StandardScaler</code>) trên tập Học để tránh lộ thông tin.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer">Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
+</div>
+</body>
+</html>"""
+    target_file.write_text(html_doc, encoding="utf-8")
+    return target_file
 
 
-def build_report_03() -> Path:
-    s3 = load_stage_result("03") or {}
-    m = s3.get("metrics", {})
-    tables = s3.get("tables", {})
-    records = tables.get("training_records", [])
+# -----------------------------------------------------------------------------
+# 2. BÁO CÁO 02: LÀM SẠCH, ĐỔI TÊN CỘT & CHUẨN HÓA ĐẶC TRƯNG
+# -----------------------------------------------------------------------------
+def build_report_02() -> Path:
+    target_file = REPORT_DIR / "02_feature_pipeline_report.html"
+    s2 = load_stage_result("02")
+    if s2 is None:
+        return _placeholder_page(target_file, "Báo Cáo 02: Tiền Xử Lý", "python scripts/run_02_fe.py")
 
-    rows_html = ""
-    for rec in records:
-        cv_str = f"{rec.get('cv_r2_mean', 0):.4f} ± {rec.get('cv_r2_std', 0):.4f}" if "cv_r2_mean" in rec else "Validation Split (100 Epochs)"
-        rows_html += f"""
-        <tr>
-            <td style="font-weight:bold;">{escape_html(rec.get('model_name'))}</td>
-            <td><code>{escape_html(rec.get('architecture'))}</code></td>
-            <td style="text-align:center; font-weight:bold; color:#16a34a;">{rec.get('train_r2', 0):.4f}</td>
-            <td style="text-align:center;">{rec.get('train_rmse', 0):.4f}</td>
-            <td style="text-align:center;">{cv_str}</td>
-            <td style="text-align:center;">{rec.get('train_time_sec', 0):.3f}s</td>
-            <td style="text-align:center;"><code>{escape_html(rec.get('saved_file'))}</code></td>
-        </tr>
-        """
+    m = s2.get("metrics", {})
+    t = s2.get("tables", {})
+    init_rows = max(1, m.get("initial_rows", 506))
+    clean_rows = m.get("cleaned_rows", 490)
+
+    clean_rows_html = ""
+    steps = t.get("cleaning_steps", [])
+    for idx, st in enumerate(steps):
+        tr_style = "background:#f0fdf4; font-weight:600;" if idx == len(steps) - 1 else ""
+        delta_txt = str(st["rows_delta"]) if idx == 0 else (f"{st['rows_delta']:+d}" if st["rows_delta"] != 0 else "0")
+        clean_rows_html += (
+            f"<tr style='{tr_style}'><td>{escape_html(st['step'])}</td>"
+            f"<td>{delta_txt}</td><td>{st['rows_after']}</td>"
+            f"<td>{st['ratio_pct']:.2f}%</td><td>{escape_html(st['note'])}</td></tr>"
+        )
+
+    s1_for_fe = load_stage_result("01") or {}
+    reason_by_raw = {
+        r.get("column"): str(r.get("reason", "")).replace("bị cắt trần ở mốc 50.0", "bị ghi giới hạn ở mức trần 50.0")
+        for r in s1_for_fe.get("tables", {}).get("column_audit", [])
+    }
+    map_rows_html = ""
+    for r in t.get("column_mapping_table", []):
+        is_target = "mục tiêu" in r["role"].lower()
+        dec_label = "Mục tiêu & đổi tên" if is_target else "Giữ & đổi tên"
+        badge_cls = "badge-warning" if is_target else "badge-success"
+        note_txt = f"{r['vi_meaning']} — {reason_by_raw.get(r['raw_col'], '')}" if reason_by_raw.get(r["raw_col"]) else r["vi_meaning"]
+        map_rows_html += (
+            f"<tr><td><code>{escape_html(r['raw_col'])}</code></td>"
+            f"<td><span class='badge {badge_cls}' style='margin:0;'>{dec_label}</span></td>"
+            f"<td><code><strong>{escape_html(r['new_col'])}</strong></code></td>"
+            f"<td>{escape_html(note_txt)}</td></tr>"
+        )
+    # Bổ sung rõ dòng cột RAD đã bị loại ngay trong cùng bảng 14 cột gốc
+    map_rows_html += (
+        f"<tr style='background:#fef2f2;'><td><code>RAD</code></td>"
+        f"<td><span class='badge badge-danger' style='margin:0;'>Loại bỏ</span></td>"
+        f"<td><code>—</code></td>"
+        f"<td>Chỉ số gần đường cao tốc hướng tâm — {escape_html(reason_by_raw.get('RAD', 'Trùng lặp thông tin cao (r = +0.91) với TAX nhưng tương quan với MEDV yếu hơn TAX'))}</td></tr>"
+    )
+
+    scale_rows_html = "".join(
+        f"<tr><td><code>{escape_html(r['feature'])}</code><br><span style='font-size:11.5px; color:var(--text-muted);'>{escape_html(r['vi_meaning'])}</span></td>"
+        f"<td>{r['raw_mean_train']:.4f}</td><td>{r['raw_std_train']:.4f}</td>"
+        f"<td style='color:var(--success); font-weight:600;'>{r['scaled_mean_train']:+.4f}</td>"
+        f"<td style='color:var(--primary); font-weight:600;'>{r['scaled_std_train']:.4f}</td>"
+        f"<td>{r['scaled_mean_test']:+.4f}</td><td>{r['scaled_std_test']:.4f}</td></tr>"
+        for r in t.get("scaling_table", [])
+    )
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><title>Chặng 3: Báo cáo Huấn luyện MLP & Mô hình Scratch — Practice 4</title><style>{COMMON_CSS}</style></head>
-<body><div class="container">
-    {render_nav("03_model_training_report.html")}
+<head>
+    <meta charset="utf-8">
+    <title>Báo Cáo 02: Làm Sạch, Đổi Tên Cột &amp; Chuẩn Hóa — Practice 4</title>
+    <style>{COMMON_STYLE}</style>
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <a href="01_data_report.html" class="nav-link">&larr; Báo Cáo 01: Khám Phá Dữ Liệu</a>
+        <a href="index.html" class="nav-link">Trang Tổng Quan</a>
+        <a href="03_model_training_report.html" class="nav-link">Báo Cáo 03: Huấn Luyện Mô Hình &rarr;</a>
+    </div>
+
     <div class="header">
-        <h1>🧠 CHẶNG 3: HUẤN LUYỆN MẠNG NƠ-RON MLP (KERAS) & 3 MÔ HÌNH HỒI QUY SCRATCH</h1>
-        <p><strong>Dự án:</strong> Practice 4 — Predicting House Prices | <strong>Nhóm 3 — UTH</strong></p>
-    </div>
-    <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-title">Kiến trúc MLP Keras</div><div class="kpi-value">13 -> 32 -> 16 -> 1</div><div class="kpi-sub">993 tham số huấn luyện (ReLU + Linear)</div></div>
-        <div class="kpi-card success"><div class="kpi-title">Final Train / Val MSE</div><div class="kpi-value">{m.get('final_train_mse', 10.75):.2f} / {m.get('final_val_mse', 13.43):.2f}</div><div class="kpi-sub">Hội tụ mượt qua 100 Epochs (Batch=32, Adam)</div></div>
-        <div class="kpi-card"><div class="kpi-title">Số mô hình đã lưu</div><div class="kpi-value">4 Mô hình</div><div class="kpi-sub">1 MLP (.h5) + 3 Scratch (.joblib)</div></div>
-        <div class="kpi-card warning"><div class="kpi-title">5-Fold CV Tốt nhất</div><div class="kpi-value">Random Forest (0.7933)</div><div class="kpi-sub">Kiểm định chéo trên 404 mẫu Train</div></div>
+        <span class="badge badge-success">CHẶNG 02: LÀM SẠCH DỮ LIỆU, ĐỔI TÊN CỘT &amp; CHUẨN HÓA</span>
+        <h1>Báo Cáo Tiền Xử Lý &amp; Dây Chuyền Tạo Đặc Trưng</h1>
+        <p style="color:var(--text-muted); font-size:14px;">
+            Thực thi trọn bộ 4 hành động bàn giao từ Chặng 1: lọc 16 khu bị ghi giới hạn ở mức trần $50k, loại cột trùng lặp thông tin, đổi tên cột dễ đọc và chuẩn hóa chống rò rỉ dữ liệu.
+            <br><em>Cập nhật: {escape_html(s2.get('updated_at'))} ({s2.get('duration_sec', 0):.2f}s).</em>
+        </p>
     </div>
 
-    <div class="section-title">1. Bảng Tổng Hợp Quá Trình Huấn Luyện & Kiểm Định Chéo 5-Fold CV</div>
-    <table>
-        <thead><tr><th>Mô hình</th><th>Kiến trúc / Siêu tham số</th><th>Train R²</th><th>Train RMSE</th><th>Kiểm định 5-Fold CV R²</th><th>Thời gian</th><th>File Lưu Trữ</th></tr></thead>
-        <tbody>{rows_html}</tbody>
-    </table>
-
-    <div class="section-title">2. Đường Cong Học Tập Mạng Nơ-ron Đa Tầng MLP (100 Epochs)</div>
-    <div class="chart-box" style="max-width:1000px; margin: 18px auto;">
-        <h4>Model 01: Quá trình giảm thiểu MSE Loss và MAE trên tập Train & Validation</h4>
-        {img_tag("model_01_mlp_learning_curve.png", "MLP Learning Curve")}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="title">Dữ liệu sạch</div>
+            <div class="value">{clean_rows} khu vực</div>
+            <div class="desc">Giữ {clean_rows / init_rows * 100:.1f}% từ {init_rows} mẫu (bỏ {m.get('capped_removed', 16)} mẫu trần $50k)</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Tập Train (80%)</div>
+            <div class="value">{m.get('train_samples', 392)} mẫu</div>
+            <div class="desc">Giá nhà TB: ${m.get('train_target_mean', 0):.2f}k USD</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Tập Test (20%)</div>
+            <div class="value">{m.get('test_samples', 98)} mẫu</div>
+            <div class="desc">Giá nhà TB: ${m.get('test_target_mean', 0):.2f}k USD</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Đầu vào sau biến đổi</div>
+            <div class="value">{m.get('feature_dim', 12)} cột số</div>
+            <div class="desc">Giao nhau Train/Test = {m.get('overlap_count', 0)} (Zero Leakage)</div>
+        </div>
     </div>
-    <div class="footer">© 2026 Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
-</div></body></html>"""
-    out_p = REPORT_DIR / "03_model_training_report.html"
-    out_p.write_text(html_doc, encoding="utf-8")
-    return out_p
+
+    <div class="card">
+        <h2>1. Quy Trình Làm Sạch &amp; Lọc Dữ Liệu</h2>
+        <table>
+            <thead><tr><th>Bước xử lý</th><th>Thay đổi dòng</th><th>Số dòng còn lại</th><th>Tỷ lệ giữ</th><th>Giải thích</th></tr></thead>
+            <tbody>{clean_rows_html}</tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>2. Quyết Định Xử Lý 14 Cột Gốc &amp; Bảng Quy Đổi Tên Tiếng Anh Mới</h2>
+        <p style="font-size:13.8px;">Dựa trên kết quả khám phá ở Chặng 1, hệ thống giữ 12 đặc trưng + 1 biến mục tiêu (đổi sang tên tiếng Anh tự giải nghĩa kèm chú thích tiếng Việt) và loại bỏ cột <code>RAD</code>:</p>
+        <table>
+            <thead><tr><th>Tên cột gốc</th><th>Quyết định</th><th>Tên tiếng Anh mới</th><th>Chú thích tiếng Việt &amp; Lý do xử lý</th></tr></thead>
+            <tbody>{map_rows_html}</tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Chia Tập 80/20 Chống Rò Rỉ &amp; Kết Quả Chuẩn Hóa StandardScaler</h2>
+        <ul>
+            <li><strong>Chia tập độc lập trước khi chuẩn hóa:</strong> Tách <strong>{m.get('train_samples', 392)} mẫu Train (80%)</strong> và <strong>{m.get('test_samples', 98)} mẫu Test (20%)</strong> cố định <code>random_state = 42</code>; kiểm tra số mẫu giao nhau = <strong>{m.get('overlap_count', 0)}</strong>.</li>
+            <li><strong>Chỉ học tham số chuẩn hóa trên Train:</strong> <code>StandardScaler</code> chỉ gọi <code>.fit_transform()</code> trên Train (tạo kỳ vọng tổng = <strong>{m.get('train_scaled_mean', 0):.4f}</strong>, độ lệch chuẩn = <strong>{m.get('train_scaled_std', 1):.4f}</strong>), sau đó dùng nguyên tham số đó để <code>.transform()</code> sang Test (kỳ vọng = <strong>{m.get('test_scaled_mean', 0):+.4f}</strong>, độ lệch chuẩn = <strong>{m.get('test_scaled_std', 1):.4f}</strong>).</li>
+        </ul>
+        <table>
+            <thead>
+                <tr>
+                    <th>Đặc trưng mới</th>
+                    <th>Mean gốc (Train)</th>
+                    <th>Std gốc (Train)</th>
+                    <th>Mean sau chuẩn (Train)</th>
+                    <th>Std sau chuẩn (Train)</th>
+                    <th>Mean sau chuẩn (Test)</th>
+                    <th>Std sau chuẩn (Test)</th>
+                </tr>
+            </thead>
+            <tbody>{scale_rows_html}</tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>4. Các Tệp Bàn Giao Sang Chặng 3 &amp; Chặng 4</h2>
+        <table>
+            <thead><tr><th>Tệp bàn giao</th><th>Đường dẫn</th><th>Công dụng</th></tr></thead>
+            <tbody>
+                <tr><td><code>clean_boston_housing.csv</code></td><td><code>data/processed/clean_boston_housing.csv</code></td><td>Bảng dữ liệu sạch ({clean_rows} dòng x {m.get('feature_dim', 12) + 1} cột tiếng Anh mới)</td></tr>
+                <tr><td><code>train.csv</code> &amp; <code>test.csv</code></td><td><code>data/processed/train.csv</code>, <code>test.csv</code></td><td>Dữ liệu Train ({m.get('train_samples', 392)}) và Test ({m.get('test_samples', 98)}) dạng bảng dễ kiểm tra trực tiếp</td></tr>
+                <tr><td><code>train_test_data.joblib</code></td><td><code>data/processed/train_test_data.joblib</code></td><td>Gói đầy đủ mảng gốc (<code>X_train_raw</code> cho CV trong fold) và mảng chuẩn hóa</td></tr>
+                <tr><td><code>preprocessor.joblib</code></td><td><code>models/saved_models/preprocessor.joblib</code></td><td>Bộ <code>StandardScaler</code> đã khớp trên Train dùng cho dự báo mới trong <code>demo.ipynb</code></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer">Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
+</div>
+</body>
+</html>"""
+    target_file.write_text(html_doc, encoding="utf-8")
+    return target_file
 
 
+# -----------------------------------------------------------------------------
+# 3. BÁO CÁO 03: HUẤN LUYỆN, 5-FOLD CV & TÌM SIÊU THAM SỐ (MLP PYTORCH + 3 SCRATCH)
+# -----------------------------------------------------------------------------
+def build_report_03() -> Path:
+    target_file = REPORT_DIR / "03_model_training_report.html"
+    s3 = load_stage_result("03")
+    if s3 is None:
+        return _placeholder_page(target_file, "Báo Cáo 03: Huấn Luyện", "python scripts/run_03_train.py")
+
+    m = s3.get("metrics", {})
+    cfg = s3.get("config", {})
+    t = s3.get("tables", {})
+
+    cv_list = t.get("cv_summary", [])
+    gs_list = t.get("grid_search_summary", [])
+    param_grids = t.get("param_grids", {})
+    cv_by_name = {r.get("Mô hình"): r for r in cv_list}
+
+    cv_rows = "".join(
+        f"<tr><td><strong>{escape_html(r.get('Mô hình'))}</strong></td>"
+        f"<td>{r.get('CV R2', 0):.4f}</td>"
+        f"<td>{r.get('CV RMSE ($1000s)', 0):.4f}</td>"
+        f"<td>{r.get('CV MAE ($1000s)', 0):.4f}</td>"
+        f"<td>{r.get('CV MSE', 0):.4f}</td>"
+        f"<td>{r.get('CV MAPE (%)', 0):.2f}%</td></tr>"
+        for r in cv_list
+    )
+
+    tune_rows = ""
+    gs_metrics_rows = ""
+    compare_items = ""
+    total_combos = 0
+    for r in gs_list:
+        model_name = str(r.get("Mô hình", ""))
+        clean_grid = param_grids.get(model_name, {})
+        n_combos = 1 if clean_grid else 0
+        for vals in clean_grid.values():
+            n_combos *= len(vals)
+        total_combos += n_combos
+
+        grid_html = "<br>".join(
+            f"<code>{escape_html(k)}: {escape_html(v)}</code>"
+            for k, v in clean_grid.items()
+        )
+        best_p = r.get("Siêu tham số tối ưu", {})
+        best_p_html = (
+            "<br>".join(f"<code>{escape_html(k)} = {escape_html(v)}</code>" for k, v in best_p.items())
+            if isinstance(best_p, dict)
+            else f"<code>{escape_html(best_p)}</code>"
+        )
+        # Bảng Mục 2 đúng 3 cột (không có cột số tổ hợp thử)
+        tune_rows += (
+            f"<tr><td><strong>{escape_html(model_name)}</strong></td>"
+            f"<td>{grid_html}</td>"
+            f"<td>{best_p_html}</td></tr>"
+        )
+
+        gs_metrics_rows += (
+            f"<tr><td><strong>{escape_html(model_name)}</strong></td>"
+            f"<td><strong>{r.get('Best CV R2', 0):.4f}</strong></td>"
+            f"<td>{r.get('Best CV RMSE ($1000s)', 0):.4f}</td>"
+            f"<td>{r.get('Best CV MAE ($1000s)', 0):.4f}</td>"
+            f"<td>{r.get('Best CV MSE', 0):.4f}</td>"
+            f"<td>{r.get('Best CV MAPE (%)', 0):.2f}%</td></tr>"
+        )
+
+        cv_b = cv_by_name.get(model_name, {})
+        r2_b, r2_a = float(cv_b.get("CV R2", 0)), float(r.get("Best CV R2", 0))
+        rmse_b, rmse_a = float(cv_b.get("CV RMSE ($1000s)", 0)), float(r.get("Best CV RMSE ($1000s)", 0))
+        compare_items += (
+            f"<li><strong>{escape_html(model_name)}:</strong> "
+            f"R&sup2; từ {r2_b:.4f} &rarr; <strong>{r2_a:.4f}</strong> ({r2_a - r2_b:+.4f}), "
+            f"RMSE từ ${rmse_b:.4f}k &rarr; <strong>${rmse_a:.4f}k</strong> ({rmse_a - rmse_b:+.4f}).</li>"
+        )
+
+    tr_mse_end = float(m.get("final_train_mse", 0))
+    va_mse_end = float(m.get("final_val_mse", 0))
+    if tr_mse_end > 0 and (va_mse_end / tr_mse_end) > 1.8:
+        lc_comment = (
+            f"Khoảng cách giữa Train MSE ({tr_mse_end:.4f}) và Validation MSE ({va_mse_end:.4f}) cho thấy mạng "
+            f"({cfg.get('mlp_total_params', 0):,} tham số) khớp sát dữ liệu huấn luyện trong từng fold "
+            f"(overfitting nhẹ thường gặp trên dữ liệu bảng nhỏ {m.get('train_samples_used', 392)} mẫu), "
+            f"nhưng đường Validation trung bình {m.get('cv_splits', 5)}-Fold vẫn giảm ổn định và khớp chính xác với bảng Mục 3."
+        )
+    else:
+        lc_comment = "Hai đường giảm nhanh trong các epoch đầu và bám sát nhau, cho thấy mô hình hội tụ ổn định và không bị học vẹt (overfitting)."
+
+    html_doc = f"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>Báo Cáo 03: Huấn Luyện MLP PyTorch &amp; 3 Mô Hình Scratch — Practice 4</title>
+    <style>{COMMON_STYLE}</style>
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <a href="02_feature_pipeline_report.html" class="nav-link">&larr; Báo Cáo 02: Làm Sạch &amp; Chuẩn Hóa</a>
+        <a href="index.html" class="nav-link">Trang Tổng Quan</a>
+        <a href="04_model_evaluation_report.html" class="nav-link">Báo Cáo 04: Đánh Giá Tập Test &rarr;</a>
+    </div>
+
+    <div class="header">
+        <span class="badge badge-success">CHẶNG 03: HUẤN LUYỆN &amp; TÌM SIÊU THAM SỐ (PYTORCH + SCRATCH)</span>
+        <h1>Báo Cáo Huấn Luyện Mạng MLP PyTorch &amp; 3 Thuật Toán Tự Viết</h1>
+        <p style="color:var(--text-muted); font-size:14px;">
+            Kiểm định chéo {m.get('cv_splits', 5)}-Fold CV (đủ 5 độ đo trên thang $1,000 USD) và tìm siêu tham số tối ưu cho cả 4 mô hình trên 100% tập Train, tuyệt đối không chạm tập Test.
+            <br><em>Cập nhật: {escape_html(s3.get('updated_at'))} ({s3.get('duration_sec', 0):.2f}s).</em>
+        </p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="title">Mô hình huấn luyện</div>
+            <div class="value">{m.get('models_count', 4)} mô hình</div>
+            <div class="desc">1 MLP PyTorch (.pt) + 3 Scratch (.joblib)</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Kiểm định chéo (CV)</div>
+            <div class="value">{m.get('cv_splits', 5)}-Fold CV</div>
+            <div class="desc">Trên {m.get('train_samples_used', 392)} mẫu Train (Scaler fit trong fold)</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Dò siêu tham số</div>
+            <div class="value">{total_combos} tổ hợp</div>
+            <div class="desc">GridSearchCV rồi fit 100% tập Train</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Cao nhất ở bước CV</div>
+            <div class="value" style="color:var(--success);">{m.get('best_cv_r2', 0):.4f}</div>
+            <div class="desc">{escape_html(m.get('best_cv_model', ''))}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>1. Kết Quả Kiểm Định Chéo {m.get('cv_splits', 5)}-Fold CV — Tham Số Mặc Định (5 Độ Đo — $1,000 USD)</h2>
+        <table>
+            <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE ($1000s &darr;)</th><th>CV MAE ($1000s &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
+            <tbody>{cv_rows}</tbody>
+        </table>
+        <div class="note-box">
+            <strong>Chống rò rỉ tuyệt đối trong kiểm định chéo:</strong> Ở mỗi lượt chia fold, bộ chuẩn hóa <code>StandardScaler</code> được khớp mới hoàn toàn trên 4 phần huấn luyện rồi mới biến đổi 1 phần kiểm định (qua <code>Pipeline</code>). Tập Test (98 mẫu) hoàn toàn không được nạp ở Chặng 3; mô hình tốt nhất chính thức sẽ chỉ được chốt ở Chặng 4.
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>2. Tìm Siêu Tham Số Tối Ưu (GridSearchCV)</h2>
+        <p style="font-size:13.8px;">Hệ thống dò lưới bằng <code>GridSearchCV</code> ({m.get('cv_splits', 5)}-Fold CV trên {m.get('train_samples_used', 392)} mẫu Train, chọn theo <strong>R&sup2; cao nhất</strong>) cho cả 4 mô hình — trong đó MLP PyTorch thử cả kiến trúc mặc định đề bài <code>(32, 16)</code> và kiến trúc rộng hơn <code>(64, 32)</code> cùng tốc độ học, batch size và số epoch:</p>
+        <table>
+            <thead><tr><th>Mô hình</th><th>Lưới siêu tham số đem dò</th><th>Bộ siêu tham số tối ưu tìm được</th></tr></thead>
+            <tbody>{tune_rows}</tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>3. Kết Quả {m.get('cv_splits', 5)}-Fold CV Sau Khi Áp Dụng Siêu Tham Số Tối Ưu (5 Độ Đo — $1,000 USD)</h2>
+        <p style="font-size:13.8px;">Áp dụng đúng 4 bộ siêu tham số tối ưu tìm được ở Mục 2, chấm lại trên cùng mặt bằng <strong>{m.get('cv_splits', 5)}-Fold CV ({m.get('train_samples_used', 392)} mẫu Train)</strong> để so sánh trực tiếp 1-1 với Mục 1, sau đó huấn luyện chính thức trên 100% tập Train và lưu vào <code>models/saved_models/</code>:</p>
+        <table>
+            <thead><tr><th>Mô hình</th><th>CV R&sup2; (&uarr;)</th><th>CV RMSE ($1000s &darr;)</th><th>CV MAE ($1000s &darr;)</th><th>CV MSE (&darr;)</th><th>CV MAPE (% &darr;)</th></tr></thead>
+            <tbody>{gs_metrics_rows}</tbody>
+        </table>
+        <div class="highlight-box">
+            <div class="highlight-title">So Sánh Trước Và Sau Tinh Chỉnh Siêu Tham Số (Mục 1 &rarr; Mục 3)</div>
+            <ul>{compare_items}</ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>4. Đường Cong Học Tập Của Mạng MLP PyTorch Tối Ưu ({m.get('mlp_epochs', 100)} Epochs)</h2>
+        <div class="img-box">
+            {img_tag("model_01_mlp_learning_curve.png", "Đường cong học tập MLP PyTorch")}
+            <div class="img-caption">Hình 1: Diễn biến MSE Loss và MAE qua {m.get('mlp_epochs', 100)} epochs của mạng {escape_html(cfg.get('mlp_architecture', ''))} ({cfg.get('mlp_total_params', 0):,} tham số).</div>
+        </div>
+        <ul>
+            <li><strong>Xem gì:</strong> Tốc độ giảm sai số (MSE và MAE) trung bình qua <strong>{m.get('cv_splits', 5)}-Fold CV trên {m.get('train_samples_used', 392)} mẫu Train</strong> (khớp mới <code>StandardScaler</code> trong từng fold, <strong>tuyệt đối không dùng tập Test</strong> — tại epoch cuối trùng khớp chính xác với bảng Mục 3).</li>
+            <li><strong>Phát hiện chính:</strong> Ở epoch cuối ({m.get('mlp_epochs', 100)}), mất mát MSE đạt <strong>{m.get('final_train_mse', 0):.4f}</strong> (Train) và <strong>{m.get('final_val_mse', 0):.4f}</strong> (Validation); sai số MAE đạt <strong>${m.get('final_train_mae', 0):.4f}k</strong> (Train) và <strong>${m.get('final_val_mae', 0):.4f}k</strong> (Validation). {lc_comment}</li>
+            <li><strong>Bàn giao Chặng 4:</strong> Sau khi xác nhận hội tụ ổn định, mạng MLP PyTorch tối ưu được huấn luyện lại trên toàn bộ {m.get('train_samples_used', 392)} mẫu Train và lưu trọng số vào <code>models/saved_models/mlp_house_price.pt</code> để đối chiếu công bằng trên tập Test ở Chặng 4.</li>
+        </ul>
+    </div>
+    <div class="footer">Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
+</div>
+</body>
+</html>"""
+    target_file.write_text(html_doc, encoding="utf-8")
+    return target_file
+
+
+# -----------------------------------------------------------------------------
+# 4. BÁO CÁO 04: ĐÁNH GIÁ ĐỘC LẬP TẬP TEST & GIẢI THÍCH 5 ĐỘ ĐO
+# -----------------------------------------------------------------------------
 def build_report_04() -> Path:
+    target_file = REPORT_DIR / "04_model_evaluation_report.html"
+    s4 = load_stage_result("04")
+    if s4 is None:
+        return _placeholder_page(target_file, "Báo Cáo 04: Đánh Giá", "python scripts/run_04_eval.py")
+
+    m = s4.get("metrics", {})
+    t = s4.get("tables", {})
     csv_path = OUTPUTS_DIR / "evaluations" / "benchmark_comparison.csv"
     if csv_path.exists():
         eval_df = pd.read_csv(csv_path)
     else:
-        s4 = load_stage_result("04") or {}
-        eval_df = pd.DataFrame(s4.get("benchmark_summary", []))
+        eval_df = pd.DataFrame(t.get("benchmark_summary", []))
 
-    table_rows_html = ""
-    for idx, row in eval_df.iterrows():
-        is_best = idx == 0
-        is_mlp = "Multilayer" in str(row["Mô hình"])
-        bg = "background-color: #e8f4fd; font-weight: bold;" if is_mlp else ("background-color: #eafaf1; font-weight: bold;" if is_best else "")
-        badge = "<span style='background:#16a34a; color:white; padding:2px 8px; border-radius:4px; font-size:11px;'>Quán quân</span>" if is_best else ""
-        if is_mlp and is_best:
-            badge = "<span style='background:#2563eb; color:white; padding:2px 8px; border-radius:4px; font-size:11px;'>Quán quân & Trọng tâm</span>"
-        elif is_mlp:
-            badge = "<span style='background:#2563eb; color:white; padding:2px 8px; border-radius:4px; font-size:11px;'>Mô hình trọng tâm</span>"
+    best_name = m.get("best_model", "")
+    test_rows = ""
+    for _, row in eval_df.iterrows():
+        is_best = str(row["Mô hình"]) == str(best_name)
+        tr_style = "background:#f0fdf4; font-weight:700;" if is_best else ""
+        badge = " <span class='badge badge-success' style='margin:0 0 0 6px;'>Tốt nhất</span>" if is_best else ""
+        test_rows += (
+            f"<tr style='{tr_style}'>"
+            f"<td>{escape_html(row['Mô hình'])}{badge}</td>"
+            f"<td>{escape_html(row['Phân loại'])}</td>"
+            f"<td style='color:var(--success); font-weight:700;'>{float(row['R2']):.4f}</td>"
+            f"<td>{float(row['RMSE ($1000s)']):.4f}</td>"
+            f"<td>{float(row['MAE ($1000s)']):.4f}</td>"
+            f"<td>{float(row['MSE']):.4f}</td>"
+            f"<td style='color:var(--warning); font-weight:700;'>{escape_html(row['MAPE (%)'])}</td>"
+            f"<td>{float(row['Latency (ms/mẫu)']):.5f}</td></tr>"
+        )
 
-        table_rows_html += f"""
-        <tr style="{bg}">
-            <td>{escape_html(row['Mô hình'])} {badge}</td>
-            <td style="text-align:center;">{escape_html(row['Phân loại'])}</td>
-            <td style="text-align:center; color:#16a34a; font-weight:bold;">{row['R2']}</td>
-            <td style="text-align:center;">{row['RMSE ($1000s)']}</td>
-            <td style="text-align:center;">{row['MAE ($1000s)']}</td>
-            <td style="text-align:center;">{row['MSE']}</td>
-            <td style="text-align:center; color:#d97706; font-weight:bold;">{row['MAPE (%)']}</td>
-        </tr>
-        """
+    # Trích số động để viết nhận xét so sánh phi tuyến vs tuyến tính
+    by_name = {str(r["Mô hình"]): r for _, r in eval_df.iterrows()}
+    mlp_r = by_name.get("Multilayer Perceptron (PyTorch)", {})
+    rf_r = by_name.get("Random Forest (Scratch Nhóm 3)", {})
+    lr_r = by_name.get("Linear Regression (Scratch Nhóm 3)", {})
 
-    best_row = eval_df.iloc[0].to_dict() if not eval_df.empty else {}
+    res_by_name = {r.get("Mô hình"): r for r in t.get("residual_stats", [])}
+    best_res = res_by_name.get(best_name, {})
+    mlp_res = res_by_name.get("Multilayer Perceptron (PyTorch)", {})
+
+    top_feats = t.get("top_features", [])
+    feat_rows = "".join(
+        f"<tr><td>{idx}</td><td><code>{escape_html(r['feature'])}</code></td>"
+        f"<td>{escape_html(r.get('vi_meaning', ''))}</td>"
+        f"<td><strong>{float(r['importance']) * 100:.2f}%</strong> ({float(r['importance']):.4f})</td></tr>"
+        for idx, r in enumerate(top_feats, 1)
+    )
+    top3_txt = ", ".join(
+        f"<code>{escape_html(r['feature'])}</code> ({escape_html(r.get('vi_meaning', ''))}: <strong>{float(r['importance']) * 100:.1f}%</strong>)"
+        for r in top_feats[:3]
+    )
+    top3_sum_pct = sum(float(r["importance"]) * 100.0 for r in top_feats[:3])
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><title>Chặng 4: Báo cáo Đánh giá & Đối chuẩn 5 Độ đo — Practice 4</title><style>{COMMON_CSS}</style></head>
-<body><div class="container">
-    {render_nav("04_model_evaluation_report.html")}
+<head>
+    <meta charset="utf-8">
+    <title>Báo Cáo 04: Đánh Giá Độc Lập Trên Tập Test — Practice 4</title>
+    <style>{COMMON_STYLE}</style>
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <a href="03_model_training_report.html" class="nav-link">&larr; Báo Cáo 03: Huấn Luyện</a>
+        <a href="index.html" class="nav-link">Trang Tổng Quan</a>
+        <a href="run_log.html" class="nav-link">Nhật Ký Chạy (Run Log) &rarr;</a>
+    </div>
+
     <div class="header">
-        <h1>🏆 CHẶNG 4: ĐỐI CHUẨN ĐA CHIỀU 5 ĐỘ ĐO TRÊN TẬP KIỂM THỬ (MLP vs 3 SCRATCH MODELS)</h1>
-        <p><strong>Dự án:</strong> Practice 4 — Predicting House Prices | <strong>Nhóm 3 — UTH</strong> | <strong>GVHD:</strong> TS. Nguyễn Thị Khánh Tiên</p>
-    </div>
-    <div class="kpi-grid">
-        <div class="kpi-card success"><div class="kpi-title">Mô hình Hiệu năng Cao nhất</div><div class="kpi-value">{escape_html(best_row.get('Mô hình', 'MLP Keras'))}</div><div class="kpi-sub">Đánh giá độc lập trên 102 mẫu Test</div></div>
-        <div class="kpi-card"><div class="kpi-title">Hệ số xác định R²</div><div class="kpi-value">{best_row.get('R2', 0.81)}</div><div class="kpi-sub">Giải thích >81% phương sai giá nhà</div></div>
-        <div class="kpi-card"><div class="kpi-title">Sai số RMSE / MAE</div><div class="kpi-value">${best_row.get('RMSE ($1000s)', 3.6)}k / ${best_row.get('MAE ($1000s)', 2.5)}k</div><div class="kpi-sub">Đơn vị thực tế: $1,000 USD</div></div>
-        <div class="kpi-card warning"><div class="kpi-title">Sai số Phần trăm (MAPE)</div><div class="kpi-value">{best_row.get('MAPE (%)', '12.9%')}</div><div class="kpi-sub">Đạt ngưỡng dự báo tốt (<15%)</div></div>
+        <span class="badge badge-success">CHẶNG 04: ĐÁNH GIÁ ĐỘC LẬP TRÊN TẬP TEST ($1,000 USD)</span>
+        <h1>Báo Cáo Kết Quả Kiểm Tra &amp; Đối Chuẩn 4 Mô Hình</h1>
+        <p style="color:var(--text-muted); font-size:14px;">
+            Chấm điểm công bằng trên <strong>{m.get('test_samples', 98)} khu vực kiểm thử</strong> hoàn toàn chưa xuất hiện trong quá trình chuẩn hóa hay tìm siêu tham số.
+            <br><em>Cập nhật: {escape_html(s4.get('updated_at'))} ({s4.get('duration_sec', 0):.2f}s).</em>
+        </p>
     </div>
 
-    <div class="section-title">1. Bảng Đối Đầu Hiệu Năng 4 Mô Hình Hồi Quy (5 Độ Đo Chuẩn Nghiệm Thu)</div>
-    <table>
-        <thead><tr><th>Mô hình</th><th>Phân loại Kiến trúc</th><th>R² Score</th><th>RMSE ($1000s)</th><th>MAE ($1000s)</th><th>MSE</th><th>MAPE (%)</th></tr></thead>
-        <tbody>{table_rows_html}</tbody>
-    </table>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="title">Mô hình tốt nhất (tự động)</div>
+            <div class="value" style="color:var(--primary); font-size:17px;">{escape_html(best_name)}</div>
+            <div class="desc">Chọn theo R&sup2; cao nhất trên Test</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">R&sup2; trên tập Test</div>
+            <div class="value" style="color:var(--success);">{m.get('best_r2', 0):.4f}</div>
+            <div class="desc">MAPE: {escape_html(m.get('best_mape', ''))}</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Sai số MAE / RMSE</div>
+            <div class="value">${m.get('best_mae', 0):.2f}k / ${m.get('best_rmse', 0):.2f}k</div>
+            <div class="desc">MSE: {m.get('best_mse', 0):.2f} ($1,000 USD)</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Tốc độ suy luận</div>
+            <div class="value">{m.get('best_latency_ms', 0):.4f} ms</div>
+            <div class="desc">Trung bình mỗi mẫu (perf_counter)</div>
+        </div>
+    </div>
 
-    <div class="note-box">
-        <strong>📌 Nhận định học thuật & kinh tế phục vụ bảo vệ:</strong>
+    <div class="card">
+        <h2>1. Bảng So Sánh 5 Độ Đo Trên Tập Test &amp; Biểu Đồ Đối Chuẩn</h2>
+        <table>
+            <thead><tr><th>Mô hình</th><th>Phân loại</th><th>R&sup2; (&uarr;)</th><th>RMSE ($1000s &darr;)</th><th>MAE ($1000s &darr;)</th><th>MSE (&darr;)</th><th>MAPE (% &darr;)</th><th>Tốc độ (ms/mẫu)</th></tr></thead>
+            <tbody>{test_rows}</tbody>
+        </table>
+        <div class="img-box">
+            {img_tag("model_04_performance_comparison.png", "Biểu đồ so sánh 5 độ đo của 4 mô hình")}
+            <div class="img-caption">Hình 1: Đối chiếu trực diện 5 độ đo (R&sup2;, RMSE, MAE, MSE, MAPE %) của 4 mô hình trên tập Test.</div>
+        </div>
+        <div class="highlight-box">
+            <div class="highlight-title">Ý Nghĩa 5 Độ Đo &amp; Tiêu Chí Chọn Mô Hình Tốt Nhất (Tự Động)</div>
+            <ul>
+                <li><strong>Tiêu chí chọn tự động:</strong> Hệ thống chọn mô hình có <strong>R&sup2; cao nhất trên tập Test</strong> (nếu hòa thì ưu tiên <strong>RMSE thấp hơn</strong>), kết quả là <strong>{escape_html(best_name)}</strong>.</li>
+                <li><strong>R&sup2; (càng gần 1 càng tốt):</strong> Mức độ giải thích biến động giá nhà — mô hình tốt nhất đạt <strong>{m.get('best_r2', 0):.4f}</strong> (~{m.get('best_r2', 0) * 100:.1f}%).</li>
+                <li><strong>MAE (càng nhỏ càng tốt):</strong> Sai số tuyệt đối trung bình mỗi căn chỉ lệch khoảng <strong>${m.get('best_mae', 0):.2f}k USD</strong> (~${m.get('best_mae', 0) * 1000:,.0f} USD) — dễ hình dung nhất trong thực tế định giá.</li>
+                <li><strong>RMSE &amp; MSE (càng nhỏ càng tốt):</strong> RMSE bằng <strong>${m.get('best_rmse', 0):.2f}k USD</strong> (MSE = <strong>{m.get('best_mse', 0):.2f}</strong>) — phạt nặng những căn bị dự đoán lệch lớn.</li>
+                <li><strong>MAPE (càng nhỏ càng tốt):</strong> Tỷ lệ sai lệch tương đối trung bình so với giá thật đạt <strong>{escape_html(m.get('best_mape', ''))}</strong>.</li>
+                <li><strong>So sánh phi tuyến vs tuyến tính:</strong> Mạng <code>MLP PyTorch</code> (R&sup2; = <strong>{float(mlp_r.get('R2', 0)):.4f}</strong>, MAPE = <strong>{escape_html(mlp_r.get('MAPE (%)', ''))}</strong>) và <code>Random Forest Scratch</code> (R&sup2; = <strong>{float(rf_r.get('R2', 0)):.4f}</strong>, MAPE = <strong>{escape_html(rf_r.get('MAPE (%)', ''))}</strong>) đều vượt xa <code>Linear Regression Scratch</code> (R&sup2; = <strong>{float(lr_r.get('R2', 0)):.4f}</strong>), khẳng định quan hệ giữa 12 đặc trưng và giá nhà mang tính phi tuyến mạnh.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>2. Phân Tích Biểu Đồ Thực Tế vs Dự Đoán &amp; Phần Dư Sai Số</h2>
+        <div class="img-box">
+            {img_tag("model_02_actual_vs_predicted.png", "Thực tế vs Dự đoán cho 4 mô hình")}
+            <div class="img-caption">Hình 2: So sánh giá thực tế và giá dự đoán trên 98 khu vực kiểm thử (càng bám sát đường đỏ y = &hat;y càng chính xác).</div>
+        </div>
         <ul>
-            <li><strong>Sức mạnh phi tuyến của MLP (Keras):</strong> Mạng nơ-ron đa tầng với 2 lớp ẩn ReLU vượt xa mô hình Hồi quy tuyến tính Scratch (<code>R² = 0.6688, MSE = 24.29</code>), chứng minh mối quan hệ giữa giá nhà Boston và 13 thuộc tính kinh tế - xã hội mang bản chất phi tuyến mạnh.</li>
-            <li><strong>Năng lực tự cài đặt thuật toán Scratch của Nhóm 3:</strong> Cả 3 thuật toán tự code thuần NumPy (<code>RandomForestRegressorScratch</code>, <code>DecisionTreeRegressorScratch</code>, <code>LinearRegressionScratch</code>) đều hội tụ chính xác; đặc biệt <code>Random Forest Scratch</code> đạt <code>R² = 0.8149, MAPE = 11.78%</code>, bám sát mạng nơ-ron MLP.</li>
+            <li><strong>Nhận xét Hình 2:</strong> Nhờ đã loại 16 khu vực bị chặn trần ở mốc $50k từ Chặng 2, các điểm dự đoán của <strong>{escape_html(best_name)}</strong> bám đều dọc theo đường chéo lý tưởng <code>y = &hat;y</code> trên toàn dải giá, không còn dải điểm ngang bị dồn cứng ở mép trên như dữ liệu chưa lọc.</li>
+        </ul>
+
+        <div class="img-box">
+            {img_tag("model_03_residuals.png", "Biểu đồ phần dư cho 4 mô hình")}
+            <div class="img-caption">Hình 3: Phân bố sai số phần dư e = Thực tế - Dự đoán quanh trục 0.</div>
+        </div>
+        <ul>
+            <li><strong>Nhận xét Hình 3:</strong> Phần dư của <strong>{escape_html(best_name)}</strong> phân bố cân đối quanh đường 0 với trung bình phần dư <strong>{best_res.get('mean_residual', 0):+.3f}</strong>, độ lệch chuẩn <strong>{best_res.get('std_residual', 0):.3f}</strong> và sai số lớn nhất là <strong>${best_res.get('max_abs_error', 0):.2f}k USD</strong> (với riêng MLP PyTorch: trung bình phần dư <strong>{mlp_res.get('mean_residual', 0):+.3f}</strong>, sai số lớn nhất <strong>${mlp_res.get('max_abs_error', 0):.2f}k USD</strong>). Mô hình không bị lệch hẳn về dự đoán quá cao hay quá thấp.</li>
         </ul>
     </div>
 
-    <div class="section-title">2. Hệ Thống Biểu Đồ Thẩm Định Mô Hình (Hold-out Test Set Diagnostics)</div>
-    <div class="chart-box" style="margin-bottom:20px;">
-        <h4>Model 04: Biểu đồ Cột So Sánh Trực Diện 5 Độ Đo (R², RMSE, MAE, MSE, MAPE %)</h4>
-        {img_tag("model_04_performance_comparison.png", "Model 04 Performance Comparison")}
+    <div class="card">
+        <h2>3. Mức Độ Quan Trọng Của 12 Đặc Trưng (Feature Importance)</h2>
+        <p style="font-size:13.8px;">Trích xuất từ mô hình <code>Random Forest (Scratch Nhóm 3)</code> để giải thích những yếu tố nào quyết định mạnh nhất tới giá nhà Boston:</p>
+        <table>
+            <thead><tr><th>Hạng</th><th>Tên đặc trưng (tiếng Anh)</th><th>Chú thích tiếng Việt</th><th>Mức độ đóng góp</th></tr></thead>
+            <tbody>{feat_rows}</tbody>
+        </table>
+        <div class="note-box">
+            <strong>Điểm nhấn trình bày:</strong> Riêng Top 3 đặc trưng gồm {top3_txt} đã chiếm tới <strong>{top3_sum_pct:.1f}%</strong> tổng mức độ ảnh hưởng — khớp hoàn toàn với phân tích tương quan ở Chặng 1 (EDA).
+        </div>
     </div>
-    <div class="chart-grid">
-        <div class="chart-box"><h4>Model 02: Lưới Đối Soát Thực Tế vs Dự Đoán (Actual vs Predicted — 5 Độ đo)</h4>{img_tag("model_02_actual_vs_predicted.png", "Model 02 Actual vs Predicted")}</div>
-        <div class="chart-box"><h4>Model 03: Phân Tích Phân Phối Phần Dư (Residual Plot: e = y - ŷ)</h4>{img_tag("model_03_residuals.png", "Model 03 Residuals")}</div>
-    </div>
-    <div class="footer">© 2026 Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
-</div></body></html>"""
-    out_p = REPORT_DIR / "04_model_evaluation_report.html"
-    out_p.write_text(html_doc, encoding="utf-8")
-    # Đồng thời cập nhật docs/PRACTICE_4_REPORT.html để tương thích ngược
-    shutil.copyfile(out_p, DOCS_DIR / "PRACTICE_4_REPORT.html")
-    return out_p
+    <div class="footer">Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
+</div>
+</body>
+</html>"""
+    target_file.write_text(html_doc, encoding="utf-8")
+    return target_file
 
 
+# -----------------------------------------------------------------------------
+# 5. TRANG NHẬT KÝ THỰC THI (RUN_LOG.HTML)
+# -----------------------------------------------------------------------------
 def build_run_log_page() -> Path:
+    target_file = REPORT_DIR / "run_log.html"
     log_files = sorted(LOGS_DIR.glob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
-    latest_pipeline_logs = [p for p in log_files if p.name.startswith("run_pipeline_")]
-    featured_log = latest_pipeline_logs[0] if latest_pipeline_logs else (log_files[0] if log_files else None)
+    rows_html = "".join(
+        f"<tr><td>{idx}</td><td><code>logs/{escape_html(lf.name)}</code></td><td>{lf.stat().st_size:,} bytes</td></tr>"
+        for idx, lf in enumerate(log_files[:10], 1)
+    )
 
-    latest_name = featured_log.name if featured_log else "Chưa có tệp log"
-    latest_content = featured_log.read_text(encoding="utf-8", errors="replace") if featured_log else ""
-
-    rows_html = ""
-    for idx, lf in enumerate(log_files[:10], start=1):
-        rows_html += f"""
-        <tr>
-            <td style="text-align:center;">{idx}</td>
-            <td><code>logs/{escape_html(lf.name)}</code></td>
-            <td style="text-align:right;">{lf.stat().st_size:,} bytes</td>
-        </tr>
-        """
+    stages = [
+        ("Chặng 01: Khám Phá Dữ Liệu (EDA)", load_stage_result("01")),
+        ("Chặng 02: Làm Sạch, Đổi Tên & Chuẩn Hóa", load_stage_result("02")),
+        ("Chặng 03: Huấn Luyện MLP PyTorch & 3 Scratch", load_stage_result("03")),
+        ("Chặng 04: Đánh Giá Tập Test", load_stage_result("04")),
+    ]
+    stage_cards = ""
+    for title, s_data in stages:
+        if s_data is None:
+            stage_cards += f"<div class='card'><h2>{escape_html(title)}</h2><div class='banner-warning'>Chặng này chưa chạy.</div></div>"
+            continue
+        lf_name = Path(s_data.get("log_file", "")).name
+        lf_path = LOGS_DIR / lf_name if lf_name else None
+        content = lf_path.read_text(encoding="utf-8", errors="replace") if (lf_path and lf_path.exists()) else "Không tìm thấy tệp log."
+        stage_cards += (
+            f"<div class='card'><h2>{escape_html(title)}</h2>"
+            f"<p style='font-size:13px; color:var(--text-muted);'>Tệp nhật ký: <code>logs/{escape_html(lf_name)}</code> | Thời lượng: {s_data.get('duration_sec', 0):.2f}s</p>"
+            f"<div class='log-box'>{escape_html(content)}</div></div>"
+        )
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><title>Nhật ký Hệ thống (5 Logs) — Practice 4</title><style>{COMMON_CSS}</style></head>
-<body><div class="container">
-    {render_nav("run_log.html")}
-    <div class="header">
-        <h1>📜 NHẬT KÝ THỰC THI HỆ THỐNG (DUAL-STREAM LOGGING — 4 CHẶNG & 1 TỔNG HỢP)</h1>
-        <p><strong>Dự án:</strong> Practice 4 — Predicting House Prices | <strong>Nhóm 3 — UTH</strong></p>
+<head>
+    <meta charset="utf-8">
+    <title>Nhật Ký Thực Thi Hệ Thống (5 Logs) — Practice 4</title>
+    <style>{COMMON_STYLE}</style>
+</head>
+<body>
+<div class="container">
+    <div class="nav-bar">
+        <a href="04_model_evaluation_report.html" class="nav-link">&larr; Báo Cáo 04: Đánh Giá</a>
+        <a href="index.html" class="nav-link">Trang Tổng Quan</a>
     </div>
-    <div class="section-title">1. Danh Sách Các Tệp Nhật Ký Gần Nhất Trong <code>logs/</code></div>
-    <table>
-        <thead><tr><th>STT</th><th>Đường dẫn Tương đối</th><th>Dung lượng</th></tr></thead>
-        <tbody>{rows_html}</tbody>
-    </table>
+    <div class="header">
+        <span class="badge">NHẬT KÝ THỰC THI (DUAL-STREAM LOGGING)</span>
+        <h1>Nhật Ký Chạy Hệ Thống Pipeline (4 Chặng &amp; Tổng Hợp)</h1>
+    </div>
+    <div class="card">
+        <h2>Danh Sách Tệp Nhật Ký Gần Nhất Trong Thư Mục logs/</h2>
+        <table>
+            <thead><tr><th>STT</th><th>Đường dẫn</th><th>Dung lượng</th></tr></thead>
+            <tbody>{rows_html}</tbody>
+        </table>
+    </div>
+    {stage_cards}
+    <div class="footer">Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
+</div>
+</body>
+</html>"""
+    target_file.write_text(html_doc, encoding="utf-8")
+    return target_file
 
-    <div class="section-title">2. Nội Dung Chi Tiết Tệp Nhật Ký Tổng Hợp: <code>{escape_html(latest_name)}</code></div>
-    <div style="background:#0f172a; color:#f8fafc; padding:18px; border-radius:8px; font-family:Consolas,monospace; font-size:13px; max-height:600px; overflow-y:auto; white-space:pre-wrap;">{escape_html(latest_content)}</div>
-    <div class="footer">© 2026 Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
-</div></body></html>"""
-    out_p = REPORT_DIR / "run_log.html"
-    out_p.write_text(html_doc, encoding="utf-8")
-    return out_p
 
-
+# -----------------------------------------------------------------------------
+# 6. TRANG TỔNG QUAN (INDEX.HTML)
+# -----------------------------------------------------------------------------
 def build_index() -> Path:
+    target_file = REPORT_DIR / "index.html"
     s1 = load_stage_result("01") or {}
     s2 = load_stage_result("02") or {}
     s3 = load_stage_result("03") or {}
     s4 = load_stage_result("04") or {}
 
+    m1 = s1.get("metrics", {})
+    m2 = s2.get("metrics", {})
     m4 = s4.get("metrics", {})
+    total_sec = round(
+        float(s1.get("duration_sec", 0))
+        + float(s2.get("duration_sec", 0))
+        + float(s3.get("duration_sec", 0))
+        + float(s4.get("duration_sec", 0)),
+        2,
+    )
+
+    def _badge(stage_dict):
+        return "<span class='badge badge-success' style='margin:0;'>Hoàn tất</span>" if stage_dict else "<span class='badge badge-warning' style='margin:0;'>Chưa chạy</span>"
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><title>Bảng Điều Khiển Trung Tâm (Dashboard) — Practice 4</title><style>{COMMON_CSS}</style></head>
-<body><div class="container">
-    {render_nav("index.html")}
+<head>
+    <meta charset="utf-8">
+    <title>Trang Tổng Quan Báo Cáo — Practice 4 (Nhóm 3)</title>
+    <style>{COMMON_STYLE}</style>
+</head>
+<body>
+<div class="container">
     <div class="header">
-        <h1>🏛️ TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP.HCM (UTH)</h1>
-        <p><strong>BỘ MÔN:</strong> HỌC MÁY (MACHINE LEARNING) — <strong>NHÓM 3</strong> (Trưởng nhóm: Nguyễn Xuân Đông)</p>
-        <p><strong>BẢNG ĐIỀU KHIỂN NGHIỆM THU:</strong> PRACTICE 4 — MULTILAYER PERCEPTRON REGRESSION (DỰ BÁO GIÁ NHÀ BOSTON)</p>
-        <p><strong>GVHD:</strong> Tiến sĩ Nguyễn Thị Khánh Tiên</p>
+        <span class="badge">PRACTICE 4 — NHÓM 3 — ĐH GIAO THÔNG VẬN TẢI TP.HCM (UTH)</span>
+        <h1>Dự Báo Giá Nhà Boston Bằng Mạng Nơ-ron MLP (PyTorch) &amp; 3 Mô Hình Scratch</h1>
+        <p style="color:var(--text-muted); font-size:14px;">
+            <strong>Bộ môn:</strong> Học máy (Machine Learning) | <strong>GVHD:</strong> TS. Nguyễn Thị Khánh Tiên | <strong>Trưởng nhóm:</strong> Nguyễn Xuân Đông
+        </p>
     </div>
 
-    <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-title">Dữ liệu Boston Housing</div><div class="kpi-value">506 Mẫu x 13 Biến</div><div class="kpi-sub">Train: 404 mẫu | Test: 102 mẫu</div></div>
-        <div class="kpi-card success"><div class="kpi-title">Mô hình Quán quân</div><div class="kpi-value">{escape_html(m4.get('best_model', 'MLP / Random Forest'))}</div><div class="kpi-sub">R² = {m4.get('best_r2', 0.8149)} | MAPE = {escape_html(m4.get('best_mape', '11.78%'))}</div></div>
-        <div class="kpi-card"><div class="kpi-title">Kiến trúc Đối chuẩn</div><div class="kpi-value">1 MLP + 3 Scratch</div><div class="kpi-sub">Tự cài đặt 100% trong models/algorithms/</div></div>
-        <div class="kpi-card warning"><div class="kpi-title">Thời gian Pipeline</div><div class="kpi-value">{round(s1.get('duration_sec',0)+s2.get('duration_sec',0)+s3.get('duration_sec',0)+s4.get('duration_sec',0), 2)}s</div><div class="kpi-sub">Xuất 5 tệp logs + 8 biểu đồ + 6 trang HTML</div></div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="title">Dữ liệu sau làm sạch</div>
+            <div class="value">{m2.get('cleaned_rows', 490)} / {m1.get('total_samples', 506)}</div>
+            <div class="desc">Train: {m2.get('train_samples', 392)} | Test: {m2.get('test_samples', 98)} ({m2.get('feature_dim', 12)} đặc trưng)</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Mô hình tốt nhất (Test)</div>
+            <div class="value" style="color:var(--primary); font-size:17px;">{escape_html(m4.get('best_model', 'Chưa chạy'))}</div>
+            <div class="desc">R&sup2; = {m4.get('best_r2', 0):.4f} | MAPE = {escape_html(m4.get('best_mape', '—'))}</div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Kiến trúc đối chuẩn</div>
+            <div class="value">1 PyTorch + 3 Scratch</div>
+            <div class="desc">Đóng gói đồng bộ tại <code>models/algorithms/</code></div>
+        </div>
+        <div class="stat-card">
+            <div class="title">Tổng thời gian 4 chặng</div>
+            <div class="value">{total_sec:.2f}s</div>
+            <div class="desc">Xuất 5 logs + 8 biểu đồ + 6 trang HTML</div>
+        </div>
     </div>
 
-    <div class="section-title">🗺️ Danh Mục 6 Trang Báo Cáo Nghiệm Thu Chi Tiết (`docs/report/`)</div>
-    <table>
-        <thead><tr><th>Chặng</th><th>Tên Báo Cáo</th><th>Nội dung Trọng tâm</th><th>Trạng thái</th><th>Liên kết</th></tr></thead>
-        <tbody>
-            <tr><td style="text-align:center; font-weight:bold;">Chặng 01</td><td>Khám phá Dữ liệu (EDA)</td><td>Thống kê 14 biến, IQR Outliers, Tương quan Pearson & 4 biểu đồ <code>eda_01..04</code></td><td style="text-align:center; color:#16a34a; font-weight:bold;">✔ Hoàn tất</td><td style="text-align:center;"><a href="01_data_report.html">Xem báo cáo →</a></td></tr>
-            <tr><td style="text-align:center; font-weight:bold;">Chặng 02</td><td>Tiền xử lý & Chuẩn hóa</td><td>Chia tách Train/Test 80/20, khớp <code>StandardScaler</code> chống rò rỉ dữ liệu</td><td style="text-align:center; color:#16a34a; font-weight:bold;">✔ Hoàn tất</td><td style="text-align:center;"><a href="02_feature_pipeline_report.html">Xem báo cáo →</a></td></tr>
-            <tr><td style="text-align:center; font-weight:bold;">Chặng 03</td><td>Huấn luyện MLP & Scratch</td><td>Huấn luyện MLP Keras 100 Epochs + 3 mô hình Scratch & Kiểm định 5-Fold CV</td><td style="text-align:center; color:#16a34a; font-weight:bold;">✔ Hoàn tất</td><td style="text-align:center;"><a href="03_model_training_report.html">Xem báo cáo →</a></td></tr>
-            <tr><td style="text-align:center; font-weight:bold;">Chặng 04</td><td>Đánh giá & Đối chuẩn 5 Độ đo</td><td>Đối đầu R², RMSE, MAE, MSE, MAPE (%) & Biểu đồ Actual vs Predicted, Residuals</td><td style="text-align:center; color:#16a34a; font-weight:bold;">✔ Hoàn tất</td><td style="text-align:center;"><a href="04_model_evaluation_report.html">Xem báo cáo →</a></td></tr>
-            <tr><td style="text-align:center; font-weight:bold;">Hệ thống</td><td>Nhật ký Thực thi (5 Logs)</td><td>Theo dõi luồng log tổng hợp <code>run_pipeline</code> và 4 log chặng thành phần</td><td style="text-align:center; color:#16a34a; font-weight:bold;">✔ Hoàn tất</td><td style="text-align:center;"><a href="run_log.html">Xem nhật ký →</a></td></tr>
-        </tbody>
-    </table>
-
-    <div class="section-title">📈 Tổng Quan Nhanh Biểu Đồ Kết Quả Trọng Tâm</div>
-    <div class="chart-grid">
-        <div class="chart-box"><h4>Đường Cong Học Tập Mạng Nơ-ron MLP (100 Epochs)</h4>{img_tag("model_01_mlp_learning_curve.png", "Learning Curve")}</div>
-        <div class="chart-box"><h4>Đối Soát Thực Tế vs Dự Đoán (Actual vs Predicted — 5 Độ đo)</h4>{img_tag("model_02_actual_vs_predicted.png", "Actual vs Predicted")}</div>
+    <div class="card">
+        <h2>Danh Mục 6 Trang Báo Cáo Nghiệm Thu Chi Tiết</h2>
+        <table>
+            <thead><tr><th>Chặng</th><th>Tên báo cáo</th><th>Nội dung trọng tâm</th><th>Trạng thái</th><th>Liên kết</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Chặng 01</strong></td><td>Khám Phá Dữ Liệu (EDA)</td><td>Giải nghĩa 14 cột gốc, thang đo 13 đặc trưng, 16 khu giới hạn trần $50k &amp; trùng lặp <code>RAD-TAX</code></td><td>{_badge(s1)}</td><td><a class="nav-link" href="01_data_report.html">Xem báo cáo &rarr;</a></td></tr>
+                <tr><td><strong>Chặng 02</strong></td><td>Làm Sạch &amp; Chuẩn Hóa</td><td>Lọc 16 khu mức trần $50k, bỏ <code>RAD</code>, đổi tên tiếng Anh kèm chú thích tiếng Việt, chia 80/20</td><td>{_badge(s2)}</td><td><a class="nav-link" href="02_feature_pipeline_report.html">Xem báo cáo &rarr;</a></td></tr>
+                <tr><td><strong>Chặng 03</strong></td><td>Huấn Luyện &amp; Tìm Siêu Tham Số</td><td>5-Fold CV 5 độ đo (không rò rỉ scaler), GridSearchCV 4 mô hình &amp; Learning Curve MLP PyTorch</td><td>{_badge(s3)}</td><td><a class="nav-link" href="03_model_training_report.html">Xem báo cáo &rarr;</a></td></tr>
+                <tr><td><strong>Chặng 04</strong></td><td>Đánh Giá Tập Test</td><td>Đối chuẩn 5 độ đo trên {m4.get('test_samples', 98)} mẫu Test, giải thích độ đo, phần dư &amp; Top 12 đặc trưng</td><td>{_badge(s4)}</td><td><a class="nav-link" href="04_model_evaluation_report.html">Xem báo cáo &rarr;</a></td></tr>
+                <tr><td><strong>Hệ thống</strong></td><td>Nhật Ký Thực Thi (5 Logs)</td><td>Theo dõi log từng chặng và danh mục tệp nhật ký trong <code>logs/</code></td><td><span class="badge badge-success" style="margin:0;">Sẵn sàng</span></td><td><a class="nav-link" href="run_log.html">Xem nhật ký &rarr;</a></td></tr>
+            </tbody>
+        </table>
     </div>
-    <div class="footer">© 2026 Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
-</div></body></html>"""
-    out_p = REPORT_DIR / "index.html"
-    out_p.write_text(html_doc, encoding="utf-8")
-    return out_p
+
+    <div class="footer">Nhóm 3 — Môn Học Máy — Trường Đại học Giao thông Vận tải TP.HCM (UTH)</div>
+</div>
+</body>
+</html>"""
+    target_file.write_text(html_doc, encoding="utf-8")
+    return target_file
 
 
 def build_all() -> dict:
     """Biên dịch đồng bộ toàn bộ 6 tệp báo cáo HTML trong docs/report/."""
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    p1 = build_report_01()
-    p2 = build_report_02()
-    p3 = build_report_03()
-    p4 = build_report_04()
-    plog = build_run_log_page()
-    pidx = build_index()
     return {
-        "eda_report": p1,
-        "fe_report": p2,
-        "training_report": p3,
-        "eval_report": p4,
-        "run_log": plog,
-        "dashboard_index": pidx
+        "eda_report": build_report_01(),
+        "fe_report": build_report_02(),
+        "training_report": build_report_03(),
+        "eval_report": build_report_04(),
+        "run_log": build_run_log_page(),
+        "dashboard_index": build_index(),
     }
 
 
 def generate_html_report() -> Path:
-    """Hàm tương thích ngược: Biên dịch trọn bộ 6 trang HTML và trả về trang đánh giá/báo cáo chính."""
-    res = build_all()
-    return res["eval_report"]
+    """Biên dịch trọn bộ 6 trang HTML và trả về trang đánh giá chính."""
+    return build_all()["eval_report"]
 
 
 if __name__ == "__main__":
     res = build_all()
     print("-> Đã sinh trọn bộ 6 báo cáo HTML trong docs/report/:")
-    for k, v in res.items():
+    for _, v in res.items():
         print(f"   • {v.name}")

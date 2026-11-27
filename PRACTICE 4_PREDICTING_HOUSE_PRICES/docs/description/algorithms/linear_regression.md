@@ -1,32 +1,24 @@
-# Linear Regression (Hồi quy Tuyến tính Cổ điển — Scratch Nhóm 3)
+# Linear Regression (Hồi quy Tuyến tính — Scratch NumPy)
 
-### 1. Mục tiêu
-* Giải quyết bài toán **hồi quy tuyến tính đa biến (Multiple Linear Regression)**: Dự đoán giá nhà liên tục $y \in \mathbb{R}$ thông qua tổ hợp tuyến tính của 13 đặc trưng đầu vào.
-* Đóng vai trò là mô hình cơ sở (Baseline) chuẩn mực để định lượng mức độ cải thiện của mạng nơ-ron đa tầng (MLP) và các mô hình phi tuyến dựa trên cây.
+## 1. Mục tiêu
+- Giải bài toán hồi quy tuyến tính đa biến: dự đoán giá nhà `house_price_k_usd` bằng tổ hợp tuyến tính của 12 đặc trưng đầu vào đã chuẩn hóa.
+- Đóng vai trò mô hình cơ sở (Baseline) tại `models/algorithms/linear_regression.py` (`LinearRegressionScratch`, kế thừa `BaseEstimator, RegressorMixin`) để kiểm chứng mức cải thiện của các mô hình phi tuyến.
 
-### 2. Input / Output & Tham số
-* **Đầu vào (Input):** Vector đặc trưng 13 chiều đã chuẩn hóa $x = (x_1, x_2, \dots, x_{13}) \in \mathbb{R}^{13}$.
-* **Đầu ra (Output):** Giá trị dự đoán liên tục:
-  $$\hat{y} = w_1 x_1 + w_2 x_2 + \dots + w_{13} x_{13} + b = x^T w + b$$
-* **Tham số mô hình học:** Vector trọng số $w \in \mathbb{R}^{13}$ và hệ số chặn (intercept / bias) $b \in \mathbb{R}$.
+## 2. Đầu vào, đầu ra & 1 tham số khởi tạo (`__init__`)
+- **Đầu vào:** Ma trận đặc trưng 12 chiều đã chuẩn hóa ($X \in \mathbb{R}^{N \times 12}$).
+- **Đầu ra:** Giá nhà dự đoán liên tục $\hat{y} = Xw + b$ (đơn vị `$1,000 USD`), trong đó $w \in \mathbb{R}^{12}$ là vector trọng số (`coef_`) và $b \in \mathbb{R}$ là hệ số chặn (`intercept_`).
+- **Tham số khởi tạo khớp 1–1 với code:**
+  - `l2` (mặc định `1e-4`): hệ số điều chuẩn Ridge $L_2$ giúp ma trận luôn khả nghịch và hạn chế quá khớp khi các đặc trưng còn tương quan với nhau (sau GridSearchCV chọn tối ưu `l2 = 10.0`).
 
-### 3. Evaluation Metrics / Criteria (Tiêu chí & Độ đo)
-* **Hàm mục tiêu tối ưu (Objective Function):** Tối thiểu hóa tổng bình phương sai số có điều chuẩn Ridge $L_2$ ổn định số học:
-  $$J(\theta) = \frac{1}{N} \|X_b \theta - y\|_2^2 + \lambda \|\theta_{1:}\|^2_2$$
-* **Bộ 5 độ đo đánh giá:** $R^2$ Score, MSE, RMSE, MAE, MAPE (%).
+## 3. Hàm mục tiêu tối ưu
+- Tối thiểu hóa sai số bình phương trung bình kèm phạt Ridge $L_2$ (không phạt hệ số chặn $b$):
+  $$J(\theta) = \|X_b \theta - y\|_2^2 + \lambda \|\theta_{1:}\|_2^2$$
 
-### 4. How it works (Nguyên lý vận hành từng bước)
+## 4. Nguyên lý hoạt động từng bước
+1. **Ghép cột hệ số chặn:** Thêm cột toàn số `1` vào đầu ma trận $X$ để tạo ma trận thiết kế $X_b = [\mathbf{1}, X] \in \mathbb{R}^{N \times 13}$.
+2. **Tạo ma trận điều chuẩn:** Khởi tạo ma trận đường chéo $\lambda I'$ với phần tử góc trên trái bằng `0` để không phạt `intercept_`.
+3. **Giải nghiệm đóng (Normal Equation):** Giải hệ tuyến tính $(X_b^T X_b + \lambda I') \theta = X_b^T y$ bằng `np.linalg.solve` (dự phòng `np.linalg.lstsq` nếu ma trận suy biến), tách $\theta_0$ làm `intercept_` và $\theta_{1:}$ làm `coef_`.
+4. **Dự đoán:** Tính trực tiếp $\hat{y} = X \cdot w + b$ chỉ với một phép nhân ma trận.
 
-1. **Mở rộng ma trận thiết kế (Bias Augmentation):**
-   * Ghép thêm cột toàn số $1$ vào đầu ma trận đặc trưng $X \in \mathbb{R}^{N \times 13}$ để tạo ma trận thiết kế $X_b = [\mathbf{1}, X] \in \mathbb{R}^{N \times 14}$.
-2. **Giải nghiệm đóng (Closed-form Normal Equation) hoặc Hạ độ dốc (Gradient Descent):**
-   * *Phương pháp Nghiệm đóng (Normal Equation với điều chuẩn $L_2$):* Tính trực tiếp vector tham số tối ưu toàn cục trong một bước đại số tuyến tính:
-     $$\theta^* = (X_b^T X_b + \lambda I')^{-1} X_b^T y$$
-     *(trong đó $I'$ là ma trận đơn vị có phần tử đầu tiên $I'_{0,0} = 0$ để không phạt hệ số chặn $b$).*
-   * *Phương pháp Gradient Descent:* Cập nhật lặp $\theta \leftarrow \theta - \alpha \nabla_\theta J(\theta)$.
-3. **Suy luận (Prediction):**
-   * Với bất động sản mới $x_{\text{new}}$, giá nhà dự đoán được tính tức thời qua phép nhân vô hướng: $\hat{y} = x_{\text{new}}^T w + b$.
-
-### 5. Dữ liệu sử dụng & Yêu cầu tiền xử lý
-* **Dạng dữ liệu:** Dữ liệu dạng bảng số liên tục (tabular numerical features).
-* **Yêu cầu tiền xử lý:** Cần chuẩn hóa đặc trưng bằng `StandardScaler` để các trọng số $w_j$ phản ánh trực tiếp tầm quan trọng tương đối của từng thuộc tính đối với giá nhà Boston.
+## 5. Yêu cầu tiền xử lý
+- Nên chuẩn hóa `StandardScaler` để các trọng số có cùng thang đo và điều chuẩn `l2` tác động công bằng lên cả 12 đặc trưng.
