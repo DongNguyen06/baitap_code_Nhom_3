@@ -31,8 +31,6 @@ Monorepo này được thiết kế để chứa tất cả các dự án trong 
 | **Practice 2** | **Predicting Product Sales**<br>*(Dự đoán doanh số bán hàng)* | [`PRACTICE 2_PREDICTING_PRODUCT_SALES/`](./PRACTICE%202_PREDICTING_PRODUCT_SALES/) | [Xem Docs](./PRACTICE%202_PREDICTING_PRODUCT_SALES/docs/) | ✅ **Đã hoàn thành** |
 | **Practice 3** | **Clustering Retail Customers**<br>*(Phân cụm khách hàng bán lẻ)* | [`PRACTICE 3_CLUSTERING_RETAIL_CUSTOMERS/`](./PRACTICE%203_CLUSTERING_RETAIL_CUSTOMERS/) | [Xem Docs](./PRACTICE%203_CLUSTERING_RETAIL_CUSTOMERS/docs/) | ✅ **Đã hoàn thành** |
 | **Practice 4** | **Predicting House Prices**<br>*(Dự báo giá nhà bằng mạng MLP)* | [`PRACTICE 4_PREDICTING_HOUSE_PRICES/`](./PRACTICE%204_PREDICTING_HOUSE_PRICES/) | [Xem Docs](./PRACTICE%204_PREDICTING_HOUSE_PRICES/docs/) | ✅ **Đã hoàn thành** |
-| **Final Project**| **Đồ án cuối kỳ môn Học máy** | `FINAL_PROJECT/` | *Chờ cập nhật* | ⏳ Kế hoạch cuối kỳ |
-
 ---
 
 ## 💻 3. CÀI ĐẶT MÔI TRƯỜNG CHUNG
