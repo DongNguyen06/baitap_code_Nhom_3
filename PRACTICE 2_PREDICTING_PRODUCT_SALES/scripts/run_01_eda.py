@@ -254,6 +254,13 @@ def main(raw_csv_path: str = None, extra_handler=None, logger=None) -> dict:
         })
 
     kept_cols_cnt = sum(1 for r in column_audit if r["decision"].startswith("Giữ"))
+    state_df = bivariate_res.get("ship_state_stats", pd.DataFrame())
+    top10_state_share_pct = (
+        round(float(state_df["cum_share_pct"].iloc[min(9, len(state_df) - 1)]), 2)
+        if len(state_df) > 0 and "cum_share_pct" in state_df.columns
+        else 0.0
+    )
+    states_under_1pct_count = int((state_df["share_pct"] < 1.0).sum()) if len(state_df) > 0 else 0
     total_duration = round(time.time() - t_start, 2)
 
     stage_data = {
@@ -289,6 +296,8 @@ def main(raw_csv_path: str = None, extra_handler=None, logger=None) -> dict:
             "amount_outliers_ratio": round(iqr_outliers["outlier_pct"], 2),
             "n_raw_states": n_raw_states,
             "n_clean_states": n_clean_states,
+            "top10_state_share_pct": top10_state_share_pct,
+            "states_under_1pct_count": states_under_1pct_count,
             "fulfilment_service_match_pct": fulfilment_service_match_pct,
             "fulfilled_by_merchant_match_pct": fulfilled_by_merchant_match_pct,
             "corr_qty_amount": corr_qty_amount,
@@ -314,7 +323,7 @@ def main(raw_csv_path: str = None, extra_handler=None, logger=None) -> dict:
             "categorical_overview": categorical_overview,
             "category_stats": bivariate_res.get("category_stats", pd.DataFrame()).head(10).to_dict(orient="records"),
             "fulfilment_stats": bivariate_res.get("fulfilment_stats", pd.DataFrame()).to_dict(orient="records"),
-            "state_stats": bivariate_res.get("ship_state_stats", pd.DataFrame()).head(10).to_dict(orient="records"),
+            "state_stats": state_df.to_dict(orient="records"),
             "eta_squared": bivariate_res.get("eta_squared", {}),
         },
         "figures": [

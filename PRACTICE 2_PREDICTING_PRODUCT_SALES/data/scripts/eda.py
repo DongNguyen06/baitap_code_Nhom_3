@@ -86,11 +86,14 @@ detect_sales_outliers_iqr = detect_iqr_outliers
 
 
 def _build_group_series(data: pd.DataFrame, col: str) -> pd.Series:
-    """Lấy chuỗi phân nhóm thuần dữ liệu gốc (chỉ gắn nhãn hiển thị '(Trống)' hoặc có/trống mã KM để đọc)."""
+    """Lấy chuỗi phân nhóm thuần dữ liệu gốc (chỉ gắn nhãn hiển thị '(Trống)' hoặc gom hoa/thường bang để đọc)."""
     if col == "promotion-ids":
         return np.where(data[col].notna(), "Có mã khuyến mãi", "Không có mã (Trống)")
     if pd.api.types.is_bool_dtype(data[col]):
         return data[col].map({True: "True (B2B)", False: "False (Khách lẻ)"})
+    if col == "ship-state":
+        s = data[col].astype("string").str.strip().str.upper()
+        return s.fillna("(Trống)").astype(str)
     return data[col].fillna("(Trống)").astype(str)
 
 
@@ -98,7 +101,7 @@ def get_bivariate_analysis(
     df: pd.DataFrame,
     target: str = "Amount",
     cat_cols: Optional[List[str]] = None,
-    top_n_states: int = 10,
+    top_n_states: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Phân tích quan hệ hai biến trên dữ liệu gốc (Amount không trống) cho toàn bộ 8 cột phân loại gốc:
@@ -138,13 +141,17 @@ def get_bivariate_analysis(
         grp = data.groupby(group_key, dropna=False)[target]
 
         table = grp.agg(count="count", mean="mean", median="median", std="std", total="sum").reset_index()
-        total_sum = float(table["total"].sum()) or 1.0
-        table["share_pct"] = (table["total"] / total_sum * 100).round(2)
-        stat_cols = ["mean", "median", "std", "total"]
-        table[stat_cols] = table[stat_cols].round(2)
         table = table.sort_values("total", ascending=False).reset_index(drop=True)
         if col == "ship-state":
-            table = table[table[col] != "(Trống)"].head(top_n_states).reset_index(drop=True)
+            table = table[table[col] != "(Trống)"].reset_index(drop=True)
+        total_sum = float(table["total"].sum()) or 1.0
+        table["share_pct"] = (table["total"] / total_sum * 100).round(2)
+        table["cum_share_pct"] = (table["total"].cumsum() / total_sum * 100).round(2)
+        table["std"] = table["std"].fillna(0.0)
+        stat_cols = ["mean", "median", "std", "total"]
+        table[stat_cols] = table[stat_cols].round(2)
+        if col == "ship-state" and top_n_states is not None:
+            table = table.head(top_n_states).reset_index(drop=True)
 
         stat_key = f"{col.lower().replace('-', '_').replace(' ', '_')}_stats"
         result[stat_key] = table
@@ -207,49 +214,15 @@ def plot_amount_distribution(df: pd.DataFrame, save_path=None) -> Any:
 
 def plot_bivariate_category_fulfilment(df: pd.DataFrame, save_path=None) -> Any:
     """
-    Trực quan hóa đầy đủ quan hệ các cột phân loại gốc với doanh số đơn (Amount):
-    - Trái: Doanh số trung bình (Mean INR) theo 9 ngành hàng (Category).
-    - Phải: Xếp hạng mức độ phân tách giá trị đơn (η²) của toàn bộ 8 cột phân loại gốc.
+    Trực quan hóa 1 biểu đồ duy nhất: xếp hạng mức độ phân tách giá trị đơn (η² %)
+    của toàn bộ 8 cột phân loại ứng viên gốc trên Amount chưa biến đổi.
     """
     res = get_bivariate_analysis(df, target="Amount")
-    cat_df = res.get("category_stats", pd.DataFrame()).sort_values("mean", ascending=True)
     eta_dict = res.get("eta_squared", {})
 
-    y_overall_mean = float(pd.to_numeric(df["Amount"], errors="coerce").dropna().mean())
-
-    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.2))
-
-    # Panel trái: Doanh số trung bình theo 9 ngành hàng
-    bars_cat = axes[0].barh(cat_df["Category"], cat_df["mean"], color="#2563eb", height=0.65)
-    axes[0].axvline(
-        y_overall_mean,
-        color="#dc2626",
-        linestyle="--",
-        linewidth=1.5,
-        label=f"TB toàn tập: {y_overall_mean:.1f} INR",
-    )
-    axes[0].set_title("Doanh Số Trung Bình Mỗi Đơn Theo 9 Ngành Hàng (Category)", fontsize=11.5, fontweight="bold")
-    axes[0].set_xlabel("Doanh số trung bình (INR)")
-    axes[0].set_xlim(0, float(cat_df["mean"].max()) * 1.18)
-    axes[0].grid(True, axis="x", linestyle="--", alpha=0.4)
-    axes[0].legend(loc="lower right", frameon=True)
-    for bar in bars_cat:
-        w = bar.get_width()
-        axes[0].annotate(
-            f"{w:.1f}",
-            (w, bar.get_y() + bar.get_height() / 2),
-            xytext=(5, 0),
-            textcoords="offset points",
-            ha="left",
-            va="center",
-            fontsize=9,
-            fontweight="bold",
-        )
-
-    # Panel phải: Xếp hạng mức phân tách giá trị đơn (η²) của cả 8 cột phân loại gốc
     label_map = {
         "Category": "Category",
-        "promotion-ids": "promotion-ids\n(có/trống)",
+        "promotion-ids": "promotion-ids (có/trống)",
         "ship-state": "ship-state",
         "Size": "Size",
         "ship-service-level": "ship-service-level",
@@ -262,21 +235,22 @@ def plot_bivariate_category_fulfilment(df: pd.DataFrame, save_path=None) -> Any:
     eta_vals = [v * 100.0 for _, v in eta_items]  # Đổi sang % phương sai giải thích cho trực quan
     eta_colors = ["#059669" if v >= 0.5 else "#94a3b8" for v in eta_vals]
 
-    bars_eta = axes[1].barh(eta_labels, eta_vals, color=eta_colors, height=0.65)
-    axes[1].set_title("Mức Phân Tách Doanh Số Đơn (η² %) Của Cả 8 Cột Phân Loại Gốc", fontsize=11.5, fontweight="bold")
-    axes[1].set_xlabel("Tỷ lệ phương sai Amount giải thích được — η² (%)")
-    axes[1].set_xlim(0, max(eta_vals) * 1.24 if eta_vals else 1.0)
-    axes[1].grid(True, axis="x", linestyle="--", alpha=0.4)
+    fig, ax = plt.subplots(figsize=(10.5, 4.8))
+    bars_eta = ax.barh(eta_labels, eta_vals, color=eta_colors, height=0.62)
+    ax.set_title("Mức Phân Tách Doanh Số Đơn (η² %) Của Toàn Bộ 8 Cột Phân Loại Gốc", fontsize=12, fontweight="bold")
+    ax.set_xlabel("Tỷ lệ phương sai Amount giải thích được — η² (%)", fontsize=10.5)
+    ax.set_xlim(0, max(eta_vals) * 1.18 if eta_vals else 1.0)
+    ax.grid(True, axis="x", linestyle="--", alpha=0.4)
     for bar in bars_eta:
         w = bar.get_width()
-        axes[1].annotate(
+        ax.annotate(
             f"{w:.2f}%",
             (w, bar.get_y() + bar.get_height() / 2),
-            xytext=(5, 0),
+            xytext=(6, 0),
             textcoords="offset points",
             ha="left",
             va="center",
-            fontsize=9,
+            fontsize=9.5,
             fontweight="bold",
         )
 
@@ -397,34 +371,50 @@ def plot_temporal_sales_trend(df: pd.DataFrame, save_path=None) -> Any:
 
 
 def plot_geographic_sales_distribution(df: pd.DataFrame, save_path=None) -> Any:
-    """Biểu đồ phân bổ tổng doanh thu theo Top 10 bang nhận hàng (ship-state gốc)."""
+    """Biểu đồ cột đơn giản Top 10 bang doanh thu cao nhất (trên toàn bộ 46 bang có doanh số)."""
     data = df.copy()
     data["Amount"] = pd.to_numeric(data["Amount"], errors="coerce")
     data = data.dropna(subset=["Amount", "ship-state"])
-    state_sales = data.groupby("ship-state")["Amount"].agg(["count", "sum"]).reset_index()
-    state_sales["total_m"] = state_sales["sum"] / 1e6
-    state_sales = state_sales.sort_values("total_m", ascending=False).head(10)
+    data["_state_clean"] = data["ship-state"].astype(str).str.strip().str.upper()
 
-    fig, ax = plt.subplots(figsize=(10, 5.2))
-    bars = ax.barh(state_sales["ship-state"][::-1], state_sales["total_m"][::-1], color="#3b82f6", height=0.65)
-    ax.set_title("Top 10 Bang Có Doanh Thu Cao Nhất (Cột ship-state Gốc)", fontsize=12.5, fontweight="bold")
-    ax.set_xlabel("Tổng Doanh Thu (Triệu INR)", fontsize=11)
-    ax.set_ylabel("Bang Nhận Hàng (ship-state)", fontsize=11)
-    ax.set_xlim(0, float(state_sales["total_m"].max()) * 1.16)
-    ax.grid(True, axis="x", linestyle="--", alpha=0.4)
+    all_states = data.groupby("_state_clean")["Amount"].agg(["count", "sum"]).reset_index()
+    all_states = all_states.sort_values("sum", ascending=False).reset_index(drop=True)
+    n_total_states = len(all_states)
+    grand_total = float(all_states["sum"].sum()) or 1.0
+    all_states["total_m"] = all_states["sum"] / 1e6
+    all_states["share_pct"] = all_states["sum"] / grand_total * 100.0
 
-    for bar in bars:
-        w = bar.get_width()
+    top10 = all_states.head(10).reset_index(drop=True)
+    top10_share = float(top10["share_pct"].sum()) if len(top10) else 0.0
+
+    fig, ax = plt.subplots(figsize=(11.2, 5.0))
+    x_pos = np.arange(len(top10))
+    bars = ax.bar(x_pos, top10["total_m"], color="#3b82f6", width=0.62, alpha=0.9)
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(top10["_state_clean"], rotation=25, ha="right", fontsize=9.5)
+    ax.set_ylabel("Tổng Doanh Thu (Triệu INR)", fontsize=10.5)
+    ax.set_ylim(0, float(top10["total_m"].max()) * 1.24)
+    ax.grid(True, axis="y", linestyle="--", alpha=0.35)
+
+    for bar, pct in zip(bars, top10["share_pct"]):
+        h = bar.get_height()
         ax.annotate(
-            f"{w:.1f}M",
-            (w, bar.get_y() + bar.get_height() / 2),
-            xytext=(5, 0),
+            f"{h:.2f}M\n({pct:.1f}%)",
+            (bar.get_x() + bar.get_width() / 2, h),
+            xytext=(0, 4),
             textcoords="offset points",
-            ha="left",
-            va="center",
-            fontsize=9.5,
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
             fontweight="bold",
+            color="#1e3a8a",
         )
+
+    ax.set_title(
+        f"Top 10 Bang Doanh Thu Cao Nhất — Chiếm {top10_share:.2f}% Tổng Doanh Thu (Trên {n_total_states} Bang)",
+        fontsize=12,
+        fontweight="bold",
+    )
 
     plt.tight_layout()
     if save_path:

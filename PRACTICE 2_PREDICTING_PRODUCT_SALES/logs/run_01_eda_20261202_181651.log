@@ -1,0 +1,16 @@
+18:16:51 | INFO  | ================================================================================
+18:16:51 | INFO  | BẮT ĐẦU CHẶNG 01: KHÁM PHÁ DỮ LIỆU THÔ (EDA THUẦN NGUYÊN BẢN — CHỈ ĐỌC 100%)
+18:16:51 | INFO  | ================================================================================
+18:16:51 | INFO  | Môi trường thực thi: Python 3.10.20 | OS: Windows 10 | NumPy 1.26.4 | Pandas 2.3.3 | Scikit-learn 1.7.1 | Random Seed = 42
+18:16:51 | INFO  | ▶ BẮT ĐẦU: Nạp dữ liệu thô từ Amazon Sale Report.csv
+18:16:52 | INFO  | ✔ XONG: Nạp dữ liệu thô từ Amazon Sale Report.csv (0.84s)
+18:16:52 | INFO  |   • Dữ liệu thô: 128,975 dòng x 24 cột.
+18:16:52 | INFO  | ▶ BẮT ĐẦU: Khảo sát cấu trúc 24 cột gốc, khuyết thiếu và độ trùng lặp giữa các cột
+18:16:52 | INFO  | ✔ XONG: Khảo sát cấu trúc 24 cột gốc, khuyết thiếu và độ trùng lặp giữa các cột (0.48s)
+18:16:52 | INFO  | ▶ BẮT ĐẦU: Thống kê đơn biến và quét ngoại lai IQR cho doanh số gốc Amount
+18:16:52 | INFO  | ✔ XONG: Thống kê đơn biến và quét ngoại lai IQR cho doanh số gốc Amount (0.02s)
+18:16:52 | INFO  | ▶ BẮT ĐẦU: Phân tích đầy đủ 8 cột phân loại gốc, thời gian và tương quan 3 biến số gốc
+18:16:53 | INFO  | ✔ XONG: Phân tích đầy đủ 8 cột phân loại gốc, thời gian và tương quan 3 biến số gốc (0.95s)
+18:16:53 | INFO  | ▶ BẮT ĐẦU: Vẽ và lưu 6 biểu đồ EDA thuần nguyên bản vào docs/images/
+18:16:58 | INFO  | ✔ XONG: Vẽ và lưu 6 biểu đồ EDA thuần nguyên bản vào docs/images/ (4.47s)
+18:16:58 | INFO  | HOÀN THÀNH CHẶNG 01 TRONG 6.98s.

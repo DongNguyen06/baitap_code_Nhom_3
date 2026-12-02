@@ -137,6 +137,14 @@ COMMON_STYLE = """
     th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
     th { background: #f1f5f9; font-weight: 600; color: #334155; }
     tr:hover { background: #f8fafc; }
+    .table-scroll {
+        max-height: 330px; overflow-y: auto; border: 1px solid var(--border-color);
+        border-radius: 8px; margin: 12px 0;
+    }
+    .table-scroll table { margin: 0; }
+    .table-scroll thead th { position: sticky; top: 0; z-index: 2; }
+    tr.top10-cutoff td { border-bottom: 2.5px solid var(--primary); }
+    tr.tail-state td { color: var(--text-muted); }
     .img-box {
         text-align: center; margin: 14px 0; background: #f8fafc;
         border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;
@@ -215,30 +223,29 @@ def build_report_01() -> Path:
         for r in cat_overview
     )
 
-    # Bảng Category & Top 10 Bang
-    cat_stats = t.get("category_stats", [])
-    cat_rows = "".join(
-        f"<tr><td><strong>{escape_html(r.get('Category'))}</strong></td><td>{r.get('count', 0):,}</td>"
-        f"<td>{r.get('mean', 0):.2f}</td><td>{r.get('median', 0):.2f}</td><td>{r.get('total', 0):,.2f}</td><td>{r.get('share_pct', 0):.2f}%</td></tr>"
-        for r in cat_stats
-    )
+    # Bảng toàn bộ 46 bang sạch (có thứ hạng & tỷ trọng để minh chứng điểm cắt Top 10)
     state_stats = t.get("state_stats", [])
-    state_rows = "".join(
-        f"<tr><td><strong>{escape_html(r.get('ship-state'))}</strong></td><td>{r.get('count', 0):,}</td>"
-        f"<td>{r.get('mean', 0):.2f}</td><td>{r.get('total', 0):,.2f}</td><td>{r.get('share_pct', 0):.2f}%</td></tr>"
-        for r in state_stats
-    )
-
-    # Trích số động từ bảng để phần lời văn khớp 100%
-    top_cat_1 = cat_stats[0] if len(cat_stats) > 0 else {"Category": "Set", "mean": 0, "share_pct": 0}
-    top_cat_2 = cat_stats[1] if len(cat_stats) > 1 else {"Category": "kurta", "mean": 0, "share_pct": 0}
-    top_2_share = round(float(top_cat_1.get("share_pct", 0)) + float(top_cat_2.get("share_pct", 0)), 2)
+    state_rows = ""
+    for rank_idx, r in enumerate(state_stats, start=1):
+        row_cls = ' class="top10-cutoff"' if rank_idx == 10 else (' class="tail-state"' if rank_idx > 10 else "")
+        state_name = f"<strong>{escape_html(r.get('ship-state'))}</strong>" if rank_idx <= 10 else escape_html(r.get("ship-state"))
+        state_rows += (
+            f"<tr{row_cls}><td>{rank_idx}</td><td>{state_name}</td><td>{r.get('count', 0):,}</td>"
+            f"<td>{r.get('mean', 0):.2f}</td><td>{r.get('total', 0):,.2f}</td>"
+            f"<td><strong>{r.get('share_pct', 0):.2f}%</strong></td></tr>"
+        )
 
     top3_states_txt = ", ".join(
         f"<strong>{escape_html(r.get('ship-state'))}</strong> ({r.get('total', 0) / 1e6:.2f} triệu INR)"
         for r in state_stats[:3]
     )
-    top10_share = round(sum(float(r.get("share_pct", 0)) for r in state_stats[:10]), 2)
+    top10_share = float(m.get("top10_state_share_pct", 0.0))
+    if top10_share == 0.0 and len(state_stats) >= 10:
+        top10_share = float(state_stats[9].get("cum_share_pct", round(sum(float(r.get("share_pct", 0)) for r in state_stats[:10]), 2)))
+    n_states_total = len(state_stats) or int(m.get("n_clean_states", 47))
+    n_tail_states = max(0, n_states_total - 10)
+    tail_share = round(100.0 - top10_share, 2)
+    n_under_1pct = int(m.get("states_under_1pct_count", sum(1 for r in state_stats if float(r.get("share_pct", 0)) < 1.0)))
 
     html_content = f"""<!DOCTYPE html>
 <html lang="vi">
@@ -337,23 +344,18 @@ def build_report_01() -> Path:
     <!-- MỤC 3: KHẢO SÁT ĐẦY ĐỦ 8 CỘT PHÂN LOẠI GỐC -->
     <div class="card">
         <h2>3. Khảo Sát Đầy Đủ Toàn Bộ 8 Cột Phân Loại Gốc Với Doanh Số (Amount)</h2>
-        <p style="font-size:13.8px; margin-bottom:8px;">Để không bỏ sót hay kết luận cảm tính, hệ thống đo mức độ phân tách giá trị đơn hàng (<strong>hệ số giải thích phương sai &eta;&sup2;</strong> và so sánh doanh số trung bình) trên <strong>toàn bộ 8 cột phân loại ứng viên gốc</strong>:</p>
+        <p style="font-size:13.8px; margin-bottom:8px;">Vì 8 cột này đều ở dạng chữ/phân loại (không tính được tương quan Pearson), hệ thống đo <strong>hệ số giải thích phương sai &eta;&sup2;</strong> trực tiếp trên <code>Amount</code> gốc để xếp hạng mức đóng góp của từng cột:</p>
         <div class="img-box">
-            {get_image_tag("eda_02_bivariate_category_fulfilment.png", "Doanh số trung bình theo ngành hàng và mức phân tách của 8 cột phân loại gốc")}
-            <div class="img-caption">Hình 3: Doanh số trung bình mỗi đơn theo 9 ngành hàng (trái) và tỷ lệ phân tách giá trị đơn &eta;&sup2; của cả 8 cột phân loại gốc (phải).</div>
+            {get_image_tag("eda_02_bivariate_category_fulfilment.png", "Xếp hạng mức phân tách giá trị đơn η² của 8 cột phân loại gốc")}
+            <div class="img-caption">Hình 3: Xếp hạng tỷ lệ giải thích phương sai doanh số đơn (&eta;&sup2; %) của toàn bộ 8 cột phân loại ứng viên gốc.</div>
         </div>
         <table>
             <thead><tr><th>Cột phân loại gốc</th><th>Số nhóm gốc</th><th>Hệ số &eta;&sup2;</th><th>Chênh lệch thực tế trên Amount gốc</th><th>Định hướng cho Chặng 2</th></tr></thead>
             <tbody>{cat_overview_rows}</tbody>
         </table>
-        <p style="font-size:13.5px; margin-top:12px;"><strong>Chi tiết 9 nhóm ngành hàng (<code>Category</code> — yếu tố mạnh nhất):</strong></p>
-        <table>
-            <thead><tr><th>Ngành hàng</th><th>Số đơn</th><th>TB (INR)</th><th>Trung vị (INR)</th><th>Tổng doanh thu (INR)</th><th>Tỷ trọng (%)</th></tr></thead>
-            <tbody>{cat_rows}</tbody>
-        </table>
         <ul>
-            <li><strong>Phát hiện chính:</strong> Hai ngành hàng <strong>{escape_html(top_cat_1.get('Category'))}</strong> (TB {top_cat_1.get('mean', 0):.1f} INR, {top_cat_1.get('share_pct', 0):.2f}%) và <strong>{escape_html(top_cat_2.get('Category'))}</strong> (TB {top_cat_2.get('mean', 0):.1f} INR, {top_cat_2.get('share_pct', 0):.2f}%) chiếm <strong>{top_2_share:.2f}%</strong> tổng doanh thu với mức giá trung bình chênh nhau gần gấp đôi. Các cột <code>promotion-ids</code> (có/trống), <code>ship-state</code>, <code>Size</code> và <code>B2B</code> đều cho thấy sự chênh lệch giá trị đơn có ý nghĩa. Ngược lại, <code>Fulfilment</code> (&eta;&sup2; &approx; 0), <code>ship-service-level</code> (trùng {m.get('fulfilment_service_match_pct', 0):.2f}% với <code>Fulfilment</code>) và <code>Courier Status</code> (trạng thái sau đặt hàng, &eta;&sup2; &approx; 0) gần như <strong>không phân biệt được giá trị đơn hàng</strong>.</li>
-            <li><strong>Định hướng Chặng 2:</strong> Chỉ giữ các cột phân loại có bằng chứng rõ ràng gồm <code>Category</code>, <code>Size</code>, <code>ship-state</code> (gom Top 10 + <code>Other</code>), <code>promotion-ids</code> (rút thành cờ 0/1) và <code>B2B</code> (đổi 0/1); <strong>loại bỏ</strong> <code>Fulfilment</code>, <code>ship-service-level</code> và <code>Courier Status</code> ở Chặng 2.</li>
+            <li><strong>Phát hiện chính:</strong> <code>Category</code> áp đảo tuyệt đối (<strong>&eta;&sup2; = 39.08%</strong>, chênh gần gấp đôi giữa <em>Set</em> và <em>kurta</em>); 4 cột <code>promotion-ids</code>, <code>ship-state</code>, <code>Size</code> và <code>B2B</code> có chênh lệch giá trị đơn rõ ràng. Ngược lại, <code>Fulfilment</code> (&eta;&sup2; = 0.00%), <code>ship-service-level</code> (trùng {m.get('fulfilment_service_match_pct', 0):.2f}% với <code>Fulfilment</code>) và <code>Courier Status</code> (trạng thái sau đặt đơn, &eta;&sup2; = 0.05%) gần như <strong>không phân biệt được giá trị đơn</strong>.</li>
+            <li><strong>Định hướng Chặng 2:</strong> Giữ <code>Category</code>, <code>Size</code>, <code>ship-state</code> (gom Top 10 + <code>Other</code>), rút <code>promotion-ids</code> &amp; <code>B2B</code> thành cờ 0/1; <strong>loại bỏ</strong> <code>Fulfilment</code>, <code>ship-service-level</code> và <code>Courier Status</code>.</li>
         </ul>
     </div>
 
@@ -371,17 +373,20 @@ def build_report_01() -> Path:
             <li><strong>Định hướng Chặng 2:</strong> Từ cột <code>Date</code>, <strong>chỉ tách đặc trưng tháng (<code>month</code>)</strong>; <strong>không tách</strong> thứ trong tuần hay cờ cuối tuần vì không tạo khác biệt giá trị đơn hàng.</li>
         </ul>
 
+        <p style="font-size:13.8px; margin-top:14px;"><strong>Phân bố doanh thu trên toàn bộ {n_states_total} bang (sau chuẩn hóa chữ hoa từ {m.get('n_raw_states', 69)} cách viết gốc — cuộn bảng để xem đủ 100%):</strong></p>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>Hạng</th><th>Bang nhận hàng</th><th>Số đơn</th><th>Doanh số TB (INR)</th><th>Tổng doanh thu (INR)</th><th>Tỷ trọng (%)</th></tr></thead>
+                <tbody>{state_rows}</tbody>
+            </table>
+        </div>
         <div class="img-box">
             {get_image_tag("eda_05_geographic_sales_distribution.png", "Top 10 bang có doanh thu cao nhất")}
-            <div class="img-caption">Hình 5: Top 10 bang đóng góp tổng doanh thu cao nhất trên cột ship-state gốc.</div>
+            <div class="img-caption">Hình 5: Top 10 bang doanh thu cao nhất (chiếm {top10_share:.2f}% tổng doanh thu trên toàn bộ {n_states_total} bang).</div>
         </div>
-        <table>
-            <thead><tr><th>Bang nhận hàng</th><th>Số đơn</th><th>Doanh số TB (INR)</th><th>Tổng doanh thu (INR)</th><th>Tỷ trọng (%)</th></tr></thead>
-            <tbody>{state_rows}</tbody>
-        </table>
         <ul>
-            <li><strong>Phát hiện chính:</strong> Cột <code>ship-state</code> gốc có <strong>{m.get('n_raw_states', 69)}</strong> cách viết hoa/thường khác nhau (quy về chữ hoa còn <strong>{m.get('n_clean_states', 47)}</strong> bang/vùng). Riêng 3 bang đầu gồm {top3_states_txt}; Top 10 bang đã chiếm <strong>{top10_share:.2f}%</strong> tổng doanh thu.</li>
-            <li><strong>Định hướng Chặng 2:</strong> Chuẩn hóa chữ hoa <code>ship-state</code>, giữ Top 10 bang lớn và gộp phần còn lại thành nhóm <code>'Other'</code>.</li>
+            <li><strong>Phát hiện chính:</strong> Dẫn đầu là {top3_states_txt}; riêng <strong>Top 10 bang đã chiếm {top10_share:.2f}%</strong> tổng doanh thu. Trong khi đó <strong>{n_tail_states} bang còn lại</strong> gộp hết chỉ đạt <strong>{tail_share:.2f}%</strong> (tới <strong>{n_under_1pct}/{n_states_total} bang</strong> mỗi bang &lt; 1%).</li>
+            <li><strong>Định hướng Chặng 2:</strong> Chuẩn hóa chữ hoa <code>ship-state</code>, giữ <strong>Top 10 bang lớn</strong> và gom {n_tail_states} bang nhỏ thành nhóm <code>'Other'</code> để tránh One-Hot sinh thêm hàng chục cột thưa.</li>
         </ul>
     </div>
 

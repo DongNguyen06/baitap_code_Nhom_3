@@ -1,9 +1,9 @@
 {
   "stage": "01",
   "status": "success",
-  "updated_at": "2026-11-27 10:29:32",
-  "duration_sec": 7.17,
-  "log_file": "run_01_eda_20261127_102925.log",
+  "updated_at": "2026-12-02 18:16:58",
+  "duration_sec": 6.98,
+  "log_file": "run_01_eda_20261202_181651.log",
   "metrics": {
     "raw_rows": 128975,
     "raw_cols": 24,
@@ -31,6 +31,8 @@
     "amount_outliers_ratio": 2.97,
     "n_raw_states": 69,
     "n_clean_states": 47,
+    "top10_state_share_pct": 78.72,
+    "states_under_1pct_count": 27,
     "fulfilment_service_match_pct": 99.16,
     "fulfilled_by_merchant_match_pct": 100.0,
     "corr_qty_amount": 0.0669,
@@ -317,8 +319,8 @@
       {
         "column": "ship-state",
         "nunique": "69",
-        "eta_squared": 0.0109,
-        "eta_pct": 1.09,
+        "eta_squared": 0.0106,
+        "eta_pct": 1.06,
         "highlight": "Có khác biệt vùng miền (Haryana/UP ~702–705 vs Tamil Nadu ~613 INR); 69 cách viết hoa/thường",
         "guidance": "Chuẩn hóa chữ hoa & gom Top 10 bang + 'Other'"
       },
@@ -371,7 +373,8 @@
         "median": 788.0,
         "std": 293.35,
         "total": 39204124.03,
-        "share_pct": 49.88
+        "share_pct": 49.88,
+        "cum_share_pct": 49.88
       },
       {
         "Category": "kurta",
@@ -380,7 +383,8 @@
         "median": 435.0,
         "std": 148.86,
         "total": 21299546.7,
-        "share_pct": 27.1
+        "share_pct": 27.1,
+        "cum_share_pct": 76.98
       },
       {
         "Category": "Western Dress",
@@ -389,7 +393,8 @@
         "median": 744.0,
         "std": 167.73,
         "total": 11216072.69,
-        "share_pct": 14.27
+        "share_pct": 14.27,
+        "cum_share_pct": 91.25
       },
       {
         "Category": "Top",
@@ -398,7 +403,8 @@
         "median": 519.05,
         "std": 149.06,
         "total": 5347792.3,
-        "share_pct": 6.8
+        "share_pct": 6.8,
+        "cum_share_pct": 98.06
       },
       {
         "Category": "Ethnic Dress",
@@ -407,7 +413,8 @@
         "median": 837.0,
         "std": 264.33,
         "total": 791217.66,
-        "share_pct": 1.01
+        "share_pct": 1.01,
+        "cum_share_pct": 99.07
       },
       {
         "Category": "Blouse",
@@ -416,7 +423,8 @@
         "median": 545.0,
         "std": 175.19,
         "total": 458408.18,
-        "share_pct": 0.58
+        "share_pct": 0.58,
+        "cum_share_pct": 99.65
       },
       {
         "Category": "Bottom",
@@ -425,7 +433,8 @@
         "median": 345.0,
         "std": 116.95,
         "total": 150667.98,
-        "share_pct": 0.19
+        "share_pct": 0.19,
+        "cum_share_pct": 99.84
       },
       {
         "Category": "Saree",
@@ -434,7 +443,8 @@
         "median": 791.0,
         "std": 202.92,
         "total": 123933.76,
-        "share_pct": 0.16
+        "share_pct": 0.16,
+        "cum_share_pct": 100.0
       },
       {
         "Category": "Dupatta",
@@ -443,7 +453,8 @@
         "median": 305.0,
         "std": 0.0,
         "total": 915.0,
-        "share_pct": 0.0
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
       }
     ],
     "fulfilment_stats": [
@@ -454,7 +465,8 @@
         "median": 599.0,
         "std": 281.76,
         "total": 54322151.0,
-        "share_pct": 69.12
+        "share_pct": 69.12,
+        "cum_share_pct": 69.12
       },
       {
         "Fulfilment": "Merchant",
@@ -463,7 +475,8 @@
         "median": 629.0,
         "std": 279.99,
         "total": 24270527.3,
-        "share_pct": 30.88
+        "share_pct": 30.88,
+        "cum_share_pct": 100.0
       }
     ],
     "state_stats": [
@@ -474,7 +487,8 @@
         "median": 597.0,
         "std": 272.25,
         "total": 13335534.14,
-        "share_pct": 16.97
+        "share_pct": 16.97,
+        "cum_share_pct": 16.97
       },
       {
         "ship-state": "KARNATAKA",
@@ -483,7 +497,8 @@
         "median": 600.95,
         "std": 272.89,
         "total": 10481114.37,
-        "share_pct": 13.34
+        "share_pct": 13.34,
+        "cum_share_pct": 30.31
       },
       {
         "ship-state": "TELANGANA",
@@ -492,7 +507,8 @@
         "median": 612.0,
         "std": 278.8,
         "total": 6916615.65,
-        "share_pct": 8.8
+        "share_pct": 8.8,
+        "cum_share_pct": 39.11
       },
       {
         "ship-state": "UTTAR PRADESH",
@@ -501,7 +517,8 @@
         "median": 648.0,
         "std": 297.14,
         "total": 6816642.08,
-        "share_pct": 8.67
+        "share_pct": 8.68,
+        "cum_share_pct": 47.79
       },
       {
         "ship-state": "TAMIL NADU",
@@ -510,16 +527,18 @@
         "median": 534.0,
         "std": 263.92,
         "total": 6515650.11,
-        "share_pct": 8.29
+        "share_pct": 8.29,
+        "cum_share_pct": 56.08
       },
       {
         "ship-state": "DELHI",
-        "count": 6393,
-        "mean": 662.48,
+        "count": 6569,
+        "mean": 661.66,
         "median": 625.0,
-        "std": 283.72,
-        "total": 4235215.97,
-        "share_pct": 5.39
+        "std": 282.95,
+        "total": 4346412.46,
+        "share_pct": 5.53,
+        "cum_share_pct": 61.61
       },
       {
         "ship-state": "KERALA",
@@ -528,7 +547,8 @@
         "median": 597.0,
         "std": 251.89,
         "total": 3830227.58,
-        "share_pct": 4.87
+        "share_pct": 4.87,
+        "cum_share_pct": 66.49
       },
       {
         "ship-state": "WEST BENGAL",
@@ -537,7 +557,8 @@
         "median": 574.0,
         "std": 272.23,
         "total": 3507880.44,
-        "share_pct": 4.46
+        "share_pct": 4.46,
+        "cum_share_pct": 70.95
       },
       {
         "ship-state": "ANDHRA PRADESH",
@@ -546,7 +567,8 @@
         "median": 597.0,
         "std": 289.88,
         "total": 3219831.72,
-        "share_pct": 4.1
+        "share_pct": 4.1,
+        "cum_share_pct": 75.05
       },
       {
         "ship-state": "HARYANA",
@@ -555,13 +577,374 @@
         "median": 641.0,
         "std": 297.0,
         "total": 2882092.99,
-        "share_pct": 3.67
+        "share_pct": 3.67,
+        "cum_share_pct": 78.72
+      },
+      {
+        "ship-state": "GUJARAT",
+        "count": 4153,
+        "mean": 657.03,
+        "median": 625.0,
+        "std": 270.16,
+        "total": 2728651.82,
+        "share_pct": 3.47,
+        "cum_share_pct": 82.19
+      },
+      {
+        "ship-state": "RAJASTHAN",
+        "count": 2529,
+        "mean": 695.14,
+        "median": 650.0,
+        "std": 316.11,
+        "total": 1758001.16,
+        "share_pct": 2.24,
+        "cum_share_pct": 84.43
+      },
+      {
+        "ship-state": "MADHYA PRADESH",
+        "count": 2367,
+        "mean": 672.74,
+        "median": 635.0,
+        "std": 287.75,
+        "total": 1592382.98,
+        "share_pct": 2.03,
+        "cum_share_pct": 86.45
+      },
+      {
+        "ship-state": "BIHAR",
+        "count": 1963,
+        "mean": 721.15,
+        "median": 685.0,
+        "std": 311.81,
+        "total": 1415613.32,
+        "share_pct": 1.8,
+        "cum_share_pct": 88.26
+      },
+      {
+        "ship-state": "ODISHA",
+        "count": 1995,
+        "mean": 694.05,
+        "median": 653.0,
+        "std": 308.96,
+        "total": 1384635.39,
+        "share_pct": 1.76,
+        "cum_share_pct": 90.02
+      },
+      {
+        "ship-state": "PUNJAB",
+        "count": 1803,
+        "mean": 671.49,
+        "median": 599.0,
+        "std": 308.56,
+        "total": 1210699.84,
+        "share_pct": 1.54,
+        "cum_share_pct": 91.56
+      },
+      {
+        "ship-state": "ASSAM",
+        "count": 1548,
+        "mean": 657.71,
+        "median": 611.5,
+        "std": 284.12,
+        "total": 1018136.2,
+        "share_pct": 1.3,
+        "cum_share_pct": 92.86
+      },
+      {
+        "ship-state": "UTTARAKHAND",
+        "count": 1445,
+        "mean": 674.15,
+        "median": 627.0,
+        "std": 295.07,
+        "total": 974143.55,
+        "share_pct": 1.24,
+        "cum_share_pct": 94.1
+      },
+      {
+        "ship-state": "JHARKHAND",
+        "count": 1352,
+        "mean": 679.8,
+        "median": 635.0,
+        "std": 292.33,
+        "total": 919088.21,
+        "share_pct": 1.17,
+        "cum_share_pct": 95.26
+      },
+      {
+        "ship-state": "GOA",
+        "count": 1081,
+        "mean": 589.9,
+        "median": 533.0,
+        "std": 251.36,
+        "total": 637685.85,
+        "share_pct": 0.81,
+        "cum_share_pct": 96.08
+      },
+      {
+        "ship-state": "CHHATTISGARH",
+        "count": 864,
+        "mean": 660.28,
+        "median": 625.0,
+        "std": 282.87,
+        "total": 570485.83,
+        "share_pct": 0.73,
+        "cum_share_pct": 96.8
+      },
+      {
+        "ship-state": "HIMACHAL PRADESH",
+        "count": 724,
+        "mean": 695.25,
+        "median": 654.0,
+        "std": 310.3,
+        "total": 503364.51,
+        "share_pct": 0.64,
+        "cum_share_pct": 97.44
+      },
+      {
+        "ship-state": "JAMMU & KASHMIR",
+        "count": 649,
+        "mean": 704.06,
+        "median": 664.0,
+        "std": 305.61,
+        "total": 456932.74,
+        "share_pct": 0.58,
+        "cum_share_pct": 98.02
+      },
+      {
+        "ship-state": "MANIPUR",
+        "count": 301,
+        "mean": 710.9,
+        "median": 666.0,
+        "std": 303.05,
+        "total": 213981.99,
+        "share_pct": 0.27,
+        "cum_share_pct": 98.3
+      },
+      {
+        "ship-state": "CHANDIGARH",
+        "count": 318,
+        "mean": 665.85,
+        "median": 635.0,
+        "std": 283.18,
+        "total": 211740.67,
+        "share_pct": 0.27,
+        "cum_share_pct": 98.57
+      },
+      {
+        "ship-state": "PUDUCHERRY",
+        "count": 326,
+        "mean": 589.09,
+        "median": 517.5,
+        "std": 249.18,
+        "total": 192044.24,
+        "share_pct": 0.24,
+        "cum_share_pct": 98.81
+      },
+      {
+        "ship-state": "ANDAMAN & NICOBAR",
+        "count": 243,
+        "mean": 653.18,
+        "median": 635.0,
+        "std": 272.08,
+        "total": 158723.62,
+        "share_pct": 0.2,
+        "cum_share_pct": 99.01
+      },
+      {
+        "ship-state": "NAGALAND",
+        "count": 180,
+        "mean": 800.53,
+        "median": 742.5,
+        "std": 348.18,
+        "total": 144094.67,
+        "share_pct": 0.18,
+        "cum_share_pct": 99.2
+      },
+      {
+        "ship-state": "SIKKIM",
+        "count": 190,
+        "mean": 741.2,
+        "median": 715.5,
+        "std": 272.6,
+        "total": 140828.66,
+        "share_pct": 0.18,
+        "cum_share_pct": 99.38
+      },
+      {
+        "ship-state": "MEGHALAYA",
+        "count": 197,
+        "mean": 608.49,
+        "median": 563.0,
+        "std": 260.05,
+        "total": 119871.81,
+        "share_pct": 0.15,
+        "cum_share_pct": 99.53
+      },
+      {
+        "ship-state": "ARUNACHAL PRADESH",
+        "count": 139,
+        "mean": 703.4,
+        "median": 690.0,
+        "std": 267.71,
+        "total": 97772.0,
+        "share_pct": 0.12,
+        "cum_share_pct": 99.65
+      },
+      {
+        "ship-state": "TRIPURA",
+        "count": 141,
+        "mean": 656.37,
+        "median": 574.0,
+        "std": 269.91,
+        "total": 92548.4,
+        "share_pct": 0.12,
+        "cum_share_pct": 99.77
+      },
+      {
+        "ship-state": "NEW DELHI",
+        "count": 75,
+        "mean": 628.13,
+        "median": 563.0,
+        "std": 331.77,
+        "total": 47109.95,
+        "share_pct": 0.06,
+        "cum_share_pct": 99.83
+      },
+      {
+        "ship-state": "DADRA AND NAGAR",
+        "count": 62,
+        "mean": 679.66,
+        "median": 641.5,
+        "std": 286.91,
+        "total": 42138.92,
+        "share_pct": 0.05,
+        "cum_share_pct": 99.88
+      },
+      {
+        "ship-state": "MIZORAM",
+        "count": 73,
+        "mean": 574.64,
+        "median": 540.0,
+        "std": 189.92,
+        "total": 41948.71,
+        "share_pct": 0.05,
+        "cum_share_pct": 99.94
+      },
+      {
+        "ship-state": "LADAKH",
+        "count": 42,
+        "mean": 914.01,
+        "median": 850.5,
+        "std": 320.6,
+        "total": 38388.43,
+        "share_pct": 0.05,
+        "cum_share_pct": 99.99
+      },
+      {
+        "ship-state": "LAKSHADWEEP",
+        "count": 4,
+        "mean": 793.82,
+        "median": 798.0,
+        "std": 50.52,
+        "total": 3175.29,
+        "share_pct": 0.0,
+        "cum_share_pct": 99.99
+      },
+      {
+        "ship-state": "ORISSA",
+        "count": 3,
+        "mean": 579.0,
+        "median": 597.0,
+        "std": 194.63,
+        "total": 1737.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 99.99
+      },
+      {
+        "ship-state": "RAJSHTHAN",
+        "count": 2,
+        "mean": 563.0,
+        "median": 563.0,
+        "std": 0.0,
+        "total": 1126.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 99.99
+      },
+      {
+        "ship-state": "RJ",
+        "count": 2,
+        "mean": 520.0,
+        "median": 520.0,
+        "std": 233.35,
+        "total": 1040.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
+      },
+      {
+        "ship-state": "RAJSTHAN",
+        "count": 2,
+        "mean": 482.0,
+        "median": 482.0,
+        "std": 55.15,
+        "total": 964.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
+      },
+      {
+        "ship-state": "NL",
+        "count": 2,
+        "mean": 480.5,
+        "median": 480.5,
+        "std": 53.03,
+        "total": 961.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
+      },
+      {
+        "ship-state": "PUNJAB/MOHALI/ZIRAKPUR",
+        "count": 1,
+        "mean": 568.0,
+        "median": 568.0,
+        "std": 0.0,
+        "total": 568.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
+      },
+      {
+        "ship-state": "PONDICHERRY",
+        "count": 1,
+        "mean": 529.0,
+        "median": 529.0,
+        "std": 0.0,
+        "total": 529.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
+      },
+      {
+        "ship-state": "AR",
+        "count": 1,
+        "mean": 493.0,
+        "median": 493.0,
+        "std": 0.0,
+        "total": 493.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
+      },
+      {
+        "ship-state": "PB",
+        "count": 1,
+        "mean": 399.0,
+        "median": 399.0,
+        "std": 0.0,
+        "total": 399.0,
+        "share_pct": 0.0,
+        "cum_share_pct": 100.0
       }
     ],
     "eta_squared": {
       "Category": 0.3908,
       "promotion-ids": 0.0159,
-      "ship-state": 0.0109,
+      "ship-state": 0.0106,
       "Size": 0.0088,
       "ship-service-level": 0.0016,
       "Courier Status": 0.0005,

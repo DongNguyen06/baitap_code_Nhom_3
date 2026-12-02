@@ -63,6 +63,14 @@
     th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
     th { background: #f1f5f9; font-weight: 600; color: #334155; }
     tr:hover { background: #f8fafc; }
+    .table-scroll {
+        max-height: 330px; overflow-y: auto; border: 1px solid var(--border-color);
+        border-radius: 8px; margin: 12px 0;
+    }
+    .table-scroll table { margin: 0; }
+    .table-scroll thead th { position: sticky; top: 0; z-index: 2; }
+    tr.top10-cutoff td { border-bottom: 2.5px solid var(--primary); }
+    tr.tail-state td { color: var(--text-muted); }
     .img-box {
         text-align: center; margin: 14px 0; background: #f8fafc;
         border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;
@@ -106,7 +114,7 @@
         <h2>Trạng Thái Thực Thi 4 Chặng</h2>
         <table>
             <thead><tr><th>Chặng</th><th>Trạng thái</th><th>Cập nhật</th><th>Thời gian</th><th>Xem</th></tr></thead>
-            <tbody><tr><td><strong>Chặng 01: Khám Phá Dữ Liệu (EDA)</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-11-27 10:29:32</td><td>7.17s</td><td><a class='nav-link' href='01_data_report.html'>Mở báo cáo &rarr;</a></td></tr><tr><td><strong>Chặng 02: Làm Sạch &amp; Tạo Đặc Trưng</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-11-27 10:29:35</td><td>2.64s</td><td><a class='nav-link' href='02_feature_pipeline_report.html'>Mở báo cáo &rarr;</a></td></tr><tr><td><strong>Chặng 03: Huấn Luyện &amp; Tinh Chỉnh</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-11-27 10:33:58</td><td>262.06s</td><td><a class='nav-link' href='03_model_training_report.html'>Mở báo cáo &rarr;</a></td></tr><tr><td><strong>Chặng 04: Đánh Giá &amp; Chọn Mô Hình</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-11-27 10:34:02</td><td>4.32s</td><td><a class='nav-link' href='04_model_evaluation_report.html'>Mở báo cáo &rarr;</a></td></tr></tbody>
+            <tbody><tr><td><strong>Chặng 01: Khám Phá Dữ Liệu (EDA)</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-12-02 18:16:58</td><td>6.98s</td><td><a class='nav-link' href='01_data_report.html'>Mở báo cáo &rarr;</a></td></tr><tr><td><strong>Chặng 02: Làm Sạch &amp; Tạo Đặc Trưng</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-11-27 10:29:35</td><td>2.64s</td><td><a class='nav-link' href='02_feature_pipeline_report.html'>Mở báo cáo &rarr;</a></td></tr><tr><td><strong>Chặng 03: Huấn Luyện &amp; Tinh Chỉnh</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-11-27 10:33:58</td><td>262.06s</td><td><a class='nav-link' href='03_model_training_report.html'>Mở báo cáo &rarr;</a></td></tr><tr><td><strong>Chặng 04: Đánh Giá &amp; Chọn Mô Hình</strong></td><td><span class='badge badge-success'>Hoàn thành</span></td><td>2026-11-27 10:34:02</td><td>4.32s</td><td><a class='nav-link' href='04_model_evaluation_report.html'>Mở báo cáo &rarr;</a></td></tr></tbody>
         </table>
     </div>
 
